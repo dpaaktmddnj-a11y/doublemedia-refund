@@ -2676,6 +2676,10 @@
             <h1 class="page-title" style="margin-top: 4px;">무통장 환불 접수 및 정산 관리</h1>
           </div>
           <div class="header-actions">
+            <button type="button" class="btn btn-secondary" id="btnSyncSharedData" title="GitHub 저장소의 공용 통합 엑셀 파일에서 최신 데이터를 불러옵니다">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              공용 데이터 동기화
+            </button>
             <button type="button" class="btn btn-secondary" id="btnOpenBackupModal" title="전체 데이터를 JSON 또는 통합 엑셀로 백업하고 복원합니다">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
               백업 · 복원
@@ -3834,11 +3838,17 @@
 
       <div class="backup-section-box">
         <div class="backup-section-title">1. 통합 엑셀 전체 백업 (.xlsx)</div>
-        <div class="backup-section-desc">입금 내역, 환불 정산 내역, 공지사항, 문의 답변 예시 시트가 모두 포함된 엑셀 파일을 내려받아요.</div>
-        <button type="button" class="btn btn-primary" id="btnExportAllWorkbook" style="width: 100%; height: 38px; font-size: 13px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          통합 엑셀 다운로드 (.xlsx)
-        </button>
+        <div class="backup-section-desc">입금 내역, 환불 정산 내역, 공지사항, 문의 답변 예시 시트가 모두 포함된 엑셀 파일을 내려받아요. 내려받은 파일을 <strong>doublemedia_shared_data.xlsx</strong> 이름으로 GitHub에 올리면 모든 기기에 똑같이 반영돼요.</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" id="btnExportAllWorkbook" style="flex: 1; height: 38px; font-size: 13px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            통합 엑셀 다운로드 (.xlsx)
+          </button>
+          <button type="button" class="btn btn-soft" id="btnExportGithubSharedExcel" style="flex: 1; height: 38px; font-size: 13px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            GitHub 공용 파일 내보내기
+          </button>
+        </div>
       </div>
 
       <div class="backup-section-box">
@@ -9461,7 +9471,7 @@
     /* ==========================================================================
        11-2. [기능 2] 전체 백업(통합 엑셀 / JSON) 및 복원 모듈
        ========================================================================== */
-    function exportFullWorkbookBackup() {
+    function exportFullWorkbookBackup(customFileName) {
       if (typeof XLSX === 'undefined') {
         showToast('엑셀 변환 라이브러리를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');
         return;
@@ -9526,9 +9536,228 @@
       wsCsReply['!cols'] = [{ wch: 16 }, { wch: 18 }, { wch: 36 }, { wch: 72 }];
       XLSX.utils.book_append_sheet(wb, wsCsReply, '문의 답변 예시');
 
-      const fileName = `DoubleMedia_전체정산백업_${getTodayDateString()}.xlsx`;
+      const fileName = (typeof customFileName === 'string' && customFileName)
+        ? customFileName
+        : `DoubleMedia_전체정산백업_${getTodayDateString()}.xlsx`;
       XLSX.writeFile(wb, fileName);
-      showToast(`통합 엑셀 백업 파일(${fileName}) 다운로드를 시작했어요.`);
+      showToast(`통합 엑셀 파일(${fileName}) 다운로드를 시작했어요.`);
+    }
+
+    /* ==========================================================================
+       11-2-B. GitHub 공용 통합 엑셀 자동 로드 및 4개 시트 일괄 반영 모듈
+       - 저장소에 올려둔 doublemedia_shared_data.xlsx 파일의 4개 시트를 읽어 전 기기 동기화
+       ========================================================================== */
+    const SHARED_EXCEL_CANDIDATES = [
+      './doublemedia_shared_data.xlsx',
+      './shared_data.xlsx',
+      './data.xlsx'
+    ];
+
+    function applySharedWorkbookData(wb) {
+      let updatedSheets = 0;
+
+      // 1. 무통장 입금 내역 시트 파싱
+      const depSheetName = wb.SheetNames.find(name => name.replace(/\s+/g, '').includes('입금'));
+      if (depSheetName) {
+        const wsDep = wb.Sheets[depSheetName];
+        const rows = XLSX.utils.sheet_to_json(wsDep, { header: 1, defval: '' });
+        const nextLedger = {};
+        let hasValidDep = false;
+
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          if (!Array.isArray(row) || row.length === 0) continue;
+          const rawDate = normalizeChargeCellDate(row[0]);
+          const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
+          if (!dateMatch) continue;
+
+          const dateStr = dateMatch[1];
+          const amt = parseFormattedNumber(row[1]);
+          const rawNoteBlock = String(row[2] || '').trim();
+          const notes = [];
+
+          if (rawNoteBlock) {
+            rawNoteBlock.split(/\r?\n/).map(line => line.trim()).filter(Boolean).forEach((line, idx) => {
+              let type = 'unprocessed';
+              if (line.includes('거절')) type = 'rejected';
+              else if (line.includes('테스트')) type = 'test';
+              notes.push({
+                id: `dn-shared-${dateStr}-${i}-${idx}`,
+                type,
+                text: line
+              });
+            });
+          }
+
+          nextLedger[dateStr] = { amount: amt, notes };
+          hasValidDep = true;
+        }
+
+        if (hasValidDep) {
+          depositLedger = nextLedger;
+          DepositLedgerStorage.saveAll(depositLedger);
+          updatedSheets += 1;
+        }
+      }
+
+      // 2. 무통장 환불 내역 시트 파싱
+      const refSheetName = wb.SheetNames.find(name => name.replace(/\s+/g, '').includes('환불'));
+      if (refSheetName) {
+        const wsRef = wb.Sheets[refSheetName];
+        const rows = XLSX.utils.sheet_to_json(wsRef, { header: 1, defval: '' });
+        let headerIdx = 0;
+        for (let i = 0; i < Math.min(rows.length, 5); i++) {
+          const joined = (rows[i] || []).map(c => String(c || '').trim()).join('|');
+          if (joined.includes('아이디') && joined.includes('계좌번호')) {
+            headerIdx = i;
+            break;
+          }
+        }
+
+        const importedRef = [];
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+          const row = rows[i];
+          if (!Array.isArray(row) || row.length < 7) continue;
+          const rawDate = normalizeChargeCellDate(row[0]);
+          const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
+          const userId = String(row[1] || '').trim();
+          if (!dateMatch || !userId) continue;
+
+          importedRef.push({
+            id: `ref-shared-${i}`,
+            refundDate: dateMatch[1],
+            userId,
+            paymentMethod: String(row[2] || '무통장').trim() || '무통장',
+            bankName: String(row[3] || '').trim(),
+            accountNumber: String(row[4] || '').trim(),
+            refundAmount: parseFormattedNumber(row[5]),
+            holderName: String(row[6] || '').trim(),
+            depositDateTime: normalizeChargeCellDate(row[7]) || `${dateMatch[1]} 12:00`,
+            cancelReason: String(row[8] || '').trim(),
+            specialNote: String(row[9] || '').trim(),
+            remarkNote: String(row[10] || '').trim(),
+            totalPaidHistory: parseFormattedNumber(row[11]),
+            firstPaidDate: normalizeChargeCellDate(row[12]) || '-',
+            refundCountHistory: parseInt(row[13], 10) || 1,
+            refundAmountHistory: parseFormattedNumber(row[14])
+          });
+        }
+
+        if (importedRef.length > 0) {
+          refundRecords = importedRef;
+          StorageManager.saveAll(refundRecords);
+          updatedSheets += 1;
+        }
+      }
+
+      // 3. 업무 공지사항 시트 파싱
+      const noticeSheetName = wb.SheetNames.find(name => name.replace(/\s+/g, '').includes('공지'));
+      if (noticeSheetName) {
+        const wsNotice = wb.Sheets[noticeSheetName];
+        const rows = XLSX.utils.sheet_to_json(wsNotice, { header: 1, defval: '' });
+        const importedNotices = [];
+
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          // 3열([번호, 공지 제목, 상세 안내 내용]) 또는 2열([공지 제목, 상세 안내 내용]) 자동 지원
+          const hasNumCol = row.length >= 3 && String(row[1] ?? '').trim() !== '';
+          const titleVal = hasNumCol ? String(row[1] ?? '').trim() : String(row[0] ?? '').trim();
+          const contentVal = hasNumCol ? String(row[2] ?? '').trim() : String(row[1] ?? '').trim();
+
+          if (!titleVal && !contentVal) continue;
+          importedNotices.push({
+            id: `notice-shared-${r}`,
+            title: titleVal || `공지사항 ${importedNotices.length + 1}`,
+            content: contentVal
+          });
+        }
+
+        if (importedNotices.length > 0) {
+          noticeList = importedNotices;
+          NoticeStorage.saveAll(noticeList);
+          updatedSheets += 1;
+        }
+      }
+
+      // 4. 문의 답변 예시 시트 파싱
+      const csSheetName = wb.SheetNames.find(name => {
+        const norm = name.replace(/\s+/g, '');
+        return norm.includes('답변') || norm.includes('문의');
+      });
+      if (csSheetName) {
+        const wsCs = wb.Sheets[csSheetName];
+        const rows = XLSX.utils.sheet_to_json(wsCs, { header: 1, defval: '' });
+        const importedCs = [];
+        let lastCat = '기타문의';
+
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const rawCat = String(row[0] ?? '').trim();
+          if (rawCat) lastCat = rawCat;
+          const subVal = String(row[1] ?? '').trim();
+          const titleVal = String(row[2] ?? '').trim();
+          const contentVal = String(row[3] ?? '').trim();
+
+          if (!titleVal && !contentVal) continue;
+          importedCs.push({
+            id: `csr-shared-${r}`,
+            category: rawCat || lastCat,
+            subCategory: subVal,
+            title: titleVal || `${lastCat} 안내`,
+            content: contentVal || titleVal
+          });
+        }
+
+        if (importedCs.length > 0) {
+          csReplyList = importedCs;
+          CsReplyStorage.saveAll(csReplyList);
+          updatedSheets += 1;
+        }
+      }
+
+      return updatedSheets;
+    }
+
+    async function loadSharedGithubWorkbook(manualTrigger = false) {
+      if (typeof XLSX === 'undefined') {
+        if (manualTrigger) showToast('엑셀 변환 라이브러리를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');
+        return false;
+      }
+
+      const cacheBust = `?v=${Date.now()}`;
+      for (const path of SHARED_EXCEL_CANDIDATES) {
+        try {
+          const res = await fetch(`${path}${cacheBust}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+
+          const arrayBuffer = await res.arrayBuffer();
+          const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array', cellDates: true });
+          const updatedCount = applySharedWorkbookData(wb);
+
+          if (updatedCount > 0) {
+            updateDepositMonthSelectOptions();
+            renderDepositLedger();
+            renderRefundTable();
+            renderCalendar();
+            renderNotices();
+            renderCsReplies();
+
+            if (manualTrigger) {
+              showToast(`GitHub 공용 엑셀(${path.replace('./', '')})에서 ${updatedCount}개 항목을 최신 상태로 동기화했어요.`);
+            }
+            return true;
+          }
+        } catch (err) {
+          // 파일이 존재하지 않거나 로컬 file:// 환경인 경우 다음 후보 경로 확인 후 폴백
+        }
+      }
+
+      if (manualTrigger) {
+        showToast('GitHub 저장소에서 공용 엑셀 파일(doublemedia_shared_data.xlsx)을 찾지 못했어요.');
+      }
+      return false;
     }
 
     function exportJsonSnapshotBackup() {
@@ -9926,9 +10155,11 @@
 
       // 백업 · 복원 모달 이벤트
       const backupModal = document.getElementById('dmBackupModal');
+      document.getElementById('btnSyncSharedData')?.addEventListener('click', () => loadSharedGithubWorkbook(true));
       document.getElementById('btnOpenBackupModal').addEventListener('click', () => backupModal.classList.add('open'));
       document.getElementById('btnCloseBackupModal').addEventListener('click', () => backupModal.classList.remove('open'));
-      document.getElementById('btnExportAllWorkbook').addEventListener('click', exportFullWorkbookBackup);
+      document.getElementById('btnExportAllWorkbook').addEventListener('click', () => exportFullWorkbookBackup());
+      document.getElementById('btnExportGithubSharedExcel')?.addEventListener('click', () => exportFullWorkbookBackup('doublemedia_shared_data.xlsx'));
       document.getElementById('btnExportJsonBackup').addEventListener('click', exportJsonSnapshotBackup);
       const jsonInput = document.getElementById('jsonRestoreInput');
       document.getElementById('btnImportJsonRestore').addEventListener('click', () => jsonInput.click());
@@ -10575,6 +10806,9 @@
 
       // 로그인 게이트 초기화
       initAuthGate();
+
+      // GitHub 저장소에 공용 통합 엑셀(doublemedia_shared_data.xlsx)이 있으면 자동 로드하여 전 기기 동기화
+      loadSharedGithubWorkbook(false);
 
       // 자정(00:00) 자동 갱신 감시기 시작
       startMidnightAutoRolloverWatcher();
