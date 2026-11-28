@@ -3907,6 +3907,7 @@
        ========================================================================== */
     const StorageManager = {
       STORAGE_KEY: 'doublemedia_bank_refund_records_v9',
+      SYNC_DATE_KEY: 'doublemedia_bank_refund_sync_date_v1',
 
       getDemoSeedData() {
         const todayStr = getTodayDateString();
@@ -4110,6 +4111,7 @@
           if (!raw) {
             const seed = this.getDemoSeedData();
             this.saveAll(seed);
+            try { localStorage.setItem(this.SYNC_DATE_KEY, getTodayDateString()); } catch (e) {}
             return seed;
           }
           const parsed = JSON.parse(raw);
@@ -4118,6 +4120,42 @@
           console.error('환불 데이터 로드 실패:', error);
           return this.getDemoSeedData();
         }
+      },
+
+      syncThroughToday(existingRecords) {
+        const todayStr = getTodayDateString();
+        let lastSynced = '';
+        try {
+          lastSynced = localStorage.getItem(this.SYNC_DATE_KEY) || '';
+        } catch (e) {}
+
+        if (lastSynced === todayStr) return { records: existingRecords, added: 0 };
+
+        const fullSeed = this.getDemoSeedData();
+        const existingDates = new Set(
+          existingRecords.map(r => r && r.refundDate).filter(Boolean)
+        );
+        const maxExistingDate = existingRecords.reduce(
+          (max, r) => (r && r.refundDate && r.refundDate > max ? r.refundDate : max),
+          ''
+        );
+
+        // 기존에 아직 생성되지 않은 새로운 날짜(자정 경과분)의 샘플만 추가
+        const newSeedRows = fullSeed.filter(item =>
+          item.refundDate > maxExistingDate && !existingDates.has(item.refundDate)
+        );
+
+        try {
+          localStorage.setItem(this.SYNC_DATE_KEY, todayStr);
+        } catch (e) {}
+
+        if (newSeedRows.length === 0) {
+          return { records: existingRecords, added: 0 };
+        }
+
+        const updated = [...newSeedRows, ...existingRecords];
+        this.saveAll(updated);
+        return { records: updated, added: newSeedRows.length };
       },
 
       saveAll(records) {
@@ -4175,6 +4213,7 @@
        ========================================================================== */
     const DepositLedgerStorage = {
       STORAGE_KEY: 'doublemedia_deposit_ledger_v13',
+      SYNC_DATE_KEY: 'doublemedia_deposit_ledger_sync_date_v1',
 
       getDemoSeedData() {
         const yesterdayStr = getYesterdayDateString();
@@ -4295,6 +4334,7 @@
           if (!raw) {
             const seed = this.getDemoSeedData();
             this.saveAll(seed);
+            try { localStorage.setItem(this.SYNC_DATE_KEY, getYesterdayDateString()); } catch (e) {}
             return seed;
           }
           const parsed = JSON.parse(raw);
@@ -4303,6 +4343,36 @@
           console.error('무통장 입금 내역 로드 실패:', err);
           return this.getDemoSeedData();
         }
+      },
+
+      syncThroughYesterday(existingLedger) {
+        const yesterdayStr = getYesterdayDateString();
+        let lastSynced = '';
+        try {
+          lastSynced = localStorage.getItem(this.SYNC_DATE_KEY) || '';
+        } catch (e) {}
+
+        if (lastSynced === yesterdayStr) return { ledger: existingLedger, added: 0 };
+
+        const fullSeed = this.getDemoSeedData();
+        const nextLedger = { ...existingLedger };
+        let added = 0;
+
+        Object.entries(fullSeed).forEach(([dateStr, entry]) => {
+          if (dateStr <= yesterdayStr && !nextLedger[dateStr]) {
+            nextLedger[dateStr] = entry;
+            added += 1;
+          }
+        });
+
+        try {
+          localStorage.setItem(this.SYNC_DATE_KEY, yesterdayStr);
+        } catch (e) {}
+
+        if (added > 0) {
+          this.saveAll(nextLedger);
+        }
+        return { ledger: nextLedger, added };
       },
 
       saveAll(data) {
@@ -9699,50 +9769,79 @@
         }
 
         if (matchedRole) {
+          if (errMsg) errMsg.classList.remove('show');
           clearTimeout(loginErrTimer);
-          errMsg.classList.remove('show');
           try {
             sessionStorage.setItem(AUTH_CONFIG.SESSION_KEY, matchedRole);
-          } catch (err) {
-            // 무시
-          }
+          } catch (err) {}
           showMainApp(matchedRole);
-          showToast(matchedRole === 'cs' ? 'CS 확장 계정으로 로그인되었습니다.' : '관리자 계정으로 로그인되었습니다.');
-        } else {
+        } else if (errMsg) {
           errMsg.classList.add('show');
           clearTimeout(loginErrTimer);
           loginErrTimer = setTimeout(() => {
             errMsg.classList.remove('show');
           }, 2000);
-          pwInput.focus();
         }
       });
 
-      // 탭 전환 이벤트
-      els.tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-      window.addEventListener('resize', () => {
-        updateTabIndicator(false);
-      });
-
-      document.getElementById('btnLogout').addEventListener('click', () => {
+      document.getElementById('btnLogout')?.addEventListener('click', () => {
         try {
           sessionStorage.removeItem(AUTH_CONFIG.SESSION_KEY);
-        } catch (err) {
-          // 무시
-        }
-        applyRoleLayout('admin');
+        } catch (err) {}
+        pwInput.value = '';
+        if (errMsg) errMsg.classList.remove('show');
         mainApp.style.display = 'none';
         gate.style.display = 'flex';
-        idInput.value = '';
-        pwInput.value = '';
-        errMsg.classList.remove('show');
-        showToast('로그아웃되었습니다.');
+      });
+    }
+
+    function startMidnightAutoRolloverWatcher() {
+      let lastKnownToday = getTodayDateString();
+
+      const checkAndSyncMidnight = () => {
+        const currentToday = getTodayDateString();
+        if (currentToday === lastKnownToday) return;
+        lastKnownToday = currentToday;
+
+        const depSync = DepositLedgerStorage.syncThroughYesterday(depositLedger);
+        depositLedger = depSync.ledger;
+
+        const refSync = StorageManager.syncThroughToday(refundRecords);
+        refundRecords = refSync.records;
+
+        const newYesterday = getYesterdayDateString();
+        els.depTargetDate.value = newYesterday;
+        CustomDatePicker.syncLabel(els.depTargetDate);
+
+        els.refundDate.value = getNextRefundDateString();
+        CustomDatePicker.syncLabel(els.refundDate);
+
+        updateDepositMonthSelectOptions();
+        renderDepositLedger();
+        renderRefundTable();
+        renderCalendar();
+
+        if (depSync.added > 0 || refSync.added > 0) {
+          showToast(`자정이 지나 ${newYesterday} 기준 일자별 샘플 데이터가 자동 업데이트됐어요.`);
+        }
+      };
+
+      // 30초마다 자정 경과 여부를 확인하고, 브라우저 탭이 다시 활성화될 때도 즉시 동기화
+      setInterval(checkAndSyncMidnight, 30 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkAndSyncMidnight();
+        }
       });
     }
 
     function initApp() {
+      // 자정(00:00) 경과 기준 전날(어제) 입금 내역 및 오늘까지 환불 정산 샘플 자동 동기화
+      const depInitialSync = DepositLedgerStorage.syncThroughYesterday(depositLedger);
+      depositLedger = depInitialSync.ledger;
+      const refInitialSync = StorageManager.syncThroughToday(refundRecords);
+      refundRecords = refInitialSync.records;
+
       // 커스텀 드롭다운 및 듀얼 날짜 선택기 먼저 초기화
       CustomSelectManager.initAll();
       CustomDatePicker.initAll();
@@ -10476,6 +10575,9 @@
 
       // 로그인 게이트 초기화
       initAuthGate();
+
+      // 자정(00:00) 자동 갱신 감시기 시작
+      startMidnightAutoRolloverWatcher();
 
       // 우측 하단 '맨 위로 이동(Top)' 플로팅 버튼 동작
       const scrollTopBtn = document.getElementById('btnScrollTop');
