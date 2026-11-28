@@ -10153,6 +10153,13 @@
         closeConfirmModal();
       });
 
+      // 상단 주요 메뉴 탭 클릭 전환 이벤트
+      els.tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
       // 백업 · 복원 모달 이벤트
       const backupModal = document.getElementById('dmBackupModal');
       document.getElementById('btnSyncSharedData')?.addEventListener('click', () => loadSharedGithubWorkbook(true));
