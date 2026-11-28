@@ -3838,17 +3838,11 @@
 
       <div class="backup-section-box">
         <div class="backup-section-title">1. 통합 엑셀 전체 백업 (.xlsx)</div>
-        <div class="backup-section-desc">입금 내역, 환불 정산 내역, 공지사항, 문의 답변 예시 시트가 모두 포함된 엑셀 파일을 내려받아요. 내려받은 파일을 <strong>doublemedia_shared_data.xlsx</strong> 이름으로 GitHub에 올리면 모든 기기에 똑같이 반영돼요.</div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-primary" id="btnExportAllWorkbook" style="flex: 1; height: 38px; font-size: 13px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            통합 엑셀 다운로드 (.xlsx)
-          </button>
-          <button type="button" class="btn btn-soft" id="btnExportGithubSharedExcel" style="flex: 1; height: 38px; font-size: 13px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            GitHub 공용 파일 내보내기
-          </button>
-        </div>
+        <div class="backup-section-desc">GitHub 업로드를 위한 <strong>doublemedia_shared_data.xlsx</strong> 파일을 내려받아요.</div>
+        <button type="button" class="btn btn-primary" id="btnExportAllWorkbook" style="width: 100%; height: 38px; font-size: 13px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          통합 엑셀 다운로드 (.xlsx)
+        </button>
       </div>
 
       <div class="backup-section-box">
@@ -9538,7 +9532,7 @@
 
       const fileName = (typeof customFileName === 'string' && customFileName)
         ? customFileName
-        : `DoubleMedia_전체정산백업_${getTodayDateString()}.xlsx`;
+        : 'doublemedia_shared_data.xlsx';
       XLSX.writeFile(wb, fileName);
       showToast(`통합 엑셀 파일(${fileName}) 다운로드를 시작했어요.`);
     }
@@ -10165,8 +10159,7 @@
       document.getElementById('btnSyncSharedData')?.addEventListener('click', () => loadSharedGithubWorkbook(true));
       document.getElementById('btnOpenBackupModal').addEventListener('click', () => backupModal.classList.add('open'));
       document.getElementById('btnCloseBackupModal').addEventListener('click', () => backupModal.classList.remove('open'));
-      document.getElementById('btnExportAllWorkbook').addEventListener('click', () => exportFullWorkbookBackup());
-      document.getElementById('btnExportGithubSharedExcel')?.addEventListener('click', () => exportFullWorkbookBackup('doublemedia_shared_data.xlsx'));
+      document.getElementById('btnExportAllWorkbook').addEventListener('click', () => exportFullWorkbookBackup('doublemedia_shared_data.xlsx'));
       document.getElementById('btnExportJsonBackup').addEventListener('click', exportJsonSnapshotBackup);
       const jsonInput = document.getElementById('jsonRestoreInput');
       document.getElementById('btnImportJsonRestore').addEventListener('click', () => jsonInput.click());
