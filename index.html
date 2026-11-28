@@ -4128,38 +4128,32 @@
 
       syncThroughToday(existingRecords) {
         const todayStr = getTodayDateString();
-        let lastSynced = '';
-        try {
-          lastSynced = localStorage.getItem(this.SYNC_DATE_KEY) || '';
-        } catch (e) {}
-
-        if (lastSynced === todayStr) return { records: existingRecords, added: 0 };
-
         const fullSeed = this.getDemoSeedData();
-        const existingDates = new Set(
-          existingRecords.map(r => r && r.refundDate).filter(Boolean)
-        );
-        const maxExistingDate = existingRecords.reduce(
-          (max, r) => (r && r.refundDate && r.refundDate > max ? r.refundDate : max),
-          ''
+        const existingIds = new Set(existingRecords.map(r => r && r.id).filter(Boolean));
+        const seedDatesWithUserRows = new Set(
+          existingRecords
+            .filter(r => r && r.refundDate && !String(r.id || '').startsWith('seed-'))
+            .map(r => r.refundDate)
         );
 
-        // 기존에 아직 생성되지 않은 새로운 날짜(자정 경과분)의 샘플만 추가
-        const newSeedRows = fullSeed.filter(item =>
-          item.refundDate > maxExistingDate && !existingDates.has(item.refundDate)
+        // 아직 생성되지 않은 자정 경과 화·목 정산일 샘플만 보충
+        const missingSeedRows = fullSeed.filter(item =>
+          item.refundDate <= todayStr &&
+          !existingIds.has(item.id) &&
+          !seedDatesWithUserRows.has(item.refundDate)
         );
 
         try {
           localStorage.setItem(this.SYNC_DATE_KEY, todayStr);
         } catch (e) {}
 
-        if (newSeedRows.length === 0) {
+        if (missingSeedRows.length === 0) {
           return { records: existingRecords, added: 0 };
         }
 
-        const updated = [...newSeedRows, ...existingRecords];
+        const updated = [...missingSeedRows, ...existingRecords];
         this.saveAll(updated);
-        return { records: updated, added: newSeedRows.length };
+        return { records: updated, added: missingSeedRows.length };
       },
 
       saveAll(records) {
@@ -4262,7 +4256,7 @@
 
           const dayCounts = new Array(m.days).fill(0);
           if (isCutoffMonth) {
-            const novPattern = [1, 0, 2, 1, 0, 1, 2, 0];
+            const novPattern = [1, 0, 2, 1, 0, 1, 2, 1, 0, 2];
             for (let d = 0; d < maxSeedDay; d++) {
               dayCounts[d] = novPattern[d % novPattern.length];
             }
@@ -4351,21 +4345,20 @@
 
       syncThroughYesterday(existingLedger) {
         const yesterdayStr = getYesterdayDateString();
-        let lastSynced = '';
-        try {
-          lastSynced = localStorage.getItem(this.SYNC_DATE_KEY) || '';
-        } catch (e) {}
-
-        if (lastSynced === yesterdayStr) return { ledger: existingLedger, added: 0 };
-
         const fullSeed = this.getDemoSeedData();
         const nextLedger = { ...existingLedger };
         let added = 0;
 
+        // 자정 경과 기준 전날(어제)까지 비어 있는 날짜의 샘플 데이터를 즉시 보충
         Object.entries(fullSeed).forEach(([dateStr, entry]) => {
-          if (dateStr <= yesterdayStr && !nextLedger[dateStr]) {
-            nextLedger[dateStr] = entry;
-            added += 1;
+          if (dateStr <= yesterdayStr) {
+            const cur = nextLedger[dateStr];
+            const hasAmount = cur && (Number(cur.amount) || 0) > 0;
+            const hasNotes = cur && Array.isArray(cur.notes) && cur.notes.length > 0;
+            if (!cur || (!hasAmount && !hasNotes)) {
+              nextLedger[dateStr] = entry;
+              added += 1;
+            }
           }
         });
 
