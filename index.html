@@ -255,15 +255,8 @@
       flex: 0 0 calc((100% - 32px) / 5);
     }
 
-    .tab-bar.has-6-tabs .tab-btn {
-      flex: 0 0 calc((100% - 40px) / 6);
-      padding: 0 8px;
-      font-size: 13.5px;
-    }
-
     @media (max-width: 820px) {
-      .tab-bar.has-overflow .tab-btn,
-      .tab-bar.has-6-tabs .tab-btn {
+      .tab-bar.has-overflow .tab-btn {
         flex: 0 0 auto;
         padding: 0 12px;
       }
@@ -1391,8 +1384,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      min-height: 26px;
+      gap: 6px;
+      min-height: 28px;
+    }
+
+    .btn-dep-manage {
+      min-width: 48px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      cursor: pointer;
     }
 
     .btn-row-edit {
@@ -1777,13 +1784,14 @@
     .chart-tooltip {
       position: absolute;
       pointer-events: none;
-      background-color: var(--ink);
-      color: var(--white);
+      background-color: #161b22;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 10px 14px;
       border-radius: 10px;
       font-size: 13px;
       line-height: 1.45;
-      box-shadow: 0 8px 20px rgba(22, 27, 34, 0.18);
+      box-shadow: 0 8px 20px rgba(22, 27, 34, 0.24);
       opacity: 0;
       transform: translate(-50%, -100%);
       transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1), top 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
@@ -1797,7 +1805,7 @@
 
     .chart-tooltip-date {
       font-size: 12px;
-      color: var(--accent-line);
+      color: #bfe3ff;
       font-weight: 700;
       margin-bottom: 2px;
     }
@@ -1805,7 +1813,7 @@
     .chart-tooltip-amount {
       font-size: 15px;
       font-weight: 800;
-      color: var(--white);
+      color: #ffffff;
     }
 
     @media (max-width: 480px) {
@@ -2936,7 +2944,7 @@
         <div class="stat-card">
           <div class="stat-label">월 특이사항 누적 건수</div>
           <div class="stat-value" id="depStatNoteCount">0건</div>
-          <div class="stat-sub" id="depStatNoteBreakdown">차액 거절 0 · 미처리 0 · 테스트 0</div>
+          <div class="stat-sub" id="depStatNoteBreakdown">미처리 0 · 테스트 0 · 차액 거절 0</div>
         </div>
       </div>
 
@@ -3004,7 +3012,7 @@
           </div>
 
           <!-- 테스트 입금 입력 칸 (노란색 테마) -->
-          <div id="depTestBox" class="calc-box theme-test" style="display: none;">
+          <div class="calc-box theme-test" id="depTestBox" style="display: none;">
             <div class="calc-box-header">
               <span class="calc-box-title">테스트 입금 건 양식 입력</span>
               <span class="field-help">날짜·시각과 입금자명만 적으면 1원 테스트 입금 양식으로 자동 누적돼요.</span>
@@ -3087,8 +3095,8 @@
               <tr>
                 <th style="width: 115px; text-align: center;">일자</th>
                 <th style="width: 165px; text-align: center;">입금 금액</th>
-                <th style="text-align: center;">특이사항 (차액 환불 거절 · 미처리 · 테스트 입금)</th>
-                <th style="width: 125px; text-align: center;">관리</th>
+                <th style="text-align: center;">특이사항 (미처리 · 테스트 입금 · 차액 환불 거절)</th>
+                <th style="width: 155px; text-align: center;">관리</th>
               </tr>
             </thead>
             <tbody id="depositLedgerBody">
@@ -8570,7 +8578,7 @@
         els.depStatAvgAmount.textContent = `${formatNumber(avgAmt)}원`;
         els.depStatMaxDay.textContent = bestDay.amount > 0 ? `최고 입금일 ${bestDay.date} (${formatNumber(bestDay.amount)}원)` : '최고 입금일 -';
         els.depStatNoteCount.textContent = `${formatNumber(totalNotes)}건`;
-        els.depStatNoteBreakdown.textContent = `차액 거절 ${rejCnt} · 미처리 ${unprocCnt} · 테스트 ${testCnt}`;
+        els.depStatNoteBreakdown.textContent = `미처리 ${unprocCnt} · 테스트 ${testCnt} · 차액 거절 ${rejCnt}`;
 
         els.depositLedgerBody.innerHTML = rowsHtml;
         els.depositLedgerBody.querySelectorAll('[data-jump-dep-month]').forEach(btn => {
@@ -8641,15 +8649,23 @@
               return `
                 <div class="deposit-note-item ${cls}">
                   <span class="deposit-note-text"><span class="deposit-note-highlight">${escapeHtml(n.text)}</span></span>
-                  <div style="display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;">
-                    ${transferBtnHtml}
-                    <button type="button" class="btn-row-edit" style="height: 22px; padding: 0 7px; font-size: 11px;" data-edit-dep-date="${dateStr}" data-edit-note-id="${escapeHtml(n.id)}">수정</button>
-                    <button type="button" class="btn-danger-ghost" style="height: 22px; padding: 0 7px; font-size: 11px;" data-del-dep-date="${dateStr}" data-del-note-id="${escapeHtml(n.id)}">삭제</button>
-                  </div>
+                  ${transferBtnHtml}
                 </div>
               `;
             }).join('')}</div>`
           : `<span style="color: var(--muted); font-size: 13px;">${isFutureOrToday ? '집계 전 (자정 이후 자동 반영)' : '특이사항 없음'}</span>`;
+
+        const manageHtml = notes.length > 0
+          ? `<div class="deposit-note-action-list">${notes.map(n => `
+              <div class="deposit-note-action-row">
+                <button type="button" class="btn-row-edit btn-dep-manage" data-edit-dep-date="${dateStr}" data-edit-note-id="${escapeHtml(n.id)}">수정</button>
+                <button type="button" class="btn-danger-ghost btn-dep-manage" data-del-dep-date="${dateStr}" data-del-note-id="${escapeHtml(n.id)}">삭제</button>
+              </div>
+            `).join('')}</div>`
+          : `<div class="deposit-row-actions">
+              <button type="button" class="btn-row-edit btn-dep-manage" data-select-dep-date="${dateStr}">수정</button>
+              ${amt > 0 ? `<button type="button" class="btn-danger-ghost btn-dep-manage" data-clear-dep-date="${dateStr}">삭제</button>` : ''}
+            </div>`;
 
         const dowColor = dow === '일' ? 'color: var(--coral);' : (dow === '토' ? 'color: var(--accent-text);' : '');
         rowsHtml += `
@@ -8657,12 +8673,7 @@
             <td style="text-align: center; font-weight: 700; white-space: nowrap; ${dowColor}">${dateStr} (${dow})</td>
             <td class="td-amount">${amt > 0 ? `${formatNumber(amt)}원` : '-'}</td>
             <td>${notesHtml}</td>
-            <td style="text-align: center;">
-              <div class="deposit-row-actions">
-                <button type="button" class="btn-row-edit" data-select-dep-date="${dateStr}">입력</button>
-                ${(amt > 0 || notes.length > 0) ? `<button type="button" class="btn-danger-ghost" style="height: 30px; padding: 0 8px;" data-clear-dep-date="${dateStr}">초기화</button>` : ''}
-              </div>
-            </td>
+            <td style="text-align: center;">${manageHtml}</td>
           </tr>
         `;
       }
@@ -8673,7 +8684,7 @@
       els.depStatAvgAmount.textContent = `${formatNumber(avgAmt)}원`;
       els.depStatMaxDay.textContent = bestDay.amount > 0 ? `최고 입금일 ${bestDay.date} (${formatNumber(bestDay.amount)}원)` : '최고 입금일 -';
       els.depStatNoteCount.textContent = `${formatNumber(totalNotes)}건`;
-      els.depStatNoteBreakdown.textContent = `차액 거절 ${rejCnt} · 미처리 ${unprocCnt} · 테스트 ${testCnt}`;
+      els.depStatNoteBreakdown.textContent = `미처리 ${unprocCnt} · 테스트 ${testCnt} · 차액 거절 ${rejCnt}`;
 
       els.depositLedgerBody.innerHTML = rowsHtml;
       renderDepositLineChart(dailySeries, false);
@@ -8787,8 +8798,15 @@
         activeRing.setAttribute('cy', closest.y.toFixed(1));
         activeMarker.setAttribute('opacity', '1');
 
+        const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+        let dateWithDow = closest.dateStr;
+        if (!isYearlyMode && closest.dateStr) {
+          const dow = dowNames[new Date(`${closest.dateStr}T00:00:00`).getDay()] || '';
+          if (dow) dateWithDow = `${closest.dateStr} (${dow})`;
+        }
+
         tooltip.innerHTML = `
-          <div class="chart-tooltip-date">${isYearlyMode ? `${closest.ym} 입금 합계` : closest.dateStr}</div>
+          <div class="chart-tooltip-date">${isYearlyMode ? `${closest.ym} 입금 합계` : dateWithDow}</div>
           <div class="chart-tooltip-amount">${formatNumber(closest.amount)}원</div>
         `;
         tooltip.classList.add('show');
@@ -10222,12 +10240,11 @@
         formsBtn.style.display = isCsRole ? 'inline-flex' : 'none';
       }
       if (tabBar) {
-        tabBar.classList.toggle('has-overflow', isCsRole);
-        tabBar.classList.toggle('has-6-tabs', isCsRole);
+        tabBar.classList.add('has-overflow');
         tabBar.scrollLeft = 0;
       }
       if (shell) {
-        shell.classList.toggle('scrollable', isCsRole);
+        shell.classList.add('scrollable');
       }
       if (!isCsRole && (document.getElementById('tab-cs-reply')?.classList.contains('active') || document.getElementById('tab-forms')?.classList.contains('active'))) {
         switchTab('tab-deposit');
