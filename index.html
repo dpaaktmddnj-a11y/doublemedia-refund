@@ -29,6 +29,92 @@
       --coral: #ef5b6a;         /* 오류·삭제 */
     }
 
+    /* 다크 모드(야간 눈 보호 테마) 디자인 토큰 */
+    html[data-theme="dark"] {
+      --accent: #38a8ff;
+      --accent-strong: #1a92f5;
+      --accent-text: #5cb8ff;
+      --accent-soft: rgba(56, 168, 255, 0.14);
+      --accent-line: rgba(56, 168, 255, 0.34);
+      --ink: #e6edf3;
+      --ink-2: #adbac7;
+      --muted: #768390;
+      --line: #30363d;
+      --canvas: #0d1117;
+      --white: #161b22;
+      --mint: #3fb950;
+      --coral: #f85149;
+    }
+
+    html[data-theme="dark"] .input,
+    html[data-theme="dark"] .select,
+    html[data-theme="dark"] .textarea,
+    html[data-theme="dark"] .dm-select-trigger,
+    html[data-theme="dark"] .dm-date-trigger {
+      border-color: #30363d;
+      background-color: #0d1117;
+      color: var(--ink);
+    }
+
+    html[data-theme="dark"] .reply-card-body {
+      background-color: #0d1117;
+      border-color: #30363d;
+      color: var(--ink);
+    }
+
+    html[data-theme="dark"] .reply-template-card.is-pinned {
+      background-color: rgba(56, 168, 255, 0.08);
+    }
+
+    html[data-theme="dark"] .reply-template-card.is-pinned .reply-card-body {
+      background-color: #0d1117;
+    }
+
+    html[data-theme="dark"] .hl-badge-blue,
+    html[data-theme="dark"] .deposit-note-item.is-unprocessed .deposit-note-highlight,
+    html[data-theme="dark"] .cal-sum,
+    html[data-theme="dark"] .cc-memo-marquee.is-manual {
+      background: linear-gradient(transparent 32%, rgba(56, 168, 255, 0.25) 32% 92%, transparent 92%);
+      color: #79c0ff;
+    }
+
+    html[data-theme="dark"] .hl-badge-green,
+    html[data-theme="dark"] .cal-deposit {
+      background: linear-gradient(transparent 32%, rgba(63, 185, 80, 0.24) 32% 92%, transparent 92%);
+      color: #7ee787;
+    }
+
+    html[data-theme="dark"] .hl-badge-orange {
+      background: linear-gradient(transparent 32%, rgba(240, 136, 62, 0.24) 32% 92%, transparent 92%);
+      color: #ffa657;
+    }
+
+    html[data-theme="dark"] .hl-badge-yellow,
+    html[data-theme="dark"] .deposit-note-item.is-test .deposit-note-highlight {
+      background: linear-gradient(transparent 32%, rgba(210, 153, 34, 0.28) 32% 92%, transparent 92%);
+      color: #e3b341;
+    }
+
+    html[data-theme="dark"] .deposit-note-item.is-rejected .deposit-note-highlight,
+    html[data-theme="dark"] .hl-badge-coral,
+    html[data-theme="dark"] .hl-badge-red {
+      background: linear-gradient(transparent 32%, rgba(248, 81, 73, 0.24) 32% 92%, transparent 92%);
+      color: #ffa198;
+    }
+
+    html[data-theme="dark"] .hl-badge-gray,
+    html[data-theme="dark"] .cc-memo-marquee.is-auto {
+      background: linear-gradient(transparent 32%, rgba(173, 186, 199, 0.16) 32% 92%, transparent 92%);
+      color: var(--ink-2);
+    }
+
+    html[data-theme="dark"] .dp-day-btn.is-today,
+    html[data-theme="dark"] .cal-day-num.is-today-circle,
+    html[data-theme="dark"] .year-month-label.is-current-month {
+      background-color: var(--accent);
+      color: #0d1117 !important;
+    }
+
     /* ==========================================================================
        2. 기본 초기화 및 타이포그래피
        ========================================================================== */
@@ -169,9 +255,17 @@
       flex: 0 0 calc((100% - 32px) / 5);
     }
 
-    @media (max-width: 768px) {
-      .tab-bar.has-overflow .tab-btn {
+    .tab-bar.has-6-tabs .tab-btn {
+      flex: 0 0 calc((100% - 40px) / 6);
+      padding: 0 8px;
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 820px) {
+      .tab-bar.has-overflow .tab-btn,
+      .tab-bar.has-6-tabs .tab-btn {
         flex: 0 0 auto;
+        padding: 0 12px;
       }
     }
 
@@ -2626,6 +2720,83 @@
       border-color: var(--accent);
       color: var(--white);
     }
+
+    /* ==========================================================================
+       11. 양식 모음 (GitHub 연동 파일 다운로드) 카드 스타일
+       ========================================================================== */
+    .form-doc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .form-doc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-doc-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background-color: var(--white);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-doc-card:hover {
+      border-color: var(--accent-line);
+      box-shadow: 0 4px 12px rgba(0, 150, 255, 0.06);
+    }
+
+    .form-doc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-doc-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 6px;
+      word-break: keep-all;
+    }
+
+    .form-doc-desc {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.5;
+      margin-top: 4px;
+      word-break: keep-all;
+    }
+
+    .form-doc-path {
+      font-size: 11.5px;
+      color: var(--muted);
+      background-color: var(--canvas);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .form-doc-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
   </style>
 </head>
 <body>
@@ -2635,10 +2806,11 @@
       <div class="login-brand-header">
         <div class="login-logo-wrap">
           <img
+            id="loginBrandLogoImg"
             src="./logo-dark_4.png"
             alt="DoubleMedia"
             class="login-logo-img"
-            onerror="if (!this.dataset.step) { this.dataset.step='1'; this.src='./logo-dark.png'; }"
+            onerror="if (!this.dataset.step) { this.dataset.step='1'; this.src = document.documentElement.dataset.theme === 'dark' ? './logo-white.png' : './logo-dark.png'; }"
           >
         </div>
         <div class="login-service-sub">AI Playground</div>
@@ -2687,6 +2859,11 @@
             <h1 class="page-title" style="margin-top: 4px;">무통장 환불 접수 및 정산 관리</h1>
           </div>
           <div class="header-actions">
+            <button type="button" class="btn btn-secondary" id="btnToggleTheme" title="라이트 모드 / 다크 모드(야간 눈 보호) 전환">
+              <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+              <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <span id="themeToggleLabel">다크 모드</span>
+            </button>
             <button type="button" class="btn btn-secondary" id="btnSyncSharedData" title="GitHub 저장소의 공용 통합 엑셀 파일에서 최신 데이터를 불러옵니다">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
               공용 데이터 동기화
@@ -2731,6 +2908,10 @@
           <button type="button" class="tab-btn" data-tab="tab-cs-reply" id="tabBtnCsReply" style="display: none;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
             문의 답변 예시
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-forms" id="tabBtnForms" style="display: none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+            양식 모음
           </button>
         </nav>
       </div>
@@ -3776,6 +3957,77 @@
         </div>
       </div>
     </section>
+
+    <!-- ========================================================================
+         탭 5: 양식 모음 (CS 계정 전용 · GitHub 저장소 업로드 파일 원클릭 다운로드)
+         ======================================================================== -->
+    <section id="tab-forms" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">사내 공용 양식 모음 (<span id="formDocTotalCount">0</span>건)</h2>
+            <p class="card-subtitle">저장소에 올려둔 공용 양식 파일을 어느 기기에서 접속하든 원클릭으로 다운로드할 수 있어요.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" id="btnOpenNewFormDoc" style="height: 36px; font-size: 13px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              양식 항목 추가
+            </button>
+          </div>
+        </div>
+
+        <!-- 신규 양식 연결 등록 폼 -->
+        <div id="newFormDocComposerBox" class="calc-box" style="display: none; margin-top: 0; margin-bottom: 16px;">
+          <div class="calc-box-header">
+            <span class="calc-box-title">새 GitHub 연동 양식 등록</span>
+            <span class="field-help">GitHub 저장소에 업로드한 파일 경로(예: ./forms/무통장_환불_양식.xlsx)를 입력하세요.</span>
+          </div>
+          <div class="notice-edit-area">
+            <div class="form-grid-2">
+              <div class="field">
+                <label class="field-label" for="newFormDocCategoryInput">분류</label>
+                <input type="text" id="newFormDocCategoryInput" class="input" placeholder="예: 환불/정산, CS 응대, 사내 행정" value="환불/정산">
+              </div>
+              <div class="field">
+                <label class="field-label" for="newFormDocPathInput">GitHub 파일 경로 <span class="req">필수</span></label>
+                <input type="text" id="newFormDocPathInput" class="input" placeholder="예: ./forms/무통장_환불_양식.xlsx">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="newFormDocTitleInput">양식 제목 <span class="req">필수</span></label>
+              <input type="text" id="newFormDocTitleInput" class="input" placeholder="예: 무통장 환불 접수 표준 엑셀 양식">
+            </div>
+            <div class="field">
+              <label class="field-label" for="newFormDocDescInput">양식 설명 (선택)</label>
+              <input type="text" id="newFormDocDescInput" class="input" placeholder="예: 화·목 일괄 환불 업로드용 15열 표준 서식 파일입니다.">
+            </div>
+            <div class="notice-body-actions" style="margin-top: 4px;">
+              <button type="button" class="btn btn-secondary" id="btnCancelNewFormDoc" style="height: 34px; font-size: 13px;">취소</button>
+              <button type="button" class="btn btn-primary" id="btnSaveNewFormDoc" style="height: 34px; font-size: 13px;">양식 등록하기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-group">
+            <select id="formDocCategoryFilter" class="select" style="max-width: 175px;" aria-label="양식 분류 필터">
+              <option value="ALL">전체 분류</option>
+            </select>
+            <input type="text" id="formDocSearchInput" class="input" style="flex: 1; min-width: 200px;" placeholder="양식 제목, 설명, 파일명 검색">
+          </div>
+          <span class="hl-badge hl-badge-blue" id="formDocFilteredBadge">총 0건</span>
+        </div>
+
+        <div class="form-doc-grid" id="formDocListContainer">
+          <!-- 자바스크립트로 양식 카드 렌더링 -->
+        </div>
+
+        <div class="section-divider" style="margin: 20px 0 12px;"></div>
+        <div class="field-help">
+          💡 <strong>GitHub 공유 팁:</strong> 저장소 내 <code>forms/</code> 폴더(또는 루트 폴더)에 실제 양식 파일을 올린 뒤, <strong>[백업 · 복원] → 통합 엑셀 다운로드</strong>로 받은 <code>doublemedia_shared_data.xlsx</code>의 5번째 시트(<code>양식 모음</code>)를 함께 커밋하면 모든 직원의 기기에서 동일하게 다운로드할 수 있어요.
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- 공용 커스텀 듀얼 날짜 선택기 팝오버 -->
@@ -4649,6 +4901,74 @@
     };
 
     /* ==========================================================================
+       1-6. 사내 공용 양식 모음 저장소 모듈 (FormDocStorage)
+       - GitHub 저장소에 업로드된 파일을 원클릭 다운로드하기 위한 목록 관리
+       ========================================================================== */
+    const FormDocStorage = {
+      STORAGE_KEY: 'doublemedia_shared_form_docs_v1',
+
+      getDefaultForms() {
+        return [
+          {
+            id: 'form-1',
+            category: '환불/정산',
+            title: '무통장 환불 접수 표준 엑셀 양식',
+            description: '15열 2단 헤더 구조의 무통장·PG 결제 환불 접수 업로드/다운로드 표준 양식입니다.',
+            filePath: './forms/무통장_환불_양식.xlsx'
+          },
+          {
+            id: 'form-2',
+            category: '환불/정산',
+            title: '일자별 무통장 입금 내역 정리 양식',
+            description: '일자별 입금 금액 및 특이사항(미처리·테스트·차액 거절) 일괄 업로드용 양식입니다.',
+            filePath: './forms/무통장_입금내역_양식.xlsx'
+          },
+          {
+            id: 'form-3',
+            category: 'CS 응대',
+            title: 'CS 문의 답변 예시 모음 엑셀 양식',
+            description: '분류·세부구분·제목·내용 4열 구조로 구성된 고객센터 표준 응대 스크립트 양식입니다.',
+            filePath: './forms/답변_모음.xlsx'
+          },
+          {
+            id: 'form-4',
+            category: '사내 행정',
+            title: '업무 공지사항 일괄 등록 엑셀 양식',
+            description: '공지 제목과 상세 안내 본문을 한 번에 업로드하기 위한 공지사항 표준 양식입니다.',
+            filePath: './forms/공지사항_양식.xlsx'
+          }
+        ];
+      },
+
+      loadAll() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) {
+            const defaults = this.getDefaultForms();
+            this.saveAll(defaults);
+            return defaults;
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length > 0 ? parsed : this.getDefaultForms();
+        } catch (err) {
+          console.error('양식 모음 로드 실패:', err);
+          return this.getDefaultForms();
+        }
+      },
+
+      saveAll(list) {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list));
+          return true;
+        } catch (err) {
+          console.error('양식 모음 저장 실패:', err);
+          showToast('저장 공간이 부족해 양식 목록을 저장하지 못했어요.');
+          return false;
+        }
+      }
+    };
+
+    /* ==========================================================================
        2. 전역 상태 및 상수 설정
        ========================================================================== */
     const HEART_UNIT_PRICE = 110;
@@ -4679,6 +4999,7 @@
     let noticeList = NoticeStorage.loadAll();
     let holidayList = HolidayStorage.loadAll();
     let csReplyList = CsReplyStorage.loadAll();
+    let formDocList = FormDocStorage.loadAll();
     let editingRefundId = null;
     let openNoticeIds = new Set();
     let editingNoticeId = null;
@@ -5514,7 +5835,22 @@
       csReplyPageButtons: document.getElementById('csReplyPageButtons'),
       csReplyImportMode: document.getElementById('csReplyImportMode'),
       csReplyExcelInput: document.getElementById('csReplyExcelInput'),
-      btnUploadCsReplyExcel: document.getElementById('btnUploadCsReplyExcel')
+      btnUploadCsReplyExcel: document.getElementById('btnUploadCsReplyExcel'),
+
+      // 탭 5: 양식 모음 요소
+      formDocTotalCount: document.getElementById('formDocTotalCount'),
+      btnOpenNewFormDoc: document.getElementById('btnOpenNewFormDoc'),
+      newFormDocComposerBox: document.getElementById('newFormDocComposerBox'),
+      newFormDocCategoryInput: document.getElementById('newFormDocCategoryInput'),
+      newFormDocPathInput: document.getElementById('newFormDocPathInput'),
+      newFormDocTitleInput: document.getElementById('newFormDocTitleInput'),
+      newFormDocDescInput: document.getElementById('newFormDocDescInput'),
+      btnCancelNewFormDoc: document.getElementById('btnCancelNewFormDoc'),
+      btnSaveNewFormDoc: document.getElementById('btnSaveNewFormDoc'),
+      formDocCategoryFilter: document.getElementById('formDocCategoryFilter'),
+      formDocSearchInput: document.getElementById('formDocSearchInput'),
+      formDocFilteredBadge: document.getElementById('formDocFilteredBadge'),
+      formDocListContainer: document.getElementById('formDocListContainer')
     };
 
     /* ==========================================================================
@@ -7717,8 +8053,181 @@
     }
 
     /* ==========================================================================
+       10-3-B. 양식 모음 (CS 계정 전용 · GitHub 저장소 업로드 파일 다운로드)
+       ========================================================================== */
+    function updateFormDocCategoryOptions() {
+      if (!els.formDocCategoryFilter) return;
+      const curVal = els.formDocCategoryFilter.value || 'ALL';
+      const cats = Array.from(new Set(formDocList.map(f => (f.category || '').trim()).filter(Boolean)));
+      els.formDocCategoryFilter.innerHTML = '<option value="ALL">전체 분류</option>' +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      els.formDocCategoryFilter.value = (curVal === 'ALL' || cats.includes(curVal)) ? curVal : 'ALL';
+      CustomSelectManager.sync(els.formDocCategoryFilter);
+    }
+
+    function renderFormDocs() {
+      if (!els.formDocListContainer) return;
+      updateFormDocCategoryOptions();
+
+      const catFilter = els.formDocCategoryFilter ? els.formDocCategoryFilter.value : 'ALL';
+      const keyword = (els.formDocSearchInput ? els.formDocSearchInput.value : '').trim().toLowerCase();
+
+      const filtered = formDocList.filter(item => {
+        const matchesCat = catFilter === 'ALL' || item.category === catFilter;
+        const matchesKw = !keyword ||
+          (item.title || '').toLowerCase().includes(keyword) ||
+          (item.description || '').toLowerCase().includes(keyword) ||
+          (item.filePath || '').toLowerCase().includes(keyword);
+        return matchesCat && matchesKw;
+      });
+
+      if (els.formDocTotalCount) els.formDocTotalCount.textContent = formatNumber(formDocList.length);
+      if (els.formDocFilteredBadge) els.formDocFilteredBadge.textContent = `총 ${formatNumber(filtered.length)}건`;
+
+      if (filtered.length === 0) {
+        els.formDocListContainer.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">조건에 일치하는 양식 파일이 없어요. 상단 '양식 항목 추가' 버튼으로 GitHub 파일 경로를 등록해 보세요.</div>
+        `;
+        return;
+      }
+
+      els.formDocListContainer.innerHTML = filtered.map(item => {
+        const cleanPath = String(item.filePath || '').trim();
+        const fileName = cleanPath.split('/').pop() || '양식파일';
+        return `
+          <div class="form-doc-card">
+            <div>
+              <div class="form-doc-top">
+                <span class="hl-badge hl-badge-blue">${escapeHtml(item.category || '공용 양식')}</span>
+                <button type="button" class="btn-danger-ghost" style="height: 26px; padding: 0 8px;" data-del-form-doc-id="${escapeHtml(item.id)}">삭제</button>
+              </div>
+              <div class="form-doc-title">${escapeHtml(item.title)}</div>
+              ${item.description ? `<div class="form-doc-desc">${escapeHtml(item.description)}</div>` : ''}
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div class="form-doc-path" title="${escapeHtml(cleanPath)}">${escapeHtml(cleanPath)}</div>
+              <div class="form-doc-actions">
+                <span class="field-help" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(fileName)}</span>
+                <button type="button" class="btn btn-primary" style="height: 34px; font-size: 13px; padding: 0 14px;" data-download-form-doc-id="${escapeHtml(item.id)}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  다운로드
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function downloadGithubFormDoc(id) {
+      const target = formDocList.find(item => item.id === id);
+      if (!target || !target.filePath) return;
+
+      const rawPath = String(target.filePath).trim();
+      const fileName = rawPath.split('/').pop() || `${target.title}.xlsx`;
+
+      try {
+        const res = await fetch(`${rawPath}${rawPath.includes('?') ? '&' : '?'}v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          showToast(`GitHub 저장소에서 '${fileName}' 파일을 찾지 못했어요. 경로(${rawPath})에 파일이 업로드되어 있는지 확인해 주세요.`);
+          return;
+        }
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+        showToast(`'${fileName}' 파일 다운로드를 시작했어요.`);
+      } catch (err) {
+        const fallbackLink = document.createElement('a');
+        fallbackLink.href = rawPath;
+        fallbackLink.download = fileName;
+        fallbackLink.target = '_blank';
+        document.body.appendChild(fallbackLink);
+        fallbackLink.click();
+        document.body.removeChild(fallbackLink);
+        showToast(`'${fileName}' 파일 다운로드를 요청했어요.`);
+      }
+    }
+
+    function saveNewFormDoc() {
+      const category = (els.newFormDocCategoryInput?.value || '').trim() || '공용 양식';
+      const filePath = (els.newFormDocPathInput?.value || '').trim();
+      const title = (els.newFormDocTitleInput?.value || '').trim();
+      const description = (els.newFormDocDescInput?.value || '').trim();
+
+      if (!filePath || !title) {
+        showToast('양식 제목과 GitHub 파일 경로를 모두 입력해 주세요.');
+        return;
+      }
+
+      formDocList.unshift({
+        id: `form-custom-${Date.now()}`,
+        category,
+        title,
+        description,
+        filePath
+      });
+      FormDocStorage.saveAll(formDocList);
+      if (els.newFormDocComposerBox) els.newFormDocComposerBox.style.display = 'none';
+      if (els.newFormDocPathInput) els.newFormDocPathInput.value = '';
+      if (els.newFormDocTitleInput) els.newFormDocTitleInput.value = '';
+      if (els.newFormDocDescInput) els.newFormDocDescInput.value = '';
+      renderFormDocs();
+      showToast(`'${title}' 양식 항목이 추가됐어요.`);
+    }
+
+    function deleteFormDocItem(id) {
+      const target = formDocList.find(item => item.id === id);
+      if (!target) return;
+      openConfirmModal(
+        '양식 항목 삭제 확인',
+        `'${target.title}' 양식 항목을 목록에서 삭제할까요?`,
+        () => {
+          formDocList = formDocList.filter(item => item.id !== id);
+          FormDocStorage.saveAll(formDocList);
+          renderFormDocs();
+          showToast('선택한 양식 항목을 삭제했어요.');
+        },
+        '삭제하기'
+      );
+    }
+
+    /* ==========================================================================
        10-4. 무통장 입금 내역 & 특이사항 입력 · 조회 · 엑셀 입출력 · 꺾은선 그래프
        ========================================================================== */
+    let hasInitializedDepMonthSelect = false;
+
+    function updateDepositMonthSelectOptions() {
+      const yesterdayYm = getYesterdayDateString().slice(0, 7);
+      const currentYear = yesterdayYm.slice(0, 4);
+      const currentVal = els.depMonthSelect.value;
+      const monthSet = new Set([yesterdayYm]);
+
+      Object.keys(depositLedger).forEach(dateStr => {
+        if (dateStr && dateStr.length >= 7) {
+          monthSet.add(dateStr.slice(0, 7));
+        }
+      });
+
+      els.depMonthSelect.innerHTML = buildYearGroupedMonthOptionsHtml(monthSet, currentYear);
+      const validValues = new Set(Array.from(els.depMonthSelect.options).map(o => o.value));
+
+      if (!hasInitializedDepMonthSelect) {
+        els.depMonthSelect.value = yesterdayYm;
+        hasInitializedDepMonthSelect = true;
+      } else if (validValues.has(currentVal)) {
+        els.depMonthSelect.value = currentVal;
+      } else {
+        els.depMonthSelect.value = yesterdayYm;
+      }
+      CustomSelectManager.sync(els.depMonthSelect);
+    }
+
     function updateDepositNoteBoxes() {
       const type = els.depNoteType.value;
       els.depUnprocessedBox.style.display = type === 'unprocessed' ? 'block' : 'none';
@@ -7730,170 +8239,18 @@
     function updateDepositNotePreviews() {
       const targetDate = els.depTargetDate.value || getYesterdayDateString();
 
-      const uTime = (els.depUnprocDateTime.value || '').trim().replace(/\./g, '-') || `${targetDate} 15:33`;
-      const uName = (els.depUnprocName.value || '').trim() || '박정하';
-      const uAmt = parseFormattedNumber(els.depUnprocAmount.value) || 1100000;
-      els.depUnprocPreview.textContent = `미리보기: ${uTime} / ${uName} / ${formatNumber(uAmt)}원`;
+      const unprocDt = els.depUnprocDateTime.value.trim() || `${targetDate} 15:33`;
+      const unprocName = els.depUnprocName.value.trim() || '박정하';
+      const unprocAmt = parseFormattedNumber(els.depUnprocAmount.value);
+      els.depUnprocPreview.textContent = `미리보기: ${unprocDt} / ${unprocName} / ${formatNumber(unprocAmt || 1100000)}원`;
 
-      const tTime = (els.depTestDateTime.value || '').trim().replace(/\./g, '-') || `${targetDate} 12:11`;
-      const tName = (els.depTestName.value || '').trim() || '박선우';
-      els.depTestPreview.textContent = `미리보기: ${tTime} / ${tName} / 1원 / 테스트 입금 건`;
+      const testDt = els.depTestDateTime.value.trim() || `${targetDate} 12:11`;
+      const testName = els.depTestName.value.trim() || '박선우';
+      els.depTestPreview.textContent = `미리보기: ${testDt} / ${testName} / 1원 / 테스트 입금 건`;
 
-      const rAmt = parseFormattedNumber(els.depRejAmount.value);
-      const rName = (els.depRejName.value || '').trim() || '판대리';
-      els.depRejPreview.textContent = `미리보기: 차액 ${formatNumber(rAmt)}원 환불 거절 (입금자명 : ${rName})`;
-    }
-
-    let hasInitializedDepMonth = false;
-
-    function updateDepositMonthSelectOptions() {
-      const todayYm = getTodayDateString().slice(0, 7);
-      const currentYear = todayYm.slice(0, 4);
-      const currentVal = els.depMonthSelect.value;
-      const monthSet = new Set([todayYm, '2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01']);
-      Object.keys(depositLedger).forEach(dStr => {
-        if (dStr && dStr.length >= 7) monthSet.add(dStr.slice(0, 7));
-      });
-
-      els.depMonthSelect.innerHTML = buildYearGroupedMonthOptionsHtml(monthSet, currentYear);
-      const validValues = new Set(Array.from(els.depMonthSelect.options).map(o => o.value));
-
-      if (!hasInitializedDepMonth) {
-        els.depMonthSelect.value = todayYm;
-        hasInitializedDepMonth = true;
-      } else if (validValues.has(currentVal)) {
-        els.depMonthSelect.value = currentVal;
-      } else {
-        els.depMonthSelect.value = todayYm;
-      }
-      CustomSelectManager.sync(els.depMonthSelect);
-    }
-
-    function handleSaveDepositEntry(event) {
-      event.preventDefault();
-      const targetDate = els.depTargetDate.value;
-      if (!targetDate) {
-        showToast('대상 날짜를 선택해 주세요.');
-        return;
-      }
-
-      if (!depositLedger[targetDate]) {
-        depositLedger[targetDate] = { amount: 0, notes: [] };
-      }
-
-      const rawAmountStr = els.depDailyAmount.value.trim();
-      let updatedAmount = false;
-      if (rawAmountStr !== '') {
-        depositLedger[targetDate].amount = parseFormattedNumber(rawAmountStr);
-        updatedAmount = true;
-      }
-
-      const noteType = els.depNoteType.value;
-      let builtNote = null;
-
-      if (noteType === 'unprocessed') {
-        const dt = els.depUnprocDateTime.value.trim().replace(/\./g, '-');
-        const name = els.depUnprocName.value.trim();
-        const amt = parseFormattedNumber(els.depUnprocAmount.value);
-        if (!dt || !name || amt <= 0) {
-          showToast('미처리 건의 입금 날짜·시각, 입금자명, 입금 금액을 모두 입력해 주세요.');
-          return;
-        }
-        builtNote = {
-          type: 'unprocessed',
-          text: `${dt} / ${name} / ${formatNumber(amt)}원`
-        };
-      } else if (noteType === 'test') {
-        const dt = els.depTestDateTime.value.trim().replace(/\./g, '-');
-        const name = els.depTestName.value.trim();
-        if (!dt || !name) {
-          showToast('테스트 입금 건의 입금 날짜·시각과 입금자명을 입력해 주세요.');
-          return;
-        }
-        builtNote = {
-          type: 'test',
-          text: `${dt} / ${name} / 1원 / 테스트 입금 건`
-        };
-      } else if (noteType === 'rejected') {
-        const amt = parseFormattedNumber(els.depRejAmount.value);
-        const name = els.depRejName.value.trim();
-        if (amt <= 0 || !name) {
-          showToast('차액 환불 거절 건의 차액 금액과 입금자명을 입력해 주세요.');
-          return;
-        }
-        builtNote = {
-          type: 'rejected',
-          text: `차액 ${formatNumber(amt)}원 환불 거절 (입금자명 : ${name})`
-        };
-      }
-
-      if (editingDepositNoteInfo) {
-        if (!builtNote) {
-          showToast('수정할 특이사항 유형과 내용을 입력해 주세요.');
-          return;
-        }
-        const { origDate, noteId } = editingDepositNoteInfo;
-        const origEntry = depositLedger[origDate];
-        if (origDate === targetDate && origEntry && Array.isArray(origEntry.notes)) {
-          const idx = origEntry.notes.findIndex(n => n.id === noteId);
-          if (idx !== -1) {
-            origEntry.notes[idx] = { id: noteId, ...builtNote };
-          } else {
-            origEntry.notes.push({ id: noteId, ...builtNote });
-          }
-        } else {
-          if (origEntry && Array.isArray(origEntry.notes)) {
-            origEntry.notes = origEntry.notes.filter(n => n.id !== noteId);
-          }
-          depositLedger[targetDate].notes.push({ id: noteId, ...builtNote });
-        }
-
-        DepositLedgerStorage.saveAll(depositLedger);
-        exitDepositNoteEditMode(false);
-        const ym = targetDate.slice(0, 7);
-        updateDepositMonthSelectOptions();
-        if (!els.depMonthSelect.value.startsWith('ALL')) {
-          els.depMonthSelect.value = ym;
-          CustomSelectManager.sync(els.depMonthSelect);
-        }
-        renderDepositLedger();
-        renderCalendar();
-        showToast(`${targetDate} 특이사항 항목이 수정 저장됐어요.`);
-        return;
-      }
-
-      if (!updatedAmount && !builtNote) {
-        showToast('입금 금액을 입력하거나 특이사항 유형을 선택해 주세요.');
-        return;
-      }
-
-      if (builtNote) {
-        depositLedger[targetDate].notes.push({
-          id: `dn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          ...builtNote
-        });
-        els.depUnprocDateTime.value = '';
-        els.depUnprocName.value = '';
-        els.depUnprocAmount.value = '';
-        els.depTestDateTime.value = '';
-        els.depTestName.value = '';
-        els.depRejAmount.value = '';
-        els.depRejName.value = '';
-      }
-
-      DepositLedgerStorage.saveAll(depositLedger);
-      els.depDailyAmount.value = '';
-      updateDepositNotePreviews();
-
-      const ym = targetDate.slice(0, 7);
-      updateDepositMonthSelectOptions();
-      if (!els.depMonthSelect.value.startsWith('ALL')) {
-        els.depMonthSelect.value = ym;
-        CustomSelectManager.sync(els.depMonthSelect);
-      }
-      renderDepositLedger();
-      renderCalendar();
-      showToast(`${targetDate} 입금 및 특이사항 내역이 기록됐어요.`);
+      const rejAmt = parseFormattedNumber(els.depRejAmount.value);
+      const rejName = els.depRejName.value.trim() || '판대리';
+      els.depRejPreview.textContent = `미리보기: 차액 ${formatNumber(rejAmt)}원 환불 거절 (입금자명 : ${rejName})`;
     }
 
     function startEditDepositNote(dateStr, noteId) {
@@ -7902,74 +8259,55 @@
       const note = entry.notes.find(n => n.id === noteId);
       if (!note) return;
 
-      editingDepositNoteInfo = { origDate: dateStr, noteId };
-
+      editingDepositNoteInfo = { dateStr, noteId };
       els.depTargetDate.value = dateStr;
       CustomDatePicker.syncLabel(els.depTargetDate);
       els.depDailyAmount.value = entry.amount > 0 ? formatNumber(entry.amount) : '';
 
-      els.depUnprocDateTime.value = '';
-      els.depUnprocName.value = '';
-      els.depUnprocAmount.value = '';
-      els.depTestDateTime.value = '';
-      els.depTestName.value = '';
-      els.depRejAmount.value = '';
-      els.depRejName.value = '';
-
-      const text = String(note.text || '');
-      if (note.type === 'unprocessed') {
-        els.depNoteType.value = 'unprocessed';
+      const text = String(note.text || '').trim();
+      if (note.type === 'rejected' || text.includes('거절')) {
+        els.depNoteType.value = 'rejected';
         CustomSelectManager.sync(els.depNoteType);
         updateDepositNoteBoxes();
-        const parts = text.split('/').map(s => s.trim());
-        if (parts.length >= 3) {
-          els.depUnprocDateTime.value = parts[0] || '';
-          els.depUnprocName.value = parts[1] || '';
-          const amt = parseFormattedNumber(parts[2]);
-          els.depUnprocAmount.value = amt > 0 ? formatNumber(amt) : '';
+        const m = text.match(/차액\s*([\d,]+)원\s*환불\s*거절\s*\(입금자명\s*:\s*([^)]+)\)/);
+        if (m) {
+          els.depRejAmount.value = m[1];
+          els.depRejName.value = m[2].trim();
         }
-      } else if (note.type === 'test') {
+      } else if (note.type === 'test' || text.includes('테스트')) {
         els.depNoteType.value = 'test';
         CustomSelectManager.sync(els.depNoteType);
         updateDepositNoteBoxes();
         const parts = text.split('/').map(s => s.trim());
         if (parts.length >= 2) {
-          els.depTestDateTime.value = parts[0] || '';
-          els.depTestName.value = parts[1] || '';
+          els.depTestDateTime.value = parts[0];
+          els.depTestName.value = parts[1];
         }
       } else {
-        els.depNoteType.value = 'rejected';
+        els.depNoteType.value = 'unprocessed';
         CustomSelectManager.sync(els.depNoteType);
         updateDepositNoteBoxes();
-        const amtMatch = text.match(/차액\s*([\d,]+)\s*원/);
-        const nameMatch = text.match(/입금자명\s*:\s*([^)]+)\)/);
-        if (amtMatch) {
-          const amt = parseFormattedNumber(amtMatch[1]);
-          els.depRejAmount.value = amt > 0 ? formatNumber(amt) : '';
-        }
-        if (nameMatch) {
-          els.depRejName.value = nameMatch[1].trim();
+        const parts = text.split('/').map(s => s.trim());
+        if (parts.length >= 3) {
+          els.depUnprocDateTime.value = parts[0];
+          els.depUnprocName.value = parts[1];
+          els.depUnprocAmount.value = formatNumber(parseFormattedNumber(parts[2]));
         }
       }
       updateDepositNotePreviews();
 
       const titleEl = document.getElementById('depositFormCardTitle');
       const bannerEl = document.getElementById('depositEditBanner');
-      const bannerTextEl = document.getElementById('depositEditBannerText');
       const saveLabelEl = document.getElementById('btnSaveDepositLabel');
       const cancelBottomBtn = document.getElementById('btnCancelDepositEditBottom');
 
-      if (titleEl) titleEl.textContent = `특이사항 항목 수정 (${dateStr})`;
-      if (bannerTextEl) bannerTextEl.textContent = `'${text}' 항목을 수정 중이에요. 내용을 변경한 뒤 '수정 내용 저장'을 눌러 주세요.`;
+      if (titleEl) titleEl.textContent = `${dateStr} 특이사항 수정`;
       if (bannerEl) bannerEl.classList.add('show');
       if (saveLabelEl) saveLabelEl.textContent = '수정 내용 저장';
       if (cancelBottomBtn) cancelBottomBtn.style.display = 'inline-flex';
 
-      const cardEl = document.getElementById('depositEntryCard');
-      if (cardEl) {
-        cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      showToast('선택한 특이사항 내용을 상단 입력창으로 불러왔어요.');
+      document.getElementById('depositEntryCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`${dateStr} 특이사항 내용을 수정 창으로 불러왔어요.`);
     }
 
     function exitDepositNoteEditMode(showMsg = true) {
@@ -7984,6 +8322,100 @@
       if (saveLabelEl) saveLabelEl.textContent = '입금 · 특이사항 기록';
       if (cancelBottomBtn) cancelBottomBtn.style.display = 'none';
 
+      els.depNoteType.value = 'none';
+      CustomSelectManager.sync(els.depNoteType);
+      updateDepositNoteBoxes();
+      if (showMsg) showToast('특이사항 수정을 취소했어요.');
+    }
+
+    function handleSaveDepositEntry(event) {
+      event.preventDefault();
+      const targetDate = els.depTargetDate.value;
+      if (!targetDate) {
+        showToast('대상 날짜를 먼저 선택해 주세요.');
+        return;
+      }
+
+      const rawAmtStr = els.depDailyAmount.value.trim();
+      const noteType = els.depNoteType.value;
+
+      if (!depositLedger[targetDate]) {
+        depositLedger[targetDate] = { amount: 0, notes: [] };
+      }
+      if (!Array.isArray(depositLedger[targetDate].notes)) {
+        depositLedger[targetDate].notes = [];
+      }
+
+      let hasUpdatedAmount = false;
+      if (rawAmtStr !== '') {
+        depositLedger[targetDate].amount = parseFormattedNumber(rawAmtStr);
+        hasUpdatedAmount = true;
+      }
+
+      let addedNote = null;
+      if (noteType === 'unprocessed') {
+        const dt = els.depUnprocDateTime.value.trim();
+        const name = els.depUnprocName.value.trim();
+        const amt = parseFormattedNumber(els.depUnprocAmount.value);
+        if (!dt || !name || amt <= 0) {
+          showToast('미처리 건의 입금 날짜·시각, 입금자명, 입금 금액을 모두 입력해 주세요.');
+          return;
+        }
+        addedNote = {
+          id: editingDepositNoteInfo ? editingDepositNoteInfo.noteId : `dn-${Date.now()}`,
+          type: 'unprocessed',
+          text: `${dt} / ${name} / ${formatNumber(amt)}원`
+        };
+      } else if (noteType === 'test') {
+        const dt = els.depTestDateTime.value.trim();
+        const name = els.depTestName.value.trim();
+        if (!dt || !name) {
+          showToast('테스트 입금 건의 입금 날짜·시각과 입금자명을 입력해 주세요.');
+          return;
+        }
+        addedNote = {
+          id: editingDepositNoteInfo ? editingDepositNoteInfo.noteId : `dn-${Date.now()}`,
+          type: 'test',
+          text: `${dt} / ${name} / 1원 / 테스트 입금 건`
+        };
+      } else if (noteType === 'rejected') {
+        const amt = parseFormattedNumber(els.depRejAmount.value);
+        const name = els.depRejName.value.trim();
+        if (amt <= 0 || !name) {
+          showToast('차액 환불 거절 건의 차액 금액과 입금자명을 입력해 주세요.');
+          return;
+        }
+        addedNote = {
+          id: editingDepositNoteInfo ? editingDepositNoteInfo.noteId : `dn-${Date.now()}`,
+          type: 'rejected',
+          text: `차액 ${formatNumber(amt)}원 환불 거절 (입금자명 : ${name})`
+        };
+      }
+
+      if (!hasUpdatedAmount && !addedNote && !editingDepositNoteInfo) {
+        showToast('입금 금액을 입력하거나 특이사항 유형을 선택해 주세요.');
+        return;
+      }
+
+      if (editingDepositNoteInfo) {
+        const origDate = editingDepositNoteInfo.dateStr;
+        const origId = editingDepositNoteInfo.noteId;
+        if (origDate === targetDate && addedNote) {
+          const idx = depositLedger[targetDate].notes.findIndex(n => n.id === origId);
+          if (idx !== -1) depositLedger[targetDate].notes[idx] = addedNote;
+          else depositLedger[targetDate].notes.push(addedNote);
+        } else {
+          if (depositLedger[origDate] && Array.isArray(depositLedger[origDate].notes)) {
+            depositLedger[origDate].notes = depositLedger[origDate].notes.filter(n => n.id !== origId);
+          }
+          if (addedNote) depositLedger[targetDate].notes.push(addedNote);
+        }
+        exitDepositNoteEditMode(false);
+      } else if (addedNote) {
+        depositLedger[targetDate].notes.push(addedNote);
+      }
+
+      DepositLedgerStorage.saveAll(depositLedger);
       els.depDailyAmount.value = '';
       els.depUnprocDateTime.value = '';
       els.depUnprocName.value = '';
@@ -7996,198 +8428,40 @@
       CustomSelectManager.sync(els.depNoteType);
       updateDepositNoteBoxes();
 
-      if (showMsg) {
-        showToast('특이사항 수정을 취소했어요.');
+      const ym = targetDate.slice(0, 7);
+      updateDepositMonthSelectOptions();
+      if (Array.from(els.depMonthSelect.options).some(o => o.value === ym)) {
+        els.depMonthSelect.value = ym;
+        CustomSelectManager.sync(els.depMonthSelect);
       }
+
+      renderDepositLedger();
+      renderCalendar();
+      showToast(`${targetDate} 입금 · 특이사항 내역이 저장됐어요.`);
     }
 
     function deleteSingleDepositNote(dateStr, noteId) {
       const entry = depositLedger[dateStr];
       if (!entry || !Array.isArray(entry.notes)) return;
-      const targetNote = entry.notes.find(n => n.id === noteId);
-      if (!targetNote) return;
-
-      openConfirmModal(
-        '특이사항 개별 삭제 확인',
-        `'${targetNote.text}' 항목을 삭제할까요?`,
-        () => {
-          if (editingDepositNoteInfo && editingDepositNoteInfo.noteId === noteId) {
-            exitDepositNoteEditMode(false);
-          }
-          entry.notes = entry.notes.filter(n => n.id !== noteId);
-          if ((Number(entry.amount) || 0) <= 0 && entry.notes.length === 0) {
-            delete depositLedger[dateStr];
-          }
-          DepositLedgerStorage.saveAll(depositLedger);
-          renderDepositLedger();
-          renderCalendar();
-          showToast(`${dateStr} 특이사항 항목을 삭제했어요.`);
-        },
-        '삭제하기'
-      );
+      entry.notes = entry.notes.filter(n => n.id !== noteId);
+      DepositLedgerStorage.saveAll(depositLedger);
+      renderDepositLedger();
+      showToast(`${dateStr} 특이사항 항목을 삭제했어요.`);
     }
 
     function clearDepositDay(dateStr) {
       openConfirmModal(
-        '일자 입금 내역 초기화 확인',
-        `${dateStr} 날짜에 기록된 입금 금액과 특이사항을 모두 비울까요?`,
+        '일자 입금 내역 초기화',
+        `${dateStr} 날짜의 입금 금액과 등록된 특이사항을 모두 비울까요?`,
         () => {
-          if (editingDepositNoteInfo && editingDepositNoteInfo.origDate === dateStr) {
-            exitDepositNoteEditMode(false);
-          }
           delete depositLedger[dateStr];
           DepositLedgerStorage.saveAll(depositLedger);
           renderDepositLedger();
           renderCalendar();
-          showToast(`${dateStr} 내역을 비웠어요.`);
+          showToast(`${dateStr} 입금 내역을 초기화했어요.`);
         },
         '초기화'
       );
-    }
-
-    function renderDepositLedger() {
-      const selectedYm = els.depMonthSelect.value || getTodayDateString().slice(0, 7);
-      const isYearAll = selectedYm.startsWith('ALL');
-      const targetYear = isYearAll ? (selectedYm.split(':')[1] || getTodayDateString().slice(0, 4)) : selectedYm.slice(0, 4);
-      const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
-      const yesterdayStr = getYesterdayDateString();
-
-      let rows = [];
-      if (isYearAll) {
-        const allDates = Object.keys(depositLedger)
-          .filter(dStr => dStr.startsWith(`${targetYear}-`))
-          .sort((a, b) => b.localeCompare(a));
-        rows = allDates.map(dateStr => {
-          const entry = depositLedger[dateStr] || { amount: 0, notes: [] };
-          const dow = dowNames[new Date(`${dateStr}T00:00:00`).getDay()] || '';
-          return {
-            dateStr,
-            dow,
-            amount: Number(entry.amount) || 0,
-            notes: Array.isArray(entry.notes) ? entry.notes : []
-          };
-        });
-      } else {
-        const [y, m] = selectedYm.split('-').map(Number);
-        const daysInMonth = new Date(y, m, 0).getDate();
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dd = String(d).padStart(2, '0');
-          const dateStr = `${selectedYm}-${dd}`;
-          const entry = depositLedger[dateStr] || { amount: 0, notes: [] };
-          const dow = dowNames[new Date(`${dateStr}T00:00:00`).getDay()] || '';
-          rows.push({
-            dateStr,
-            dow,
-            amount: Number(entry.amount) || 0,
-            notes: Array.isArray(entry.notes) ? entry.notes : []
-          });
-        }
-      }
-
-      const activeRows = rows.filter(r => r.amount > 0);
-      const totalAmount = activeRows.reduce((s, r) => s + r.amount, 0);
-      const avgAmount = activeRows.length > 0 ? Math.round(totalAmount / activeRows.length) : 0;
-      const maxRow = activeRows.reduce((best, r) => (!best || r.amount > best.amount ? r : best), null);
-
-      let totalNotes = 0;
-      let rejCount = 0;
-      let unprocCount = 0;
-      let testCount = 0;
-
-      rows.forEach(r => {
-        r.notes.forEach(n => {
-          totalNotes += 1;
-          if (n.type === 'rejected') rejCount += 1;
-          else if (n.type === 'unprocessed') unprocCount += 1;
-          else if (n.type === 'test') testCount += 1;
-        });
-      });
-
-      if (isYearAll) {
-        els.depStatMonthLabel.textContent = `${targetYear}년 누적 입금 합계`;
-        els.depTableCardTitle.textContent = `${targetYear}년 전체 월 일자별 무통장 입금 내역`;
-        els.depChartCardTitle.textContent = `${targetYear}년 월별 입금 추이`;
-        els.depChartCardSubtitle.textContent = '그래프의 월 지점에 마우스를 올리면 당월 입금 합계, 최고 일 입금액, 일 평균 입금액을 확인할 수 있어요.';
-      } else {
-        const [y, m] = selectedYm.split('-').map(Number);
-        els.depStatMonthLabel.textContent = `${y}년 ${m}월 입금 합계`;
-        els.depTableCardTitle.textContent = `${y}년 ${m}월 일자별 무통장 입금 내역`;
-        els.depChartCardTitle.textContent = `${y}년 ${m}월 일자별 입금 추이`;
-        els.depChartCardSubtitle.textContent = '그래프의 날짜 지점에 마우스를 올리면 해당 일자의 정확한 무통장 입금 금액을 확인할 수 있어요.';
-      }
-
-      els.depStatTotalAmount.textContent = `${formatNumber(totalAmount)}원`;
-      els.depStatActiveDays.textContent = `입금 발생일 ${formatNumber(activeRows.length)}일`;
-      els.depStatAvgAmount.textContent = `${formatNumber(avgAmount)}원`;
-      els.depStatMaxDay.textContent = maxRow ? `최고 입금일 ${maxRow.dateStr} (${formatNumber(maxRow.amount)}원)` : '최고 입금일 -';
-      els.depStatNoteCount.textContent = `${formatNumber(totalNotes)}건`;
-      els.depStatNoteBreakdown.textContent = `차액 거절 ${rejCount} · 미처리 ${unprocCount} · 테스트 ${testCount}`;
-
-      if (rows.length === 0) {
-        els.depositLedgerBody.innerHTML = `
-          <tr>
-            <td colspan="4" class="empty-state">표시할 일자별 무통장 입금 내역이 없어요.</td>
-          </tr>
-        `;
-      } else {
-        els.depositLedgerBody.innerHTML = rows.map(r => {
-          const dowColor = r.dow === '일' ? 'var(--coral)' : (r.dow === '토' ? 'var(--accent-text)' : 'var(--ink)');
-          const isPendingCutoff = r.dateStr > yesterdayStr && r.amount === 0;
-          const amountHtml = r.amount > 0
-            ? `<span style="font-weight: 800; color: var(--ink);">${formatNumber(r.amount)}원</span>`
-            : `<span style="color: var(--muted); font-size: 13px;">${isPendingCutoff ? '- (자정 마감 대기)' : '-'}</span>`;
-
-          const notesHtml = r.notes.length > 0
-            ? `<div class="deposit-note-list">
-                ${r.notes.map(n => {
-                  const cls = n.type === 'rejected' ? 'is-rejected' : (n.type === 'test' ? 'is-test' : 'is-unprocessed');
-                  const transferBtnHtml = n.type === 'unprocessed'
-                    ? `<button type="button" class="btn-transfer-refund" data-transfer-dep-date="${escapeHtml(r.dateStr)}" data-transfer-note-id="${escapeHtml(n.id)}" title="이 미처리 건 정보로 무통장 환불 접수 화면을 바로 채웁니다">환불 접수 ↗</button>`
-                    : '';
-                  return `
-                    <div class="deposit-note-item ${cls}">
-                      <span class="deposit-note-text"><span class="deposit-note-highlight">${escapeHtml(n.text)}</span></span>
-                      ${transferBtnHtml}
-                    </div>
-                  `;
-                }).join('')}
-              </div>`
-            : `<span style="color: var(--muted); font-size: 13px;">특이사항 없음</span>`;
-
-          const manageHtml = r.notes.length > 0
-            ? `<div class="deposit-note-action-list">
-                ${r.notes.map(n => `
-                  <div class="deposit-note-action-row">
-                    <button type="button" class="btn-row-edit" style="height: 26px; padding: 0 9px;" data-edit-dep-date="${escapeHtml(r.dateStr)}" data-edit-note-id="${escapeHtml(n.id)}">수정</button>
-                    <button type="button" class="btn-danger-ghost" style="height: 26px; padding: 0 9px;" data-del-dep-date="${escapeHtml(r.dateStr)}" data-del-note-id="${escapeHtml(n.id)}">삭제</button>
-                  </div>
-                `).join('')}
-              </div>`
-            : `<div class="deposit-row-actions">
-                <button type="button" class="btn-row-edit" data-select-dep-date="${escapeHtml(r.dateStr)}">수정</button>
-                ${r.amount > 0
-                  ? `<button type="button" class="btn-danger-ghost" style="height: 30px; padding: 0 8px;" data-clear-dep-date="${escapeHtml(r.dateStr)}">삭제</button>`
-                  : ''}
-              </div>`;
-
-          return `
-            <tr>
-              <td style="text-align: center; font-weight: 700; color: ${dowColor}; white-space: nowrap;">
-                ${escapeHtml(r.dateStr)} (${r.dow})
-              </td>
-              <td style="text-align: right; white-space: nowrap;">${amountHtml}</td>
-              <td>${notesHtml}</td>
-              <td style="text-align: center; white-space: nowrap;">${manageHtml}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      if (isYearAll) {
-        renderDepositMultiMonthChart(targetYear);
-      } else {
-        renderDepositLineChart(rows);
-      }
     }
 
     function transferUnprocessedDepositToRefund(dateStr, noteId) {
@@ -8196,60 +8470,216 @@
       const note = entry.notes.find(n => n.id === noteId);
       if (!note) return;
 
-      // 표준 미처리 양식: "YYYY-MM-DD HH:MM / 입금자명 / 금액원" 파싱
       const parts = String(note.text || '').split('/').map(s => s.trim());
-      let parsedDateTime = `${dateStr} 12:00`;
-      let parsedHolder = '';
-      let parsedAmount = 0;
-
-      if (parts.length >= 3) {
-        const dtMatch = parts[0].match(/(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)/);
-        if (dtMatch) parsedDateTime = dtMatch[1];
-        parsedHolder = parts[1] || '';
-        parsedAmount = parseFormattedNumber(parts[2]);
-      } else {
-        const dtMatch = note.text.match(/(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})/);
-        if (dtMatch) parsedDateTime = dtMatch[1];
-        const amtMatch = note.text.match(/([\d,]+)\s*원/);
-        if (amtMatch) parsedAmount = parseFormattedNumber(amtMatch[1]);
-      }
-
-      if (editingRefundId) {
-        exitRefundEditMode(false);
-      }
+      const dtStr = parts[0] || `${dateStr} 12:00`;
+      const nameStr = parts[1] || '';
+      const amtNum = parts[2] ? parseFormattedNumber(parts[2]) : 0;
 
       switchTab('tab-entry');
-
       els.refundDate.value = getNextRefundDateString();
       CustomDatePicker.syncLabel(els.refundDate);
-
+      els.holderName.value = nameStr;
       els.paymentMethod.value = '무통장';
       CustomSelectManager.sync(els.paymentMethod);
-
+      els.depositDateTime.value = dtStr;
       els.refundType.value = '미충전';
       CustomSelectManager.sync(els.refundType);
       updateCalculatorPanels();
-
-      els.holderName.value = parsedHolder;
-      els.depositDateTime.value = parsedDateTime;
-      els.rawDepositAmount.value = parsedAmount > 0 ? formatNumber(parsedAmount) : '';
-      els.unchargedMemoType.value = '입금은 하였으나 결제 요청하지 않고 환불 요청';
-      CustomSelectManager.sync(els.unchargedMemoType);
-
-      recalculateRefund();
-
-      const entryCard = document.getElementById('refundEntryCard');
-      if (entryCard) {
-        entryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (amtNum > 0) {
+        els.rawDepositAmount.value = formatNumber(amtNum);
+        recalculateRefund();
       }
-      setTimeout(() => {
-        els.userId.focus();
-      }, 250);
-
-      showToast(`${parsedHolder ? `'${parsedHolder}' 님 ` : ''}미처리 건(${formatNumber(parsedAmount)}원) 정보를 환불 접수창에 채웠어요. 고객 아이디와 계좌번호만 입력해 주세요.`);
+      document.getElementById('refundEntryCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`${nameStr} 님의 미처리 입금 내역을 환불 접수 폼으로 불러왔어요.`);
     }
 
-    function renderDepositLineChart(rows) {
+    function renderDepositLedger() {
+      const yesterdayStr = getYesterdayDateString();
+      const selectedVal = els.depMonthSelect.value || yesterdayStr.slice(0, 7);
+      const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+      if (selectedVal.startsWith('ALL:')) {
+        const targetYear = selectedVal.slice(4);
+        els.depStatMonthLabel.textContent = `${targetYear}년 연간 입금 합계`;
+        els.depTableCardTitle.textContent = `${targetYear}년 월별 무통장 입금 요약`;
+        els.depChartCardTitle.textContent = `${targetYear}년 월별 입금 추이`;
+        els.depChartCardSubtitle.textContent = '그래프의 월 지점에 마우스를 올리면 당월 입금 합계와 일 평균 입금 금액을 확인할 수 있어요.';
+
+        let yearTotal = 0;
+        let activeDays = 0;
+        let bestDay = { date: '-', amount: 0 };
+        let totalNotes = 0;
+        let rejCnt = 0;
+        let unprocCnt = 0;
+        let testCnt = 0;
+
+        const monthlySeries = [];
+        let rowsHtml = '';
+
+        for (let m = 1; m <= 12; m++) {
+          const mm = String(m).padStart(2, '0');
+          const ym = `${targetYear}-${mm}`;
+          let mSum = 0;
+          let mDays = 0;
+          const mNotes = [];
+
+          Object.entries(depositLedger).forEach(([dStr, entry]) => {
+            if (dStr.startsWith(ym) && dStr <= yesterdayStr) {
+              const amt = Number(entry?.amount) || 0;
+              if (amt > 0) {
+                mSum += amt;
+                mDays += 1;
+                if (amt > bestDay.amount) bestDay = { date: dStr, amount: amt };
+              }
+              (entry?.notes || []).forEach(n => {
+                mNotes.push({ dateStr: dStr, ...n });
+                totalNotes += 1;
+                if (n.type === 'rejected') rejCnt += 1;
+                else if (n.type === 'test') testCnt += 1;
+                else unprocCnt += 1;
+              });
+            }
+          });
+
+          yearTotal += mSum;
+          activeDays += mDays;
+          monthlySeries.push({ label: `${m}월`, ym, amount: mSum, activeDays: mDays });
+
+          const notesHtml = mNotes.length > 0
+            ? `<div class="deposit-note-list">${mNotes.slice(0, 6).map(n => {
+                const cls = n.type === 'rejected' ? 'is-rejected' : (n.type === 'test' ? 'is-test' : 'is-unprocessed');
+                return `<div class="deposit-note-item ${cls}"><span class="deposit-note-text"><span class="deposit-note-highlight">${escapeHtml(n.text)}</span></span></div>`;
+              }).join('')}${mNotes.length > 6 ? `<div class="field-help">외 ${mNotes.length - 6}건의 특이사항</div>` : ''}</div>`
+            : '<span style="color: var(--muted); font-size: 13px;">특이사항 없음</span>';
+
+          rowsHtml += `
+            <tr>
+              <td style="text-align: center; font-weight: 800; white-space: nowrap;">${targetYear}년 ${m}월</td>
+              <td class="td-amount">${formatNumber(mSum)}원</td>
+              <td>${notesHtml}</td>
+              <td style="text-align: center;">
+                <button type="button" class="btn-row-edit" data-jump-dep-month="${ym}">월 상세보기</button>
+              </td>
+            </tr>
+          `;
+        }
+
+        const avgAmt = activeDays > 0 ? Math.round(yearTotal / activeDays) : 0;
+        els.depStatTotalAmount.textContent = `${formatNumber(yearTotal)}원`;
+        els.depStatActiveDays.textContent = `입금 발생일 ${activeDays}일`;
+        els.depStatAvgAmount.textContent = `${formatNumber(avgAmt)}원`;
+        els.depStatMaxDay.textContent = bestDay.amount > 0 ? `최고 입금일 ${bestDay.date} (${formatNumber(bestDay.amount)}원)` : '최고 입금일 -';
+        els.depStatNoteCount.textContent = `${formatNumber(totalNotes)}건`;
+        els.depStatNoteBreakdown.textContent = `차액 거절 ${rejCnt} · 미처리 ${unprocCnt} · 테스트 ${testCnt}`;
+
+        els.depositLedgerBody.innerHTML = rowsHtml;
+        els.depositLedgerBody.querySelectorAll('[data-jump-dep-month]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            els.depMonthSelect.value = btn.dataset.jumpDepMonth;
+            CustomSelectManager.sync(els.depMonthSelect);
+            renderDepositLedger();
+          });
+        });
+
+        renderDepositLineChart(monthlySeries, true);
+        return;
+      }
+
+      const ym = selectedVal;
+      const [yStr, mStr] = ym.split('-');
+      const yNum = Number(yStr);
+      const mNum = Number(mStr);
+      const daysInMonth = new Date(yNum, mNum, 0).getDate();
+
+      els.depStatMonthLabel.textContent = `${yNum}년 ${mNum}월 입금 합계`;
+      els.depTableCardTitle.textContent = `${yNum}년 ${mNum}월 일자별 무통장 입금 내역`;
+      els.depChartCardTitle.textContent = `${yNum}년 ${mNum}월 일자별 입금 추이`;
+      els.depChartCardSubtitle.textContent = '그래프의 날짜 지점에 마우스를 올리면 해당 일자의 정확한 무통장 입금 금액을 확인할 수 있어요.';
+
+      let monthTotal = 0;
+      let activeDays = 0;
+      let bestDay = { date: '-', amount: 0 };
+      let totalNotes = 0;
+      let rejCnt = 0;
+      let unprocCnt = 0;
+      let testCnt = 0;
+
+      const dailySeries = [];
+      let rowsHtml = '';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dd = String(d).padStart(2, '0');
+        const dateStr = `${ym}-${dd}`;
+        const dow = dowNames[new Date(`${dateStr}T00:00:00`).getDay()] || '';
+        const isFutureOrToday = dateStr > yesterdayStr;
+
+        const entry = (!isFutureOrToday && depositLedger[dateStr]) ? depositLedger[dateStr] : { amount: 0, notes: [] };
+        const amt = Number(entry.amount) || 0;
+        const notes = Array.isArray(entry.notes) ? entry.notes : [];
+
+        if (!isFutureOrToday) {
+          if (amt > 0) {
+            monthTotal += amt;
+            activeDays += 1;
+            if (amt > bestDay.amount) bestDay = { date: dateStr, amount: amt };
+          }
+          notes.forEach(n => {
+            totalNotes += 1;
+            if (n.type === 'rejected') rejCnt += 1;
+            else if (n.type === 'test') testCnt += 1;
+            else unprocCnt += 1;
+          });
+          dailySeries.push({ label: `${d}일`, dateStr, amount: amt });
+        }
+
+        const notesHtml = notes.length > 0
+          ? `<div class="deposit-note-list">${notes.map(n => {
+              const cls = n.type === 'rejected' ? 'is-rejected' : (n.type === 'test' ? 'is-test' : 'is-unprocessed');
+              const transferBtnHtml = n.type === 'unprocessed'
+                ? `<button type="button" class="btn-transfer-refund" data-transfer-dep-date="${dateStr}" data-transfer-note-id="${escapeHtml(n.id)}">환불 접수 →</button>`
+                : '';
+              return `
+                <div class="deposit-note-item ${cls}">
+                  <span class="deposit-note-text"><span class="deposit-note-highlight">${escapeHtml(n.text)}</span></span>
+                  <div style="display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                    ${transferBtnHtml}
+                    <button type="button" class="btn-row-edit" style="height: 22px; padding: 0 7px; font-size: 11px;" data-edit-dep-date="${dateStr}" data-edit-note-id="${escapeHtml(n.id)}">수정</button>
+                    <button type="button" class="btn-danger-ghost" style="height: 22px; padding: 0 7px; font-size: 11px;" data-del-dep-date="${dateStr}" data-del-note-id="${escapeHtml(n.id)}">삭제</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}</div>`
+          : `<span style="color: var(--muted); font-size: 13px;">${isFutureOrToday ? '집계 전 (자정 이후 자동 반영)' : '특이사항 없음'}</span>`;
+
+        const dowColor = dow === '일' ? 'color: var(--coral);' : (dow === '토' ? 'color: var(--accent-text);' : '');
+        rowsHtml += `
+          <tr style="${isFutureOrToday ? 'opacity: 0.52;' : ''}">
+            <td style="text-align: center; font-weight: 700; white-space: nowrap; ${dowColor}">${dateStr} (${dow})</td>
+            <td class="td-amount">${amt > 0 ? `${formatNumber(amt)}원` : '-'}</td>
+            <td>${notesHtml}</td>
+            <td style="text-align: center;">
+              <div class="deposit-row-actions">
+                <button type="button" class="btn-row-edit" data-select-dep-date="${dateStr}">입력</button>
+                ${(amt > 0 || notes.length > 0) ? `<button type="button" class="btn-danger-ghost" style="height: 30px; padding: 0 8px;" data-clear-dep-date="${dateStr}">초기화</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+
+      const avgAmt = activeDays > 0 ? Math.round(monthTotal / activeDays) : 0;
+      els.depStatTotalAmount.textContent = `${formatNumber(monthTotal)}원`;
+      els.depStatActiveDays.textContent = `입금 발생일 ${activeDays}일`;
+      els.depStatAvgAmount.textContent = `${formatNumber(avgAmt)}원`;
+      els.depStatMaxDay.textContent = bestDay.amount > 0 ? `최고 입금일 ${bestDay.date} (${formatNumber(bestDay.amount)}원)` : '최고 입금일 -';
+      els.depStatNoteCount.textContent = `${formatNumber(totalNotes)}건`;
+      els.depStatNoteBreakdown.textContent = `차액 거절 ${rejCnt} · 미처리 ${unprocCnt} · 테스트 ${testCnt}`;
+
+      els.depositLedgerBody.innerHTML = rowsHtml;
+      renderDepositLineChart(dailySeries, false);
+    }
+
+    function renderDepositLineChart(series, isYearlyMode) {
       const svg = els.depositLineChart;
       const tooltip = els.depositChartTooltip;
       const container = els.depositChartContainer;
@@ -8261,41 +8691,38 @@
 
       const W = 880;
       const H = 270;
-      const padL = 54;
-      const padR = 54;
+      const padL = 56;
+      const padR = 32;
       const padT = 26;
       const padB = 38;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      const rawMax = Math.max(10000000, ...rows.map(r => r.amount));
-      let stepUnit = 100000000; // 1억 단위 기본
-      if (rawMax <= 100000000) {
-        stepUnit = 20000000; // 0.2억 단위
-      } else if (rawMax <= 250000000) {
-        stepUnit = 50000000; // 0.5억 단위
-      } else {
-        stepUnit = Math.max(1, Math.ceil(rawMax / 500000000)) * 100000000;
-      }
-      const stepCount = Math.max(1, Math.ceil(rawMax / stepUnit));
+      const rawMax = Math.max(10000000, ...series.map(s => s.amount));
+      const stepUnit = isYearlyMode ? 1000000000 : 100000000;
+      const stepCount = Math.max(2, Math.ceil(rawMax / stepUnit));
       const maxVal = stepCount * stepUnit;
+
+      const formatAxis = (val) => {
+        if (val === 0) return '0';
+        const eok = val / 100000000;
+        return Number.isInteger(eok) ? `${formatNumber(eok)}억` : `${Number(eok.toFixed(1))}억`;
+      };
+
       const yGridHtml = [];
       for (let i = 0; i <= stepCount; i++) {
-        const ratio = i / stepCount;
-        const y = padT + plotH - ratio * plotH;
-        const eokVal = (i * stepUnit) / 100000000;
-        const label = i === 0 ? '0' : `${Number.isInteger(eokVal) ? formatNumber(eokVal) : Number(eokVal.toFixed(1))}억`;
+        const y = padT + plotH - (i / stepCount) * plotH;
         yGridHtml.push(`
           <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e6e9ee" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
-          <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#7a8492" font-weight="600">${label}</text>
+          <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#7a8492" font-weight="600">${formatAxis(i * stepUnit)}</text>
         `);
       }
 
-      const n = Math.max(1, rows.length);
-      const points = rows.map((r, idx) => {
+      const n = Math.max(1, series.length);
+      const points = series.map((s, idx) => {
         const x = n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW;
-        const y = padT + plotH - (r.amount / maxVal) * plotH;
-        return { ...r, x, y };
+        const y = padT + plotH - (s.amount / maxVal) * plotH;
+        return { ...s, x, y };
       });
 
       const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
@@ -8304,33 +8731,30 @@
         : '';
 
       const xLabelsHtml = points.map((p, idx) => {
-        const dayNum = Number(p.dateStr.slice(8, 10));
-        if (dayNum === 1 || dayNum % 5 === 0 || idx === points.length - 1) {
-          return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#7a8492" font-weight="600">${dayNum}일</text>`;
-        }
-        return '';
+        if (!isYearlyMode && points.length > 16 && idx % 2 !== 0 && idx !== points.length - 1) return '';
+        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${p.label}</text>`;
       }).join('');
 
       const dotsHtml = points.map(p => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.amount > 0 ? '4' : '2.5'}" fill="#ffffff" stroke="${p.amount > 0 ? '#0096ff' : '#cbd5e1'}" stroke-width="2" />
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="#0096ff" stroke-width="2" />
       `).join('');
 
       svg.innerHTML = `
         <defs>
           <linearGradient id="depAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.24" />
+            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.22" />
             <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
           </linearGradient>
         </defs>
         ${yGridHtml.join('')}
         ${areaPath ? `<path d="${areaPath}" fill="url(#depAreaGrad)" />` : ''}
-        ${linePath ? `<path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        ${linePath ? `<path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
         ${xLabelsHtml}
         <line id="depGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
         ${dotsHtml}
         <g id="depActiveMarker" opacity="0">
-          <circle id="depActiveHalo" cx="0" cy="0" r="10" fill="#0096ff" fill-opacity="0.18" />
-          <circle id="depActiveRing" cx="0" cy="0" r="5.5" fill="#0096ff" stroke="#ffffff" stroke-width="2.5" />
+          <circle id="depActiveHalo" cx="0" cy="0" r="9" fill="#0096ff" fill-opacity="0.18" />
+          <circle id="depActiveRing" cx="0" cy="0" r="5" fill="#0096ff" stroke="#ffffff" stroke-width="2.2" />
         </g>
       `;
 
@@ -8364,7 +8788,7 @@
         activeMarker.setAttribute('opacity', '1');
 
         tooltip.innerHTML = `
-          <div class="chart-tooltip-date">${closest.dateStr} (${closest.dow})</div>
+          <div class="chart-tooltip-date">${isYearlyMode ? `${closest.ym} 입금 합계` : closest.dateStr}</div>
           <div class="chart-tooltip-amount">${formatNumber(closest.amount)}원</div>
         `;
         tooltip.classList.add('show');
@@ -8372,189 +8796,20 @@
         const pxX = (closest.x / W) * rect.width + container.scrollLeft;
         const pxY = (closest.y / H) * rect.height;
         const tipW = tooltip.offsetWidth || 150;
-        const tipH = tooltip.offsetHeight || 54;
+        const tipH = tooltip.offsetHeight || 56;
 
         let leftPos = pxX;
-        const minLeft = tipW / 2 + 12;
-        const maxLeft = container.clientWidth - tipW / 2 - 12;
+        const minLeft = tipW / 2 + 10;
+        const maxLeft = container.clientWidth - tipW / 2 - 10;
         if (leftPos < minLeft) leftPos = minLeft;
         if (leftPos > maxLeft) leftPos = maxLeft;
 
-        if (pxY - tipH - 14 < 8) {
-          tooltip.style.transform = 'translate(-50%, 14px)';
+        if (pxY - tipH - 12 < 8) {
+          tooltip.style.transform = 'translate(-50%, 12px)';
           tooltip.style.top = `${pxY}px`;
         } else {
           tooltip.style.transform = 'translate(-50%, -100%)';
-          tooltip.style.top = `${pxY - 12}px`;
-        }
-        tooltip.style.left = `${leftPos}px`;
-      };
-
-      svg.onmouseleave = () => {
-        guideLine.setAttribute('opacity', '0');
-        activeMarker.setAttribute('opacity', '0');
-        tooltip.classList.remove('show');
-      };
-    }
-    function renderDepositMultiMonthChart(targetYear = '2026') {
-      const svg = els.depositLineChart;
-      const tooltip = els.depositChartTooltip;
-      const container = els.depositChartContainer;
-      if (!svg || !tooltip || !container) return;
-
-      tooltip.classList.remove('show');
-      svg.onmousemove = null;
-      svg.onmouseleave = null;
-
-      const monthMap = new Map();
-      Object.entries(depositLedger).forEach(([dateStr, entry]) => {
-        if (targetYear && !dateStr.startsWith(`${targetYear}-`)) return;
-        const amt = Number(entry && entry.amount) || 0;
-        if (amt <= 0) return;
-        const ym = dateStr.slice(0, 7);
-        if (!monthMap.has(ym)) {
-          monthMap.set(ym, { ym, sum: 0, max: 0, count: 0 });
-        }
-        const stat = monthMap.get(ym);
-        stat.sum += amt;
-        stat.count += 1;
-        if (amt > stat.max) stat.max = amt;
-      });
-
-      const monthlyStats = Array.from(monthMap.values())
-        .sort((a, b) => a.ym.localeCompare(b.ym))
-        .map(s => ({
-          ...s,
-          avg: s.count > 0 ? Math.round(s.sum / s.count) : 0,
-          label: `${Number(s.ym.split('-')[1])}월`
-        }));
-
-      const W = 880;
-      const H = 270;
-      const padL = 54;
-      const padR = 54;
-      const padT = 26;
-      const padB = 38;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      const rawMax = Math.max(100000000, ...monthlyStats.map(s => s.sum));
-      let stepUnit = 100000000;
-      if (rawMax <= 100000000) {
-        stepUnit = 20000000;
-      } else if (rawMax <= 250000000) {
-        stepUnit = 50000000;
-      } else {
-        stepUnit = Math.max(1, Math.ceil(rawMax / 500000000)) * 100000000;
-      }
-      const stepCount = Math.max(1, Math.ceil(rawMax / stepUnit));
-      const maxVal = stepCount * stepUnit;
-      const yGridHtml = [];
-      for (let i = 0; i <= stepCount; i++) {
-        const ratio = i / stepCount;
-        const y = padT + plotH - ratio * plotH;
-        const eokVal = (i * stepUnit) / 100000000;
-        const label = i === 0 ? '0' : `${Number.isInteger(eokVal) ? formatNumber(eokVal) : Number(eokVal.toFixed(1))}억`;
-        yGridHtml.push(`
-          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e6e9ee" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
-          <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#7a8492" font-weight="600">${label}</text>
-        `);
-      }
-
-      const n = Math.max(1, monthlyStats.length);
-      const points = monthlyStats.map((s, idx) => {
-        const x = n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW;
-        const y = padT + plotH - (s.sum / maxVal) * plotH;
-        return { ...s, x, y };
-      });
-
-      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-      const areaPath = points.length > 0
-        ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
-        : '';
-
-      const xLabelsHtml = points.map(p => `
-        <text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11.5" fill="#4c5563" font-weight="700">${p.label}</text>
-      `).join('');
-
-      const dotsHtml = points.map(p => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#0096ff" stroke-width="2.2" />
-      `).join('');
-
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="depMonthAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.24" />
-            <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
-          </linearGradient>
-        </defs>
-        ${yGridHtml.join('')}
-        ${areaPath ? `<path d="${areaPath}" fill="url(#depMonthAreaGrad)" />` : ''}
-        ${linePath ? `<path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />` : ''}
-        ${xLabelsHtml}
-        <line id="depMonthGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
-        ${dotsHtml}
-        <g id="depMonthActiveMarker" opacity="0">
-          <circle id="depMonthActiveHalo" cx="0" cy="0" r="10" fill="#0096ff" fill-opacity="0.18" />
-          <circle id="depMonthActiveRing" cx="0" cy="0" r="5.5" fill="#0096ff" stroke="#ffffff" stroke-width="2.5" />
-        </g>
-      `;
-
-      const guideLine = svg.querySelector('#depMonthGuideLine');
-      const activeMarker = svg.querySelector('#depMonthActiveMarker');
-      const activeHalo = svg.querySelector('#depMonthActiveHalo');
-      const activeRing = svg.querySelector('#depMonthActiveRing');
-
-      svg.onmousemove = (e) => {
-        if (points.length === 0) return;
-        const rect = svg.getBoundingClientRect();
-        const relX = ((e.clientX - rect.left) / rect.width) * W;
-
-        let closest = points[0];
-        let minDist = Math.abs(relX - closest.x);
-        for (let i = 1; i < points.length; i++) {
-          const dist = Math.abs(relX - points[i].x);
-          if (dist < minDist) {
-            minDist = dist;
-            closest = points[i];
-          }
-        }
-
-        guideLine.setAttribute('x1', closest.x.toFixed(1));
-        guideLine.setAttribute('x2', closest.x.toFixed(1));
-        guideLine.setAttribute('opacity', '1');
-        activeHalo.setAttribute('cx', closest.x.toFixed(1));
-        activeHalo.setAttribute('cy', closest.y.toFixed(1));
-        activeRing.setAttribute('cx', closest.x.toFixed(1));
-        activeRing.setAttribute('cy', closest.y.toFixed(1));
-        activeMarker.setAttribute('opacity', '1');
-
-        const [y, m] = closest.ym.split('-');
-        tooltip.innerHTML = `
-          <div class="chart-tooltip-date">${y}년 ${Number(m)}월 입금 요약</div>
-          <div style="font-size: 14.5px; font-weight: 800; color: #bfe3ff; margin-bottom: 3px;">당월 총 입금 합계 : ${formatNumber(closest.sum)}원</div>
-          <div style="font-size: 12.5px; font-weight: 600; color: #e2e8f0;">당월 최고 일 입금 : ${formatNumber(closest.max)}원</div>
-          <div style="font-size: 12.5px; font-weight: 600; color: #cbd5e1;">당월 일 평균 입금 : ${formatNumber(closest.avg)}원</div>
-        `;
-        tooltip.classList.add('show');
-
-        const pxX = (closest.x / W) * rect.width + container.scrollLeft;
-        const pxY = (closest.y / H) * rect.height;
-        const tipW = tooltip.offsetWidth || 235;
-        const tipH = tooltip.offsetHeight || 96;
-
-        let leftPos = pxX;
-        const minLeft = tipW / 2 + 12;
-        const maxLeft = container.clientWidth - tipW / 2 - 12;
-        if (leftPos < minLeft) leftPos = minLeft;
-        if (leftPos > maxLeft) leftPos = maxLeft;
-
-        if (pxY - tipH - 14 < 8) {
-          tooltip.style.transform = 'translate(-50%, 14px)';
-          tooltip.style.top = `${pxY}px`;
-        } else {
-          tooltip.style.transform = 'translate(-50%, -100%)';
-          tooltip.style.top = `${pxY - 12}px`;
+          tooltip.style.top = `${pxY - 10}px`;
         }
         tooltip.style.left = `${leftPos}px`;
       };
@@ -8572,49 +8827,37 @@
         return;
       }
 
-      const selectedYm = els.depMonthSelect.value || getTodayDateString().slice(0, 7);
-      const isYearAll = selectedYm.startsWith('ALL');
-      const targetYear = isYearAll ? (selectedYm.split(':')[1] || getTodayDateString().slice(0, 4)) : selectedYm.slice(0, 4);
+      const selectedVal = els.depMonthSelect.value || getYesterdayDateString().slice(0, 7);
       const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
-      const targetDates = [];
+      const targetDates = Object.keys(depositLedger).sort().filter(dStr => {
+        if (selectedVal.startsWith('ALL:')) return dStr.startsWith(`${selectedVal.slice(4)}-`);
+        return dStr.startsWith(selectedVal);
+      });
 
-      if (isYearAll) {
-        Object.keys(depositLedger).filter(d => d.startsWith(`${targetYear}-`)).sort().forEach(d => targetDates.push(d));
-      } else {
-        const [y, m] = selectedYm.split('-').map(Number);
-        const daysInMonth = new Date(y, m, 0).getDate();
-        for (let d = 1; d <= daysInMonth; d++) {
-          targetDates.push(`${selectedYm}-${String(d).padStart(2, '0')}`);
-        }
+      if (targetDates.length === 0) {
+        showToast('다운로드할 입금 내역이 없어요.');
+        return;
       }
 
-      const header = ['일자', '입금 금액', '특이사항 (차액 환불 거절 · 미처리 · 테스트 입금)'];
-      const dataRows = targetDates.map(dateStr => {
-        const dow = dowNames[new Date(`${dateStr}T00:00:00`).getDay()] || '';
-        const entry = depositLedger[dateStr] || { amount: 0, notes: [] };
-        const notesText = (entry.notes || []).map(n => n.text).join('\n');
+      const header = ['일자', '입금 금액', '특이사항'];
+      const rows = targetDates.map(dStr => {
+        const dow = dowNames[new Date(`${dStr}T00:00:00`).getDay()] || '';
+        const entry = depositLedger[dStr] || { amount: 0, notes: [] };
         return [
-          `${dateStr} (${dow})`,
+          `${dStr} (${dow})`,
           Number(entry.amount) || 0,
-          notesText
+          (entry.notes || []).map(n => n.text).join('\n')
         ];
       });
 
-      const ws = XLSX.utils.aoa_to_sheet([header, ...dataRows]);
+      const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
       ws['!cols'] = [{ wch: 18 }, { wch: 18 }, { wch: 64 }];
-      for (let r = 1; r <= dataRows.length; r++) {
-        const cellRef = XLSX.utils.encode_cell({ r, c: 1 });
-        if (ws[cellRef] && typeof ws[cellRef].v === 'number') {
-          ws[cellRef].z = '#,##0';
-        }
-      }
-
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '무통장 입금 내역');
-      const suffix = isYearAll ? `${targetYear}년_전체` : selectedYm;
-      const fileName = `무통장_입금내역_${suffix}_${getTodayDateString()}.xlsx`;
+      const suffix = selectedVal.startsWith('ALL:') ? `${selectedVal.slice(4)}년_전체` : selectedVal;
+      const fileName = `무통장_입금_내역_${suffix}.xlsx`;
       XLSX.writeFile(wb, fileName);
-      showToast(`입금 내역 엑셀 파일(${fileName}) 다운로드를 시작했어요.`);
+      showToast(`엑셀 파일(${fileName}) 다운로드를 시작했어요.`);
     }
 
     function handleImportDepositExcel(file) {
@@ -8632,9 +8875,8 @@
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
-          const mode = els.depositImportMode.value;
-          const nextLedger = mode === 'replace' ? {} : { ...depositLedger };
-          let importedCount = 0;
+          const imported = {};
+          let count = 0;
 
           for (let i = 1; i < rows.length; i++) {
             const row = rows[i];
@@ -8646,58 +8888,45 @@
             const dateStr = dateMatch[1];
             const amt = parseFormattedNumber(row[1]);
             const rawNoteBlock = String(row[2] || '').trim();
-
-            if (!nextLedger[dateStr]) {
-              nextLedger[dateStr] = { amount: 0, notes: [] };
-            }
-
-            if (mode === 'replace') {
-              nextLedger[dateStr].amount = amt;
-              nextLedger[dateStr].notes = [];
-            } else if (amt > 0) {
-              nextLedger[dateStr].amount = amt;
-            }
+            const notes = [];
 
             if (rawNoteBlock) {
               rawNoteBlock.split(/\r?\n/).map(line => line.trim()).filter(Boolean).forEach((line, idx) => {
                 let type = 'unprocessed';
                 if (line.includes('거절')) type = 'rejected';
                 else if (line.includes('테스트')) type = 'test';
-
-                if (!nextLedger[dateStr].notes.some(n => n.text === line)) {
-                  nextLedger[dateStr].notes.push({
-                    id: `dn-imp-${Date.now()}-${i}-${idx}`,
-                    type,
-                    text: line
-                  });
-                }
+                notes.push({
+                  id: `dn-imp-${dateStr}-${i}-${idx}`,
+                  type,
+                  text: line
+                });
               });
             }
-            importedCount += 1;
+
+            imported[dateStr] = { amount: amt, notes };
+            count += 1;
           }
 
-          if (importedCount === 0) {
-            showToast('엑셀 파일에서 유효한 일자별 입금 행을 찾지 못했어요.');
+          if (count === 0) {
+            showToast('엑셀 파일에서 유효한 [일자], [입금 금액], [특이사항] 행을 찾지 못했어요.');
             return;
           }
 
-          depositLedger = nextLedger;
+          const mode = els.depositImportMode.value;
+          depositLedger = mode === 'replace' ? imported : { ...depositLedger, ...imported };
           DepositLedgerStorage.saveAll(depositLedger);
           updateDepositMonthSelectOptions();
           renderDepositLedger();
           renderCalendar();
-          showToast(`총 ${formatNumber(importedCount)}일자의 무통장 입금 내역을 반영했어요.`);
+          showToast(`총 ${formatNumber(count)}일자의 무통장 입금 내역을 반영했어요.`);
         } catch (err) {
-          console.error('입금 엑셀 업로드 오류:', err);
+          console.error('입금 내역 엑셀 업로드 오류:', err);
           showToast('엑셀 파일을 읽는 중 오류가 발생했어요.');
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    /* ==========================================================================
-       10-4. 무통장 입금 내역 & 특이사항 입력 · 조회 · 엑셀 입출력 · 꺾은선 그래프
-       ========================================================================== */
     function updateCalendarNavAndDropdown() {
       const prevLabelEl = document.getElementById('btnPrevMonthLabel');
       const nextLabelEl = document.getElementById('btnNextMonthLabel');
@@ -9534,6 +9763,18 @@
       wsCsReply['!cols'] = [{ wch: 16 }, { wch: 18 }, { wch: 36 }, { wch: 72 }];
       XLSX.utils.book_append_sheet(wb, wsCsReply, '문의 답변 예시');
 
+      // 시트 5: 양식 모음 (GitHub 연동 파일 목록)
+      const formDocHeader = ['분류', '양식 제목', '설명', 'GitHub 파일경로'];
+      const formDocRows = (formDocList || []).map(item => [
+        item.category || '',
+        item.title || '',
+        item.description || '',
+        item.filePath || ''
+      ]);
+      const wsFormDoc = XLSX.utils.aoa_to_sheet([formDocHeader, ...formDocRows]);
+      wsFormDoc['!cols'] = [{ wch: 16 }, { wch: 32 }, { wch: 48 }, { wch: 38 }];
+      XLSX.utils.book_append_sheet(wb, wsFormDoc, '양식 모음');
+
       const fileName = (typeof customFileName === 'string' && customFileName)
         ? customFileName
         : 'doublemedia_shared_data.xlsx';
@@ -9715,6 +9956,38 @@
         }
       }
 
+      // 5. 양식 모음 시트 파싱
+      const formSheetName = wb.SheetNames.find(name => name.replace(/\s+/g, '').includes('양식'));
+      if (formSheetName) {
+        const wsForm = wb.Sheets[formSheetName];
+        const rows = XLSX.utils.sheet_to_json(wsForm, { header: 1, defval: '' });
+        const importedForms = [];
+
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const catVal = String(row[0] ?? '').trim() || '공용 양식';
+          const titleVal = String(row[1] ?? '').trim();
+          const descVal = String(row[2] ?? '').trim();
+          const pathVal = String(row[3] ?? '').trim();
+          if (!titleVal || !pathVal) continue;
+
+          importedForms.push({
+            id: `form-shared-${r}`,
+            category: catVal,
+            title: titleVal,
+            description: descVal,
+            filePath: pathVal
+          });
+        }
+
+        if (importedForms.length > 0) {
+          formDocList = importedForms;
+          FormDocStorage.saveAll(formDocList);
+          updatedSheets += 1;
+        }
+      }
+
       return updatedSheets;
     }
 
@@ -9741,6 +10014,7 @@
             renderCalendar();
             renderNotices();
             renderCsReplies();
+            renderFormDocs();
 
             if (manualTrigger) {
               showToast(`GitHub 공용 엑셀(${path.replace('./', '')})에서 ${updatedCount}개 항목을 최신 상태로 동기화했어요.`);
@@ -9825,6 +10099,10 @@
                 csReplyList = payload.csReplyList;
                 CsReplyStorage.saveAll(csReplyList);
               }
+              if (Array.isArray(payload.formDocList)) {
+                formDocList = payload.formDocList;
+                FormDocStorage.saveAll(formDocList);
+              }
 
               updateDepositMonthSelectOptions();
               renderDepositLedger();
@@ -9833,6 +10111,7 @@
               renderCalendar();
               renderNotices();
               renderCsReplies();
+              renderFormDocs();
               renderHolidayChips();
               els.refundDate.value = getNextRefundDateString();
               CustomDatePicker.syncLabel(els.refundDate);
@@ -9848,6 +10127,54 @@
         }
       };
       reader.readAsText(file, 'utf-8');
+    }
+
+    /* ==========================================================================
+       11-2-C. 다크 모드 / 라이트 모드 테마 관리 (로그아웃 이후에도 유지)
+       ========================================================================== */
+    const THEME_STORAGE_KEY = 'doublemedia_ui_theme_v1';
+
+    function applyThemeMode(theme, persist = true) {
+      const normalized = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = normalized;
+
+      const logoImg = document.getElementById('loginBrandLogoImg');
+      if (logoImg) {
+        delete logoImg.dataset.step;
+        logoImg.src = normalized === 'dark' ? './logo-white.png' : './logo-dark_4.png';
+      }
+
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+      const toggleLabel = document.getElementById('themeToggleLabel');
+      if (sunIcon && moonIcon && toggleLabel) {
+        if (normalized === 'dark') {
+          sunIcon.style.display = 'inline';
+          moonIcon.style.display = 'none';
+          toggleLabel.textContent = '라이트 모드';
+        } else {
+          sunIcon.style.display = 'none';
+          moonIcon.style.display = 'inline';
+          toggleLabel.textContent = '다크 모드';
+        }
+      }
+
+      if (persist) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, normalized);
+        } catch (e) {}
+      }
+    }
+
+    function initThemeMode() {
+      let savedTheme = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_STORAGE_KEY);
+        if (stored === 'dark' || stored === 'light') {
+          savedTheme = stored;
+        }
+      } catch (e) {}
+      applyThemeMode(savedTheme, false);
     }
 
     /* ==========================================================================
@@ -9885,19 +10212,24 @@
       const shell = document.getElementById('tabNavShell');
       const tabBar = document.getElementById('mainTabBar');
       const csReplyBtn = document.getElementById('tabBtnCsReply');
+      const formsBtn = document.getElementById('tabBtnForms');
       const isCsRole = role === 'cs';
 
       if (csReplyBtn) {
         csReplyBtn.style.display = isCsRole ? 'inline-flex' : 'none';
       }
+      if (formsBtn) {
+        formsBtn.style.display = isCsRole ? 'inline-flex' : 'none';
+      }
       if (tabBar) {
         tabBar.classList.toggle('has-overflow', isCsRole);
+        tabBar.classList.toggle('has-6-tabs', isCsRole);
         tabBar.scrollLeft = 0;
       }
       if (shell) {
         shell.classList.toggle('scrollable', isCsRole);
       }
-      if (!isCsRole && document.getElementById('tab-cs-reply')?.classList.contains('active')) {
+      if (!isCsRole && (document.getElementById('tab-cs-reply')?.classList.contains('active') || document.getElementById('tab-forms')?.classList.contains('active'))) {
         switchTab('tab-deposit');
       }
       requestAnimationFrame(() => {
@@ -9955,6 +10287,8 @@
         renderDepositLedger();
       } else if (targetTabId === 'tab-cs-reply') {
         renderCsReplies();
+      } else if (targetTabId === 'tab-forms') {
+        renderFormDocs();
       }
     }
 
@@ -10156,6 +10490,14 @@
         btn.addEventListener('click', () => {
           switchTab(btn.dataset.tab);
         });
+      });
+
+      // 다크 모드 / 라이트 모드 전환 버튼 이벤트
+      document.getElementById('btnToggleTheme')?.addEventListener('click', () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        const nextTheme = isDark ? 'light' : 'dark';
+        applyThemeMode(nextTheme, true);
+        showToast(nextTheme === 'dark' ? '다크 모드(야간 눈 보호 테마)가 적용됐어요.' : '라이트 모드로 전환됐어요.');
       });
 
       // 백업 · 복원 모달 이벤트
@@ -10795,7 +11137,33 @@
         });
       }
 
+      // 탭 5: 양식 모음 이벤트 (CS 계정 전용)
+      els.btnOpenNewFormDoc?.addEventListener('click', () => {
+        if (!els.newFormDocComposerBox) return;
+        const isOpen = els.newFormDocComposerBox.style.display !== 'none';
+        els.newFormDocComposerBox.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen) els.newFormDocPathInput?.focus();
+      });
+      els.btnCancelNewFormDoc?.addEventListener('click', () => {
+        if (els.newFormDocComposerBox) els.newFormDocComposerBox.style.display = 'none';
+      });
+      els.btnSaveNewFormDoc?.addEventListener('click', saveNewFormDoc);
+      els.formDocCategoryFilter?.addEventListener('change', renderFormDocs);
+      els.formDocSearchInput?.addEventListener('input', renderFormDocs);
+      els.formDocListContainer?.addEventListener('click', (e) => {
+        const dlBtn = e.target.closest('[data-download-form-doc-id]');
+        if (dlBtn) {
+          downloadGithubFormDoc(dlBtn.dataset.downloadFormDocId);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-form-doc-id]');
+        if (delBtn) {
+          deleteFormDocItem(delBtn.dataset.delFormDocId);
+        }
+      });
+
       // 초기 화면 데이터 렌더링
+      initThemeMode();
       updateDepositMonthSelectOptions();
       updateDepositNoteBoxes();
       renderDepositLedger();
@@ -10807,6 +11175,7 @@
       renderChargeCleanTable();
       renderNotices();
       renderCsReplies();
+      renderFormDocs();
 
       // 로그인 게이트 초기화
       initAuthGate();
