@@ -1514,14 +1514,15 @@
     }
 
     .btn-dep-manage {
-      min-width: 38px;
+      width: 42px;
+      min-width: 42px;
       height: 26px;
-      padding: 0 6px;
+      padding: 0;
       border: none !important;
-      border-radius: 6px;
+      border-radius: 6px !important;
       background-color: transparent !important;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12.5px !important;
       font-weight: 700;
       line-height: 1;
       display: inline-flex;
@@ -1534,7 +1535,6 @@
 
     .btn-dep-manage.btn-row-edit {
       color: var(--accent-text);
-      font-size: 12.5px;
     }
 
     .btn-dep-manage.btn-row-edit:hover {
@@ -1544,11 +1544,10 @@
 
     .btn-dep-manage.btn-danger-ghost {
       color: var(--coral);
-      font-size: 12.5px;
     }
 
     .btn-dep-manage.btn-danger-ghost:hover {
-      background-color: rgba(239, 91, 106, 0.1) !important;
+      background-color: rgba(239, 91, 106, 0.12) !important;
       color: var(--coral);
     }
 
@@ -1568,7 +1567,7 @@
       margin: 1px 0;
     }
 
-    .btn-row-edit {
+    .btn-row-edit:not(.btn-dep-manage) {
       height: 30px;
       padding: 0 10px;
       border-radius: 8px;
@@ -1580,7 +1579,7 @@
       cursor: pointer;
     }
 
-    .btn-row-edit:hover {
+    .btn-row-edit:not(.btn-dep-manage):hover {
       background-color: var(--accent-soft);
     }
 
