@@ -147,19 +147,136 @@
     }
 
     /* ==========================================================================
-       3. 헤더 및 탭 내비게이션
+       3. 최상단 상단 바(GNB), 헤더 및 탭 내비게이션 (호버 드롭다운 통합형)
        ========================================================================== */
-    .sticky-top-area {
-      padding-top: 28px;
-      padding-bottom: 14px;
-      margin-bottom: 12px;
+    .top-gnb-bar {
+      position: relative;
+      z-index: 40;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 24px 14px;
     }
 
     @media (max-width: 600px) {
-      .sticky-top-area {
-        padding-top: 18px;
-        padding-bottom: 12px;
+      .top-gnb-bar {
+        padding: 12px 16px 12px;
       }
+    }
+
+    .top-gnb-inner {
+      position: relative;
+      width: 100%;
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(22, 27, 34, 0.03);
+      transition: box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .top-gnb-inner:hover,
+    .top-gnb-inner:focus-within,
+    .top-gnb-inner.is-menu-open {
+      border-color: var(--line);
+      box-shadow: 0 10px 26px rgba(22, 27, 34, 0.09);
+    }
+
+    .top-gnb-main-row {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .top-gnb-main-row {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+    }
+
+    .top-gnb-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .top-gnb-logo {
+      height: 24px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .top-gnb-divider {
+      width: 1px;
+      height: 14px;
+      background-color: var(--line);
+      flex-shrink: 0;
+    }
+
+    .top-gnb-service {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .top-gnb-page-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 680px) {
+      .top-gnb-page-title,
+      .top-gnb-title-sep {
+        display: none;
+      }
+    }
+
+    .top-gnb-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .top-gnb-icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .top-gnb-icon-btn:hover {
+      background-color: var(--canvas);
+      color: var(--ink);
+    }
+
+    .top-gnb-icon-btn.is-logout {
+      color: var(--coral);
+    }
+
+    .top-gnb-icon-btn.is-logout:hover {
+      background-color: rgba(239, 91, 106, 0.1);
+      color: var(--coral);
     }
 
     .page-header {
@@ -222,17 +339,29 @@
       color: var(--muted);
     }
 
-    /* 탭 전환 컨트롤 */
+    /* 탭 전환 컨트롤 (상단 바 호버 시 아래로 펼쳐지는 슬라이드 드롭다운) */
     .tab-nav-shell {
       display: flex;
       align-items: center;
       gap: 6px;
-      background-color: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      background-color: transparent;
+      border-top: 1px solid transparent;
+      padding: 0 8px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.22s ease, border-color 0.2s ease;
+    }
+
+    .top-gnb-inner:hover .tab-nav-shell,
+    .top-gnb-inner:focus-within .tab-nav-shell,
+    .top-gnb-inner.is-menu-open .tab-nav-shell {
+      max-height: 72px;
+      opacity: 1;
       padding: 8px;
-      margin-bottom: 0;
-      box-shadow: 0 2px 6px rgba(22, 27, 34, 0.03);
+      border-top-color: var(--line);
+      pointer-events: auto;
     }
 
     .tab-bar {
@@ -274,15 +403,7 @@
     }
 
     .tab-indicator::before {
-      content: '';
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 2px;
-      height: 3px;
-      border-radius: 999px;
-      background-color: var(--accent);
-      z-index: 1;
+      content: none;
     }
 
     .tab-indicator::after {
@@ -1386,6 +1507,37 @@
       justify-content: center;
       gap: 6px;
       min-height: 28px;
+    }
+
+    /* [무통장 입금 내역] 테이블 전용: 해당 일자 행에 마우스를 올릴 때만 버튼 표시 */
+    #depositLedgerBody .btn-transfer-refund,
+    #depositLedgerBody .deposit-note-action-list,
+    #depositLedgerBody .deposit-row-actions {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.15s ease, visibility 0.15s ease;
+    }
+
+    #depositLedgerBody tr:hover .btn-transfer-refund,
+    #depositLedgerBody tr:focus-within .btn-transfer-refund,
+    #depositLedgerBody tr:hover .deposit-note-action-list,
+    #depositLedgerBody tr:focus-within .deposit-note-action-list,
+    #depositLedgerBody tr:hover .deposit-row-actions,
+    #depositLedgerBody tr:focus-within .deposit-row-actions {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    @media (hover: none) {
+      #depositLedgerBody .btn-transfer-refund,
+      #depositLedgerBody .deposit-note-action-list,
+      #depositLedgerBody .deposit-row-actions {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
     }
 
     .btn-dep-manage {
@@ -2856,71 +3008,77 @@
     </p>
   </div>
 
-  <div class="container" id="appMainContainer" style="display: none;">
-    <!-- 최상단 고정 영역: 타이틀 헤더 + 탭 항목 바 -->
-    <div class="sticky-top-area" id="stickyTopArea">
-      <!-- 상단 헤더 -->
-      <header class="page-header" style="gap: 4px;">
-        <div class="header-top">
-          <div class="header-title-area">
-            <span class="badge-service">DoubleMedia AI 플레이그라운드</span>
-            <h1 class="page-title" style="margin-top: 4px;">무통장 환불 접수 및 정산 관리</h1>
+  <div id="appMainShell" style="display: none;">
+    <!-- 최상단 통합 상단 바 (마우스 호버 시 아래로 항목 바가 펼쳐지는 구조) -->
+    <div class="top-gnb-bar">
+      <div class="top-gnb-inner" id="topGnbInner">
+        <div class="top-gnb-main-row">
+          <div class="top-gnb-brand">
+            <img
+              id="topNavBrandLogoImg"
+              src="./logo-dark_4.png"
+              alt="DoubleMedia"
+              class="top-gnb-logo"
+              onerror="if (!this.dataset.step) { this.dataset.step='1'; this.src = document.documentElement.dataset.theme === 'dark' ? './logo-white.png' : './logo-dark.png'; }"
+            >
+            <span class="top-gnb-divider" aria-hidden="true"></span>
+            <span class="top-gnb-service">AI Playground</span>
+            <span class="top-gnb-divider top-gnb-title-sep" aria-hidden="true"></span>
+            <span class="top-gnb-page-title">무통장 환불 접수 및 정산 관리</span>
           </div>
-          <div class="header-actions">
-            <button type="button" class="btn btn-secondary" id="btnToggleTheme" title="라이트 모드 / 다크 모드(야간 눈 보호) 전환">
-              <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-              <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-              <span id="themeToggleLabel">다크 모드</span>
+
+          <div class="top-gnb-actions">
+            <button type="button" class="top-gnb-icon-btn" id="btnToggleTheme" aria-label="다크 모드 전환" title="라이트 모드 / 다크 모드(야간 눈 보호) 전환">
+              <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+              <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             </button>
-            <button type="button" class="btn btn-secondary" id="btnOpenBackupModal" title="전체 데이터를 JSON 또는 통합 엑셀로 백업하고 복원합니다">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
-              백업 · 복원
+            <button type="button" class="top-gnb-icon-btn" id="btnOpenBackupModal" aria-label="전체 데이터 백업 및 복원" title="전체 데이터 백업 및 복원">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
             </button>
-            <button type="button" class="btn btn-secondary" id="btnLogout" style="color: var(--coral);" title="현재 세션을 잠그고 로그인 화면으로 이동합니다">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-              로그아웃
+            <button type="button" class="top-gnb-icon-btn is-logout" id="btnLogout" aria-label="로그아웃" title="로그아웃">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
             </button>
           </div>
         </div>
-        <p class="page-desc" style="margin-top: -2px;">드롭다운 선택만으로 환불 산출식과 사유를 자동 완성하고, 기존 양식 그대로 엑셀 다운로드 및 월간 정산 달력을 확인해요.</p>
-      </header>
 
-      <!-- 탭 내비게이션 -->
-      <div class="tab-nav-shell" id="tabNavShell">
-        <nav class="tab-bar" id="mainTabBar" aria-label="주요 메뉴">
-          <div class="tab-indicator" id="mainTabIndicator" aria-hidden="true"></div>
-          <button type="button" class="tab-btn active" data-tab="tab-deposit" id="tabBtnDeposit">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-            무통장 입금 내역
-          </button>
-          <button type="button" class="tab-btn" data-tab="tab-entry" id="tabBtnEntry">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-            무통장 환불 접수
-          </button>
-          <button type="button" class="tab-btn" data-tab="tab-calendar" id="tabBtnCalendar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-            환불 정산 달력
-          </button>
-          <button type="button" class="tab-btn" data-tab="tab-charge-clean" id="tabBtnChargeClean">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            무통장 충전 정리
-          </button>
-          <button type="button" class="tab-btn" data-tab="tab-notice" id="tabBtnNotice">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-            공지사항
-          </button>
-          <button type="button" class="tab-btn" data-tab="tab-cs-reply" id="tabBtnCsReply" style="display: none;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            문의 답변 예시
-          </button>
-          <button type="button" class="tab-btn" data-tab="tab-forms" id="tabBtnForms" style="display: none;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
-            양식 모음
-          </button>
-        </nav>
+        <!-- 상단 바 호버 시 아래로 펼쳐지는 주요 메뉴 탭 -->
+        <div class="tab-nav-shell" id="tabNavShell">
+          <nav class="tab-bar" id="mainTabBar" aria-label="주요 메뉴">
+            <div class="tab-indicator" id="mainTabIndicator" aria-hidden="true"></div>
+            <button type="button" class="tab-btn active" data-tab="tab-deposit">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              무통장 입금 내역
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-entry">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              무통장 환불 접수
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-calendar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              환불 정산 달력
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-charge-clean">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              무통장 충전 정리
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-notice" id="tabBtnNotice">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              공지사항
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-cs-reply" id="tabBtnCsReply" style="display: none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              문의 답변 예시
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-forms" id="tabBtnForms" style="display: none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+              양식 모음
+            </button>
+          </nav>
+        </div>
       </div>
     </div>
 
+    <div class="container" id="appMainContainer">
     <!-- ========================================================================
          탭 0: 무통장 입금 내역 (일자별 입금액 · 특이사항 기록 및 추이)
          ======================================================================== -->
@@ -4032,6 +4190,7 @@
         </div>
       </div>
     </section>
+    </div>
   </div>
 
   <!-- 공용 커스텀 듀얼 날짜 선택기 팝오버 -->
@@ -10164,24 +10323,27 @@
       const normalized = theme === 'dark' ? 'dark' : 'light';
       document.documentElement.dataset.theme = normalized;
 
-      const logoImg = document.getElementById('loginBrandLogoImg');
-      if (logoImg) {
-        delete logoImg.dataset.step;
-        logoImg.src = normalized === 'dark' ? './logo-white.png' : './logo-dark_4.png';
-      }
+      const logoSrc = normalized === 'dark' ? './logo-white.png' : './logo-dark_4.png';
+      ['loginBrandLogoImg', 'topNavBrandLogoImg'].forEach(imgId => {
+        const logoImg = document.getElementById(imgId);
+        if (logoImg) {
+          delete logoImg.dataset.step;
+          logoImg.src = logoSrc;
+        }
+      });
 
       const sunIcon = document.getElementById('themeIconSun');
       const moonIcon = document.getElementById('themeIconMoon');
-      const toggleLabel = document.getElementById('themeToggleLabel');
-      if (sunIcon && moonIcon && toggleLabel) {
+      const themeBtn = document.getElementById('btnToggleTheme');
+      if (sunIcon && moonIcon) {
         if (normalized === 'dark') {
           sunIcon.style.display = 'inline';
           moonIcon.style.display = 'none';
-          toggleLabel.textContent = '라이트 모드';
+          if (themeBtn) themeBtn.title = '라이트 모드로 전환';
         } else {
           sunIcon.style.display = 'none';
           moonIcon.style.display = 'inline';
-          toggleLabel.textContent = '다크 모드';
+          if (themeBtn) themeBtn.title = '다크 모드(야간 눈 보호)로 전환';
         }
       }
 
@@ -10319,7 +10481,7 @@
 
     function initAuthGate() {
       const gate = document.getElementById('loginGate');
-      const mainApp = document.getElementById('appMainContainer');
+      const mainShell = document.getElementById('appMainShell');
       const loginForm = document.getElementById('loginForm');
       const idInput = document.getElementById('loginIdInput');
       const pwInput = document.getElementById('loginPwInput');
@@ -10329,7 +10491,7 @@
       const showMainApp = (role = 'admin') => {
         applyRoleLayout(role);
         gate.style.display = 'none';
-        mainApp.style.display = 'block';
+        mainShell.style.display = 'block';
         requestAnimationFrame(() => updateTabIndicator(false));
       };
 
@@ -10376,7 +10538,7 @@
         } catch (err) {}
         pwInput.value = '';
         if (errMsg) errMsg.classList.remove('show');
-        mainApp.style.display = 'none';
+        mainShell.style.display = 'none';
         gate.style.display = 'flex';
       });
     }
@@ -10460,8 +10622,8 @@
       // 키보드 단축키: Ctrl + K (어느 화면에서도 검색 바로가기) 및 좌우 화살표 탭 이동
       document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
-          const mainApp = document.getElementById('appMainContainer');
-          if (!mainApp || mainApp.style.display === 'none') return;
+          const mainShell = document.getElementById('appMainShell');
+          if (!mainShell || mainShell.style.display === 'none') return;
           e.preventDefault();
 
           const csTabBtn = document.getElementById('tabBtnCsReply');
@@ -10514,61 +10676,106 @@
       els.tabBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           switchTab(btn.dataset.tab);
+          btn.blur();
         });
       });
 
-      // 다크 모드 / 라이트 모드 전환 버튼 이벤트
+      const topGnbInner = document.getElementById('topGnbInner');
+      if (topGnbInner) {
+        topGnbInner.addEventListener('mouseleave', () => {
+          if (document.activeElement && topGnbInner.contains(document.activeElement)) {
+            document.activeElement.blur();
+          }
+          topGnbInner.classList.remove('is-menu-open');
+        });
+      }
+
+      // 최상단 상단 바 우측 3개 아이콘 버튼(테마 전환 · 백업 복원 · 공휴일 모달 등) 이벤트 연결
       document.getElementById('btnToggleTheme')?.addEventListener('click', () => {
         const isDark = document.documentElement.dataset.theme === 'dark';
-        const nextTheme = isDark ? 'light' : 'dark';
-        applyThemeMode(nextTheme, true);
-        showToast(nextTheme === 'dark' ? '다크 모드(야간 눈 보호 테마)가 적용됐어요.' : '라이트 모드로 전환됐어요.');
+        applyThemeMode(isDark ? 'light' : 'dark', true);
+        showToast(isDark ? '라이트 모드로 전환했어요.' : '다크 모드(야간 눈 보호)로 전환했어요.');
       });
 
-      // 백업 · 복원 모달 이벤트
       const backupModal = document.getElementById('dmBackupModal');
-      document.getElementById('btnSyncSharedData')?.addEventListener('click', () => loadSharedGithubWorkbook(true));
-      document.getElementById('btnOpenBackupModal').addEventListener('click', () => backupModal.classList.add('open'));
-      document.getElementById('btnCloseBackupModal').addEventListener('click', () => backupModal.classList.remove('open'));
-      document.getElementById('btnExportAllWorkbook').addEventListener('click', () => exportFullWorkbookBackup('doublemedia_shared_data.xlsx'));
-      document.getElementById('btnExportJsonBackup').addEventListener('click', exportJsonSnapshotBackup);
-      const jsonInput = document.getElementById('jsonRestoreInput');
-      document.getElementById('btnImportJsonRestore').addEventListener('click', () => jsonInput.click());
-      jsonInput.addEventListener('change', (e) => {
+      document.getElementById('btnOpenBackupModal')?.addEventListener('click', () => {
+        backupModal?.classList.add('open');
+      });
+      document.getElementById('btnCloseBackupModal')?.addEventListener('click', () => {
+        backupModal?.classList.remove('open');
+      });
+      backupModal?.addEventListener('click', (e) => {
+        if (e.target === backupModal) backupModal.classList.remove('open');
+      });
+
+      document.getElementById('btnExportAllWorkbook')?.addEventListener('click', () => {
+        exportFullWorkbookBackup('doublemedia_shared_data.xlsx');
+      });
+      document.getElementById('btnExportJsonBackup')?.addEventListener('click', exportJsonSnapshotBackup);
+      const jsonRestoreInput = document.getElementById('jsonRestoreInput');
+      document.getElementById('btnImportJsonRestore')?.addEventListener('click', () => jsonRestoreInput?.click());
+      jsonRestoreInput?.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
           handleImportJsonRestore(e.target.files[0]);
           e.target.value = '';
         }
       });
+      document.getElementById('btnSyncSharedData')?.addEventListener('click', () => {
+        loadSharedGithubWorkbook(true);
+      });
+      els.btnResetDemo?.addEventListener('click', () => {
+        openConfirmModal(
+          '샘플 데이터 초기화 확인',
+          '입금 내역과 환불 정산 내역을 2026년 기본 샘플 데이터 상태로 초기화할까요?',
+          () => {
+            depositLedger = DepositLedgerStorage.resetToDemo();
+            refundRecords = StorageManager.resetToDemo();
+            updateDepositMonthSelectOptions();
+            renderDepositLedger();
+            renderRefundTable();
+            renderCalendar();
+            backupModal?.classList.remove('open');
+            showToast('입금 내역과 환불 정산 내역을 기본 샘플 상태로 초기화했어요.');
+          },
+          '초기화'
+        );
+      });
 
       // 공휴일 예외 설정 모달 이벤트
       const holidayModal = document.getElementById('dmHolidayModal');
-      renderHolidayChips();
-      document.getElementById('btnOpenHolidayModal').addEventListener('click', () => {
+      document.getElementById('btnOpenHolidayModal')?.addEventListener('click', () => {
         renderHolidayChips();
-        holidayModal.classList.add('open');
+        holidayModal?.classList.add('open');
       });
-      document.getElementById('btnCloseHolidayModal').addEventListener('click', () => holidayModal.classList.remove('open'));
-      document.getElementById('btnAddHoliday').addEventListener('click', () => {
-        const dVal = document.getElementById('newHolidayDateInput').value;
-        const nVal = document.getElementById('newHolidayNameInput').value.trim() || '공휴일';
+      document.getElementById('btnCloseHolidayModal')?.addEventListener('click', () => {
+        holidayModal?.classList.remove('open');
+      });
+      holidayModal?.addEventListener('click', (e) => {
+        if (e.target === holidayModal) holidayModal.classList.remove('open');
+      });
+      document.getElementById('btnAddHoliday')?.addEventListener('click', () => {
+        const dVal = document.getElementById('newHolidayDateInput')?.value;
+        const nVal = (document.getElementById('newHolidayNameInput')?.value || '').trim() || '공휴일';
         if (!dVal) {
           showToast('추가할 공휴일 날짜를 선택해 주세요.');
           return;
         }
-        if (holidayList.some(h => h.date === dVal)) {
-          showToast('이미 등록된 날짜예요.');
-          return;
-        }
+        holidayList = holidayList.filter(h => h.date !== dVal);
         holidayList.push({ date: dVal, name: nVal });
         HolidayStorage.saveAll(holidayList);
         renderHolidayChips();
         els.refundDate.value = getNextRefundDateString();
         CustomDatePicker.syncLabel(els.refundDate);
-        document.getElementById('newHolidayNameInput').value = '';
-        showToast(`${dVal} (${nVal}) 공휴일이 추가됐어요.`);
+        showToast(`${dVal} (${nVal}) 공휴일을 등록했어요.`);
       });
-      document.getElementById('holidayChipList').addEventListener('click', (e) => {
+      document.getElementById('btnResetDefaultHolidays')?.addEventListener('click', () => {
+        holidayList = HolidayStorage.reset();
+        renderHolidayChips();
+        els.refundDate.value = getNextRefundDateString();
+        CustomDatePicker.syncLabel(els.refundDate);
+        showToast('2026년 기본 공휴일 목록으로 복원했어요.');
+      });
+      document.getElementById('holidayChipList')?.addEventListener('click', (e) => {
         const delBtn = e.target.closest('[data-del-holiday]');
         if (!delBtn) return;
         const targetDate = delBtn.dataset.delHoliday;
@@ -10579,90 +10786,56 @@
         CustomDatePicker.syncLabel(els.refundDate);
         showToast(`${targetDate} 공휴일 예외를 삭제했어요.`);
       });
-      document.getElementById('btnResetDefaultHolidays').addEventListener('click', () => {
-        holidayList = HolidayStorage.reset();
-        renderHolidayChips();
-        els.refundDate.value = getNextRefundDateString();
-        CustomDatePicker.syncLabel(els.refundDate);
-        showToast('2026년 기본 법정 공휴일로 복원했어요.');
-      });
-
-      // 샘플 데이터 전체 초기화
-      els.btnResetDemo.addEventListener('click', () => {
-        openConfirmModal(
-          '샘플 데이터 초기화 확인',
-          '입금 내역과 환불 정산 내역을 2026년 기본 샘플 상태로 초기화할까요?',
-          () => {
-            depositLedger = DepositLedgerStorage.resetToDemo();
-            refundRecords = StorageManager.resetToDemo();
-            pendingRefundQueue = [];
-            PendingRefundQueueStorage.saveAll(pendingRefundQueue);
-            updateDepositMonthSelectOptions();
-            renderDepositLedger();
-            renderPendingQueueTable();
-            renderRefundTable();
-            renderCalendar();
-            document.getElementById('dmBackupModal').classList.remove('open');
-            showToast('샘플 데이터를 초기 상태로 복원했어요.');
-          },
-          '초기화'
-        );
-      });
 
       // 탭 0: 무통장 입금 내역 이벤트
-      els.depNoteType.addEventListener('change', updateDepositNoteBoxes);
-      [els.depTargetDate, els.depUnprocDateTime, els.depUnprocName, els.depUnprocAmount, els.depTestDateTime, els.depTestName, els.depRejAmount, els.depRejName].forEach(inp => {
-        if (inp) inp.addEventListener('input', updateDepositNotePreviews);
-        if (inp) inp.addEventListener('change', updateDepositNotePreviews);
-      });
-      els.depositEntryForm.addEventListener('submit', handleSaveDepositEntry);
+      els.depositEntryForm?.addEventListener('submit', handleSaveDepositEntry);
+      els.depNoteType?.addEventListener('change', updateDepositNoteBoxes);
+      els.depTargetDate?.addEventListener('change', updateDepositNotePreviews);
+      [
+        els.depUnprocDateTime,
+        els.depUnprocName,
+        els.depUnprocAmount,
+        els.depTestDateTime,
+        els.depTestName,
+        els.depRejAmount,
+        els.depRejName
+      ].forEach(inp => inp?.addEventListener('input', updateDepositNotePreviews));
       document.getElementById('btnCancelDepositEdit')?.addEventListener('click', () => exitDepositNoteEditMode(true));
       document.getElementById('btnCancelDepositEditBottom')?.addEventListener('click', () => exitDepositNoteEditMode(true));
-      els.depMonthSelect.addEventListener('change', renderDepositLedger);
-      els.btnExportDepositExcel.addEventListener('click', exportDepositLedgerToExcel);
-      els.btnUploadDepositExcel.addEventListener('click', () => els.depositExcelInput.click());
-      els.depositExcelInput.addEventListener('change', (e) => {
+      els.depMonthSelect?.addEventListener('change', renderDepositLedger);
+      els.btnExportDepositExcel?.addEventListener('click', exportDepositLedgerToExcel);
+      els.btnUploadDepositExcel?.addEventListener('click', () => els.depositExcelInput?.click());
+      els.depositExcelInput?.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
           handleImportDepositExcel(e.target.files[0]);
           e.target.value = '';
         }
       });
-      els.depositLedgerBody.addEventListener('click', (e) => {
+      els.depositLedgerBody?.addEventListener('click', (e) => {
         const transferBtn = e.target.closest('[data-transfer-dep-date]');
         if (transferBtn) {
-          transferUnprocessedDepositToRefund(
-            transferBtn.dataset.transferDepDate,
-            transferBtn.dataset.transferNoteId
-          );
+          transferUnprocessedDepositToRefund(transferBtn.dataset.transferDepDate, transferBtn.dataset.transferNoteId);
           return;
         }
-        const editNoteBtn = e.target.closest('[data-edit-note-id]');
+        const editNoteBtn = e.target.closest('[data-edit-dep-date]');
         if (editNoteBtn) {
-          startEditDepositNote(
-            editNoteBtn.dataset.editDepDate,
-            editNoteBtn.dataset.editNoteId
-          );
+          startEditDepositNote(editNoteBtn.dataset.editDepDate, editNoteBtn.dataset.editNoteId);
           return;
         }
-        const delNoteBtn = e.target.closest('[data-del-note-id]');
+        const delNoteBtn = e.target.closest('[data-del-dep-date]');
         if (delNoteBtn) {
-          deleteSingleDepositNote(
-            delNoteBtn.dataset.delDepDate,
-            delNoteBtn.dataset.delNoteId
-          );
+          deleteSingleDepositNote(delNoteBtn.dataset.delDepDate, delNoteBtn.dataset.delNoteId);
           return;
         }
-        const selBtn = e.target.closest('[data-select-dep-date]');
-        if (selBtn) {
-          if (editingDepositNoteInfo) exitDepositNoteEditMode(false);
-          const dStr = selBtn.dataset.selectDepDate;
-          const entry = depositLedger[dStr];
+        const selDateBtn = e.target.closest('[data-select-dep-date]');
+        if (selDateBtn) {
+          const dStr = selDateBtn.dataset.selectDepDate;
           els.depTargetDate.value = dStr;
           CustomDatePicker.syncLabel(els.depTargetDate);
-          els.depDailyAmount.value = entry && entry.amount > 0 ? formatNumber(entry.amount) : '';
-          updateDepositNotePreviews();
-          els.depositEntryForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          showToast(`${dStr} 날짜를 입력창에 선택했어요.`);
+          const curAmt = depositLedger[dStr]?.amount || 0;
+          els.depDailyAmount.value = curAmt > 0 ? formatNumber(curAmt) : '';
+          document.getElementById('depositEntryCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          els.depDailyAmount.focus();
           return;
         }
         const clearBtn = e.target.closest('[data-clear-dep-date]');
@@ -10671,8 +10844,11 @@
         }
       });
 
-      // 탭 1: 무통장 환불 접수 이벤트
-      els.bankName.addEventListener('change', () => {
+      // 탭 1: 무통장 환불 접수 입력 & 테이블 이벤트
+      els.form?.addEventListener('submit', handleFormSubmit);
+      els.refundType?.addEventListener('change', updateCalculatorPanels);
+      els.paymentMethod?.addEventListener('change', recalculateRefund);
+      els.bankName?.addEventListener('change', () => {
         if (els.bankName.value === 'manual') {
           els.customBankName.style.display = 'block';
           els.customBankName.focus();
@@ -10681,13 +10857,9 @@
           els.customBankName.value = '';
         }
       });
-      els.depositDateTime.addEventListener('blur', () => {
+      els.depositDateTime?.addEventListener('input', () => {
         els.depositDateTime.value = formatDepositDateTimeInput(els.depositDateTime.value);
       });
-      els.refundType.addEventListener('change', updateCalculatorPanels);
-      els.paymentMethod.addEventListener('change', recalculateRefund);
-      els.bonusDeductRate.addEventListener('change', updateCalculatorPanels);
-      els.manualDeductType.addEventListener('change', updateCalculatorPanels);
       [
         els.rawDepositAmount,
         els.unchargedMemoType,
@@ -10698,34 +10870,29 @@
         els.unusedItemType,
         els.unusedItemCount,
         els.remainHearts,
+        els.bonusDeductRate,
         els.bonusNoteDetail,
+        els.manualDeductType,
         els.manualDeductValue,
         els.manualDeductReason
       ].forEach(el => {
-        if (!el) return;
-        el.addEventListener('input', recalculateRefund);
-        el.addEventListener('change', recalculateRefund);
+        el?.addEventListener('input', updateCalculatorPanels);
+        el?.addEventListener('change', updateCalculatorPanels);
       });
+      els.btnCheckHistory?.addEventListener('click', () => fillHistoryByUserId(false));
+      els.userId?.addEventListener('blur', () => fillHistoryByUserId(true));
+      els.btnClearForm?.addEventListener('click', () => clearInputForm(true));
+      document.getElementById('btnCancelEditMode')?.addEventListener('click', () => exitRefundEditMode(true));
+      document.getElementById('btnCancelEditBottom')?.addEventListener('click', () => exitRefundEditMode(true));
 
-      els.btnCheckHistory.addEventListener('click', () => fillHistoryByUserId(false));
-      els.userId.addEventListener('blur', () => fillHistoryByUserId(true));
-      els.btnClearForm.addEventListener('click', () => clearInputForm(true));
-      document.getElementById('btnCancelEditMode').addEventListener('click', () => exitRefundEditMode(true));
-      document.getElementById('btnCancelEditBottom').addEventListener('click', () => exitRefundEditMode(true));
-      els.form.addEventListener('submit', handleFormSubmit);
-
-      // 대기 목록 필터·엑셀·일괄삭제·행 액션
-      els.pendingDateFilter.addEventListener('change', renderPendingQueueTable);
-      els.btnClearPendingQueue.addEventListener('click', clearPendingQueueItems);
-      els.btnExportPendingExcel.addEventListener('click', () => {
-        const filtered = getFilteredPendingQueue();
-        const dateFilter = els.pendingDateFilter.value;
-        const customName = dateFilter !== 'ALL'
-          ? `무통장_환불_정산내역_${dateFilter}.xlsx`
-          : `무통장_환불_대기목록_${getTodayDateString()}.xlsx`;
-        exportToExcel(filtered, customName);
+      els.pendingDateFilter?.addEventListener('change', renderPendingQueueTable);
+      els.btnClearPendingQueue?.addEventListener('click', clearPendingQueueItems);
+      els.btnExportPendingExcel?.addEventListener('click', () => {
+        const list = getFilteredPendingQueue();
+        const suffix = els.pendingDateFilter.value === 'ALL' ? getTodayDateString() : els.pendingDateFilter.value;
+        exportToExcel(list, `무통장_환불_대기목록_${suffix}.xlsx`);
       });
-      els.pendingQueueTableBody.addEventListener('click', (e) => {
+      els.pendingQueueTableBody?.addEventListener('click', (e) => {
         const copyBtn = e.target.closest('[data-copy-reply-id]');
         if (copyBtn) {
           copyPendingRefundReply(copyBtn.dataset.copyReplyId);
@@ -10742,31 +10909,20 @@
         }
       });
 
-      // 누적 접수 내역 필터·엑셀·행 액션
-      els.filterMonth.addEventListener('change', renderRefundTable);
-      els.searchInput.addEventListener('input', renderRefundTable);
-      els.filterMethod.addEventListener('change', renderRefundTable);
-      els.btnExportExcel.addEventListener('click', () => {
-        const filtered = getFilteredRecords();
-        const monthVal = els.filterMonth.value;
-        const suffix = monthVal.startsWith('ALL:')
-          ? `${monthVal.slice(4)}년_전체`
-          : (monthVal === 'ALL' ? '전체' : monthVal);
-        exportToExcel(filtered, `무통장_환불_누적내역_${suffix}_${getTodayDateString()}.xlsx`);
+      els.filterMonth?.addEventListener('change', renderRefundTable);
+      els.searchInput?.addEventListener('input', renderRefundTable);
+      els.filterMethod?.addEventListener('change', renderRefundTable);
+      els.btnExportExcel?.addEventListener('click', () => {
+        exportToExcel(getFilteredRecords(), `무통장_환불_내역_${getTodayDateString()}.xlsx`);
       });
-      els.btnUploadRefundExcel.addEventListener('click', () => els.refundExcelInput.click());
-      els.refundExcelInput.addEventListener('change', (e) => {
+      els.btnUploadRefundExcel?.addEventListener('click', () => els.refundExcelInput?.click());
+      els.refundExcelInput?.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
           handleImportRefundExcel(e.target.files[0]);
           e.target.value = '';
         }
       });
-      els.refundTableBody.addEventListener('click', (e) => {
-        const copyBtn = e.target.closest('[data-copy-reply-id]');
-        if (copyBtn) {
-          copyPendingRefundReply(copyBtn.dataset.copyReplyId);
-          return;
-        }
+      els.refundTableBody?.addEventListener('click', (e) => {
         const editBtn = e.target.closest('[data-edit-refund-id]');
         if (editBtn) {
           startEditRefundRecord(editBtn.dataset.editRefundId);
@@ -10779,144 +10935,125 @@
       });
 
       // 탭 2: 환불 정산 달력 이벤트
-      els.btnPrevMonth.addEventListener('click', () => {
+      els.btnPrevMonth?.addEventListener('click', () => {
         if (isCalendarAllMonths) {
           currentCalYear -= 1;
           selectedCalMonthYm = `${currentCalYear}-${String(currentCalMonth).padStart(2, '0')}`;
-          renderCalendar();
-          return;
-        }
-        currentCalMonth -= 1;
-        if (currentCalMonth < 1) {
-          currentCalMonth = 12;
-          currentCalYear -= 1;
+        } else {
+          currentCalMonth -= 1;
+          if (currentCalMonth < 1) {
+            currentCalMonth = 12;
+            currentCalYear -= 1;
+          }
         }
         renderCalendar();
       });
-      els.btnNextMonth.addEventListener('click', () => {
+      els.btnNextMonth?.addEventListener('click', () => {
         if (isCalendarAllMonths) {
           currentCalYear += 1;
           selectedCalMonthYm = `${currentCalYear}-${String(currentCalMonth).padStart(2, '0')}`;
-          renderCalendar();
-          return;
-        }
-        currentCalMonth += 1;
-        if (currentCalMonth > 12) {
-          currentCalMonth = 1;
-          currentCalYear += 1;
+        } else {
+          currentCalMonth += 1;
+          if (currentCalMonth > 12) {
+            currentCalMonth = 1;
+            currentCalYear += 1;
+          }
         }
         renderCalendar();
       });
-      els.calendarMonthSelect.addEventListener('change', () => {
+      els.calendarMonthSelect?.addEventListener('change', () => {
         const val = els.calendarMonthSelect.value;
         if (val === 'ALL') {
           isCalendarAllMonths = true;
           selectedCalMonthYm = `${currentCalYear}-${String(currentCalMonth).padStart(2, '0')}`;
-          renderCalendar();
-          return;
-        }
-        isCalendarAllMonths = false;
-        const [y, m] = val.split('-').map(Number);
-        if (y && m) {
+        } else {
+          isCalendarAllMonths = false;
+          const [y, m] = val.split('-').map(Number);
           currentCalYear = y;
           currentCalMonth = m;
-          renderCalendar();
         }
-      });
-      els.calendarGrid.addEventListener('click', (e) => {
-        const monthCell = e.target.closest('[data-cal-ym]');
-        if (monthCell) {
-          selectedCalMonthYm = monthCell.dataset.calYm;
-          const [y, m] = selectedCalMonthYm.split('-').map(Number);
-          if (y && m) {
-            currentCalYear = y;
-            currentCalMonth = m;
-          }
-          renderCalendar();
-          return;
-        }
-        const cell = e.target.closest('[data-cal-date]');
-        if (!cell) return;
-        selectedCalDate = cell.dataset.calDate;
         renderCalendar();
       });
-      els.btnExportSelectedDate.addEventListener('click', () => {
-        if (isCalendarAllMonths) {
-          const targetYm = selectedCalMonthYm || `${currentCalYear}-${String(currentCalMonth).padStart(2, '0')}`;
-          const monthRecords = refundRecords.filter(r => r.refundDate && r.refundDate.startsWith(targetYm));
-          exportToExcel(monthRecords, `무통장_환불_정산내역_${targetYm}.xlsx`);
+      els.calendarGrid?.addEventListener('click', (e) => {
+        const ymCell = e.target.closest('[data-cal-ym]');
+        if (ymCell) {
+          selectedCalMonthYm = ymCell.dataset.calYm;
+          renderCalendar();
           return;
         }
-        if (!selectedCalDate) return;
-        const dayRecords = refundRecords.filter(r => r.refundDate === selectedCalDate);
-        exportToExcel(dayRecords, `무통장_환불_정산내역_${selectedCalDate}.xlsx`);
+        const dateCell = e.target.closest('[data-cal-date]');
+        if (dateCell) {
+          selectedCalDate = dateCell.dataset.calDate;
+          renderCalendar();
+        }
+      });
+      els.btnExportSelectedDate?.addEventListener('click', () => {
+        if (isCalendarAllMonths) {
+          const list = refundRecords.filter(r => r.refundDate && r.refundDate.startsWith(selectedCalMonthYm));
+          exportToExcel(list, `무통장_환불_정산_${selectedCalMonthYm}.xlsx`);
+        } else if (selectedCalDate) {
+          const list = refundRecords.filter(r => r.refundDate === selectedCalDate);
+          exportToExcel(list, `무통장_환불_정산_${selectedCalDate}.xlsx`);
+        }
       });
 
       // 탭 2-2: 무통장 충전 정리 이벤트
-      els.chargeDropzone.addEventListener('click', () => els.chargeExcelInput.click());
-      els.chargeDropzone.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          els.chargeExcelInput.click();
-        }
-      });
-      els.chargeDropzone.addEventListener('dragover', (e) => {
+      els.chargeDropzone?.addEventListener('click', () => els.chargeExcelInput?.click());
+      els.chargeDropzone?.addEventListener('dragover', (e) => {
         e.preventDefault();
         els.chargeDropzone.classList.add('dragover');
       });
-      els.chargeDropzone.addEventListener('dragleave', () => {
+      els.chargeDropzone?.addEventListener('dragleave', () => {
         els.chargeDropzone.classList.remove('dragover');
       });
-      els.chargeDropzone.addEventListener('drop', (e) => {
+      els.chargeDropzone?.addEventListener('drop', (e) => {
         e.preventDefault();
         els.chargeDropzone.classList.remove('dragover');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        if (e.dataTransfer?.files?.[0]) {
           handleChargeExcelFile(e.dataTransfer.files[0]);
         }
       });
-      els.chargeExcelInput.addEventListener('change', (e) => {
+      els.chargeExcelInput?.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
           handleChargeExcelFile(e.target.files[0]);
           e.target.value = '';
         }
       });
-      els.btnLoadSampleChargeExcel.addEventListener('click', loadSampleChargeCleanData);
-      els.btnClearChargeClean.addEventListener('click', () => {
+      els.btnLoadSampleChargeExcel?.addEventListener('click', loadSampleChargeCleanData);
+      els.btnClearChargeClean?.addEventListener('click', () => {
         chargeCleanRows = [];
         chargeCleanFileName = '';
         chargeCleanPage = 1;
         els.chargeDropzoneTitle.textContent = "여기를 클릭하거나 '원본.xlsx' 파일을 끌어다 놓으세요";
         renderChargeCleanTable();
-        showToast('무통장 충전 정리 목록을 초기화했어요.');
+        showToast('무통장 충전 정리 내역을 초기화했어요.');
       });
-      els.btnDownloadCleanedExcel.addEventListener('click', downloadCleanedChargeExcel);
-      els.ccSearchInput.addEventListener('input', () => {
+      els.btnDownloadCleanedExcel?.addEventListener('click', downloadCleanedChargeExcel);
+      els.ccSearchInput?.addEventListener('input', () => {
         chargeCleanPage = 1;
         renderChargeCleanTable();
       });
-      els.ccFilterType.addEventListener('change', () => {
+      els.ccFilterType?.addEventListener('change', () => {
         chargeCleanPage = 1;
         renderChargeCleanTable();
       });
-      els.ccPageButtons.addEventListener('click', (e) => {
+      els.ccPageButtons?.addEventListener('click', (e) => {
         const pageBtn = e.target.closest('[data-cc-page]');
         if (!pageBtn || pageBtn.disabled) return;
         chargeCleanPage = Number(pageBtn.dataset.ccPage) || 1;
         renderChargeCleanTable();
       });
 
-      // 탭 3: 공지사항 이벤트
-      els.noticeSearchInput.addEventListener('input', renderNotices);
-      if (els.btnOpenNewNotice) {
-        els.btnOpenNewNotice.addEventListener('click', () => {
-          const isOpen = els.newNoticeComposerBox && els.newNoticeComposerBox.style.display !== 'none';
-          if (isOpen) {
-            closeNewNoticeComposer();
-          } else {
-            openNewNoticeComposer();
-          }
-        });
-      }
+      // 탭 3: 공지사항 검색 및 작성기 열기 이벤트
+      els.noticeSearchInput?.addEventListener('input', renderNotices);
+      els.btnOpenNewNotice?.addEventListener('click', () => {
+        const isOpen = els.newNoticeComposerBox && els.newNoticeComposerBox.style.display !== 'none';
+        if (isOpen) {
+          closeNewNoticeComposer();
+        } else {
+          openNewNoticeComposer();
+        }
+      });
       if (els.btnCancelNewNotice) {
         els.btnCancelNewNotice.addEventListener('click', closeNewNoticeComposer);
       }
@@ -11215,8 +11352,8 @@
       const scrollTopBtn = document.getElementById('btnScrollTop');
       if (scrollTopBtn) {
         const updateScrollTopVisibility = () => {
-          const mainApp = document.getElementById('appMainContainer');
-          const isLoggedIn = mainApp && mainApp.style.display !== 'none';
+          const mainShell = document.getElementById('appMainShell');
+          const isLoggedIn = mainShell && mainShell.style.display !== 'none';
           const curY = window.scrollY || document.documentElement.scrollTop || 0;
           if (isLoggedIn && curY > 260) {
             scrollTopBtn.classList.add('show');
