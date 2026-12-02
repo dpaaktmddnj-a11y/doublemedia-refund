@@ -3165,7 +3165,7 @@
               </div>
               <div class="field">
                 <label class="field-label" for="depUnprocName">입금자명 <span class="req">필수</span></label>
-                <input type="text" id="depUnprocName" class="input" placeholder="예: 박정하">
+                <input type="text" id="depUnprocName" class="input" placeholder="예: 정사원">
               </div>
               <div class="field">
                 <label class="field-label" for="depUnprocAmount">입금 금액 (원) <span class="req">필수</span></label>
@@ -3173,7 +3173,7 @@
               </div>
             </div>
             <div class="calc-result-banner">
-              <span class="calc-formula-text" id="depUnprocPreview">미리보기: 2026-10-29 15:33 / 박정하 / 1,100,000원</span>
+              <span class="calc-formula-text" id="depUnprocPreview">미리보기: 2026-10-29 15:33 / 정사원 / 1,100,000원</span>
             </div>
           </div>
 
@@ -3211,7 +3211,7 @@
               </div>
               <div class="field">
                 <label class="field-label" for="depRejName">입금자명 <span class="req" style="color: var(--coral);">필수</span></label>
-                <input type="text" id="depRejName" class="input" placeholder="예: 차경호">
+                <input type="text" id="depRejName" class="input" placeholder="예: 판대리">
               </div>
             </div>
             <div class="calc-result-banner">
@@ -4692,7 +4692,7 @@
         }
 
         const sampleNames = [
-          '차경호', '박정하', '박선우', '김민수', '이서연', '정우성', '강지훈', '윤채원',
+          '판대리', '정사원', '박선우', '김민수', '이서연', '정우성', '강지훈', '윤채원',
           '한도현', '송지아', '오세훈', '임수빈', '배현우', '신예진', '권태양', '홍지민'
         ];
         const diffAmounts = [600, 1200, 350, 800, 450, 1500, 900, 200, 1100, 700];
@@ -8574,7 +8574,7 @@
       const targetDate = els.depTargetDate.value || getYesterdayDateString();
 
       const unprocDt = els.depUnprocDateTime.value.trim() || `${targetDate} 15:33`;
-      const unprocName = els.depUnprocName.value.trim() || '박정하';
+      const unprocName = els.depUnprocName.value.trim() || '정사원';
       const unprocAmt = parseFormattedNumber(els.depUnprocAmount.value);
       els.depUnprocPreview.textContent = `미리보기: ${unprocDt} / ${unprocName} / ${formatNumber(unprocAmt || 1100000)}원`;
 
