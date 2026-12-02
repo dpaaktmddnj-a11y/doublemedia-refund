@@ -5303,6 +5303,7 @@
     let editingCsReplyId = null;
     let editingDepositNoteInfo = null;
     let csReplyVarValues = {};
+    let chargeCleanRows = [];
     let chargeCleanHeaders = ['번호', '메모(관리자)', '이름(인증이름)', '입금자명 ', '금액', '승인자'];
     let chargeCleanAmountColIndex = -1;
     let chargeCleanFileName = '';
@@ -8962,8 +8963,13 @@
             else if (n.type === 'test') testCnt += 1;
             else unprocCnt += 1;
           });
-          dailySeries.push({ label: `${d}일`, dateStr, amount: amt });
         }
+        dailySeries.push({
+          label: `${d}일`,
+          dateStr,
+          amount: isFutureOrToday ? null : amt,
+          isPending: isFutureOrToday
+        });
 
         const notesHtml = notes.length > 0
           ? `<div class="deposit-note-list">${notes.map(n => {
@@ -9035,7 +9041,8 @@
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      const rawMax = Math.max(10000000, ...series.map(s => s.amount));
+      const recordedSeries = series.filter(s => !s.isPending && s.amount !== null && s.amount !== undefined);
+      const rawMax = Math.max(10000000, ...recordedSeries.map(s => Number(s.amount) || 0));
       const stepUnit = isYearlyMode ? 1000000000 : 100000000;
       const stepCount = Math.max(2, Math.ceil(rawMax / stepUnit));
       const maxVal = stepCount * stepUnit;
@@ -9056,23 +9063,26 @@
       }
 
       const n = Math.max(1, series.length);
-      const points = series.map((s, idx) => {
+      const allPoints = series.map((s, idx) => {
         const x = n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW;
-        const y = padT + plotH - (s.amount / maxVal) * plotH;
-        return { ...s, x, y };
+        const val = s.isPending || s.amount === null || s.amount === undefined ? null : Number(s.amount) || 0;
+        const y = val === null ? null : padT + plotH - (val / maxVal) * plotH;
+        return { ...s, x, y, val };
       });
 
-      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-      const areaPath = points.length > 0
-        ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+      const activePoints = allPoints.filter(p => p.y !== null);
+
+      const linePath = activePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = activePoints.length > 0
+        ? `${linePath} L ${activePoints[activePoints.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${activePoints[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
         : '';
 
-      const xLabelsHtml = points.map((p, idx) => {
-        if (!isYearlyMode && points.length > 16 && idx % 2 !== 0 && idx !== points.length - 1) return '';
-        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${p.label}</text>`;
+      const xLabelsHtml = allPoints.map((p, idx) => {
+        if (!isYearlyMode && allPoints.length > 16 && idx % 2 !== 0 && idx !== allPoints.length - 1) return '';
+        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${p.y === null ? '#aeb6c2' : '#4c5563'}" font-weight="700">${p.label}</text>`;
       }).join('');
 
-      const dotsHtml = points.map(p => `
+      const dotsHtml = activePoints.map(p => `
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="#0096ff" stroke-width="2" />
       `).join('');
 
@@ -9101,28 +9111,23 @@
       const activeRing = svg.querySelector('#depActiveRing');
 
       svg.onmousemove = (e) => {
-        if (points.length === 0) return;
+        if (allPoints.length === 0) return;
         const rect = svg.getBoundingClientRect();
         const relX = ((e.clientX - rect.left) / rect.width) * W;
 
-        let closest = points[0];
+        let closest = allPoints[0];
         let minDist = Math.abs(relX - closest.x);
-        for (let i = 1; i < points.length; i++) {
-          const dist = Math.abs(relX - points[i].x);
+        for (let i = 1; i < allPoints.length; i++) {
+          const dist = Math.abs(relX - allPoints[i].x);
           if (dist < minDist) {
             minDist = dist;
-            closest = points[i];
+            closest = allPoints[i];
           }
         }
 
         guideLine.setAttribute('x1', closest.x.toFixed(1));
         guideLine.setAttribute('x2', closest.x.toFixed(1));
         guideLine.setAttribute('opacity', '1');
-        activeHalo.setAttribute('cx', closest.x.toFixed(1));
-        activeHalo.setAttribute('cy', closest.y.toFixed(1));
-        activeRing.setAttribute('cx', closest.x.toFixed(1));
-        activeRing.setAttribute('cy', closest.y.toFixed(1));
-        activeMarker.setAttribute('opacity', '1');
 
         const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
         let dateWithDow = closest.dateStr;
@@ -9131,14 +9136,29 @@
           if (dow) dateWithDow = `${closest.dateStr} (${dow})`;
         }
 
-        tooltip.innerHTML = `
-          <div class="chart-tooltip-date">${isYearlyMode ? `${closest.ym} 입금 합계` : dateWithDow}</div>
-          <div class="chart-tooltip-amount">${formatNumber(closest.amount)}원</div>
-        `;
+        if (closest.y === null) {
+          activeMarker.setAttribute('opacity', '0');
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${dateWithDow}</div>
+            <div class="chart-tooltip-amount" style="font-size: 13px; color: #cbd5e1;">집계 전 (자정 이후 반영)</div>
+          `;
+        } else {
+          activeHalo.setAttribute('cx', closest.x.toFixed(1));
+          activeHalo.setAttribute('cy', closest.y.toFixed(1));
+          activeRing.setAttribute('cx', closest.x.toFixed(1));
+          activeRing.setAttribute('cy', closest.y.toFixed(1));
+          activeMarker.setAttribute('opacity', '1');
+
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${isYearlyMode ? `${closest.ym} 입금 합계` : dateWithDow}</div>
+            <div class="chart-tooltip-amount">${formatNumber(closest.val)}원</div>
+          `;
+        }
         tooltip.classList.add('show');
 
         const pxX = (closest.x / W) * rect.width + container.scrollLeft;
-        const pxY = (closest.y / H) * rect.height;
+        const targetY = closest.y !== null ? closest.y : (padT + plotH * 0.5);
+        const pxY = (targetY / H) * rect.height;
         const tipW = tooltip.offsetWidth || 150;
         const tipH = tooltip.offsetHeight || 56;
 
@@ -9566,9 +9586,9 @@
       svg.onmousemove = null;
       svg.onmouseleave = null;
 
-      // 실적이 발생한 월(1월~11월 등)을 중심으로 꺾은선 추이 구성
-      const activeMonths = (monthlySummaries || []).filter(s => s.refundSum > 0 || s.depositSum > 0);
-      const targetSeries = activeMonths.length > 0 ? activeMonths : (monthlySummaries || []);
+      // 1월~12월 전체 기간을 X축에 고정 배치하여 왼쪽부터 자연스럽게 채워지도록 구성
+      const currentYm = getTodayDateString().slice(0, 7);
+      const targetSeries = monthlySummaries || [];
 
       const stats = targetSeries.map(s => {
         const dayTotals = new Map();
@@ -9578,10 +9598,12 @@
         });
         const maxDayAmt = dayTotals.size > 0 ? Math.max(...dayTotals.values()) : 0;
         const avgDayAmt = dayTotals.size > 0 ? Math.round(s.refundSum / dayTotals.size) : 0;
+        const isPending = s.ym > currentYm && s.refundSum === 0 && s.depositSum === 0;
         return {
           ...s,
           maxDayAmt,
-          avgDayAmt
+          avgDayAmt,
+          isPending
         };
       });
 
@@ -9592,7 +9614,8 @@
       const padT = 26;
       const padB = 38;
       const plotH = H - padT - padB;
-      const rawMax = Math.max(1000000, ...stats.map(s => s.refundSum));
+      const recordedStats = stats.filter(s => !s.isPending);
+      const rawMax = Math.max(1000000, ...recordedStats.map(s => s.refundSum));
       let stepUnit = 5000000;
       if (rawMax <= 5000000) {
         stepUnit = 1000000; // 100만원 단위
@@ -9626,22 +9649,24 @@
       const n = Math.max(1, stats.length);
       const effectivePadL = padL + 14;
       const effectivePlotW = W - effectivePadL - padR;
-      const points = stats.map((s, idx) => {
-        const x = n === 1 ? effectivePadL + effectivePlotW / 2 : effectivePadL + (idx / (n - 1)) * effectivePlotW;
-        const y = padT + plotH - (s.refundSum / maxVal) * plotH;
+      const allPoints = stats.map((s, idx) => {
+        const x = n === 1 ? effectivePadL : effectivePadL + (idx / (n - 1)) * effectivePlotW;
+        const y = s.isPending ? null : padT + plotH - (s.refundSum / maxVal) * plotH;
         return { ...s, x, y };
       });
 
-      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-      const areaPath = points.length > 0
-        ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+      const activePoints = allPoints.filter(p => p.y !== null);
+
+      const linePath = activePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = activePoints.length > 0
+        ? `${linePath} L ${activePoints[activePoints.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${activePoints[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
         : '';
 
-      const xLabelsHtml = points.map(p => `
-        <text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11.5" fill="#4c5563" font-weight="700">${p.label}</text>
+      const xLabelsHtml = allPoints.map(p => `
+        <text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11.5" fill="${p.y === null ? '#aeb6c2' : '#4c5563'}" font-weight="700">${p.label}</text>
       `).join('');
 
-      const dotsHtml = points.map(p => `
+      const dotsHtml = activePoints.map(p => `
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#0096ff" stroke-width="2.2" />
       `).join('');
 
@@ -9670,40 +9695,50 @@
       const activeRing = svg.querySelector('#refYearActiveRing');
 
       svg.onmousemove = (e) => {
-        if (points.length === 0) return;
+        if (allPoints.length === 0) return;
         const rect = svg.getBoundingClientRect();
         const relX = ((e.clientX - rect.left) / rect.width) * W;
 
-        let closest = points[0];
+        let closest = allPoints[0];
         let minDist = Math.abs(relX - closest.x);
-        for (let i = 1; i < points.length; i++) {
-          const dist = Math.abs(relX - points[i].x);
+        for (let i = 1; i < allPoints.length; i++) {
+          const dist = Math.abs(relX - allPoints[i].x);
           if (dist < minDist) {
             minDist = dist;
-            closest = points[i];
+            closest = allPoints[i];
           }
         }
 
         guideLine.setAttribute('x1', closest.x.toFixed(1));
         guideLine.setAttribute('x2', closest.x.toFixed(1));
         guideLine.setAttribute('opacity', '1');
-        activeHalo.setAttribute('cx', closest.x.toFixed(1));
-        activeHalo.setAttribute('cy', closest.y.toFixed(1));
-        activeRing.setAttribute('cx', closest.x.toFixed(1));
-        activeRing.setAttribute('cy', closest.y.toFixed(1));
-        activeMarker.setAttribute('opacity', '1');
 
         const [y, m] = closest.ym.split('-');
-        tooltip.innerHTML = `
-          <div class="chart-tooltip-date">${y}년 ${Number(m)}월 환불 요약 (${closest.refundCount}건)</div>
-          <div style="font-size: 14.5px; font-weight: 800; color: #bfe3ff; margin-bottom: 3px;">당월 총 환불 합계 : ${formatNumber(closest.refundSum)}원</div>
-          <div style="font-size: 12.5px; font-weight: 600; color: #e2e8f0;">당월 최고 일 환불 : ${formatNumber(closest.maxDayAmt)}원</div>
-          <div style="font-size: 12.5px; font-weight: 600; color: #cbd5e1;">처리일 평균 환불 : ${formatNumber(closest.avgDayAmt)}원</div>
-        `;
+        if (closest.y === null) {
+          activeMarker.setAttribute('opacity', '0');
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${y}년 ${Number(m)}월</div>
+            <div class="chart-tooltip-amount" style="font-size: 13px; color: #cbd5e1;">집계 전 (도래 예정 월)</div>
+          `;
+        } else {
+          activeHalo.setAttribute('cx', closest.x.toFixed(1));
+          activeHalo.setAttribute('cy', closest.y.toFixed(1));
+          activeRing.setAttribute('cx', closest.x.toFixed(1));
+          activeRing.setAttribute('cy', closest.y.toFixed(1));
+          activeMarker.setAttribute('opacity', '1');
+
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${y}년 ${Number(m)}월 환불 요약 (${closest.refundCount}건)</div>
+            <div style="font-size: 14.5px; font-weight: 800; color: #bfe3ff; margin-bottom: 3px;">당월 총 환불 합계 : ${formatNumber(closest.refundSum)}원</div>
+            <div style="font-size: 12.5px; font-weight: 600; color: #e2e8f0;">당월 최고 일 환불 : ${formatNumber(closest.maxDayAmt)}원</div>
+            <div style="font-size: 12.5px; font-weight: 600; color: #cbd5e1;">처리일 평균 환불 : ${formatNumber(closest.avgDayAmt)}원</div>
+          `;
+        }
         tooltip.classList.add('show');
 
         const pxX = (closest.x / W) * rect.width + container.scrollLeft;
-        const pxY = (closest.y / H) * rect.height;
+        const targetY = closest.y !== null ? closest.y : (padT + plotH * 0.5);
+        const pxY = (targetY / H) * rect.height;
         const tipW = tooltip.offsetWidth || 235;
         const tipH = tooltip.offsetHeight || 96;
 
