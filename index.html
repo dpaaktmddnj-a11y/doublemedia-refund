@@ -3146,6 +3146,9 @@
           <div class="tab-nav-shell" id="tabNavShell">
             <nav class="tab-bar" id="mainTabBar" aria-label="주요 메뉴">
               <div class="tab-indicator" id="mainTabIndicator" aria-hidden="true"></div>
+              <button type="button" class="tab-btn" data-tab="tab-cs-reply" id="tabBtnCsReply" style="display: none;">
+                문의 답변 예시
+              </button>
               <button type="button" class="tab-btn active" data-tab="tab-deposit">
                 무통장 입금 내역
               </button>
@@ -3160,9 +3163,6 @@
               </button>
               <button type="button" class="tab-btn" data-tab="tab-notice" id="tabBtnNotice">
                 공지사항
-              </button>
-              <button type="button" class="tab-btn" data-tab="tab-cs-reply" id="tabBtnCsReply" style="display: none;">
-                문의 답변 예시
               </button>
               <button type="button" class="tab-btn" data-tab="tab-forms" id="tabBtnForms" style="display: none;">
                 양식 모음
@@ -10839,7 +10839,9 @@
       if (shell) {
         shell.classList.add('scrollable');
       }
-      if (!isCsRole && (document.getElementById('tab-cs-reply')?.classList.contains('active') || document.getElementById('tab-forms')?.classList.contains('active'))) {
+      if (isCsRole) {
+        switchTab('tab-cs-reply');
+      } else if (document.getElementById('tab-cs-reply')?.classList.contains('active') || document.getElementById('tab-forms')?.classList.contains('active')) {
         switchTab('tab-deposit');
       }
       requestAnimationFrame(() => {
