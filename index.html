@@ -9,7 +9,18 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- SheetJS (xlsx 생성용) 버전 고정 CDN -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script>
+    /* 새로고침 시 로그인 창이 잠깐 스쳐 지나가는 현상(FOUC) 방지 */
+    try {
+      const savedRole = sessionStorage.getItem('doublemedia_auth_role_v1');
+      if (savedRole === 'admin' || savedRole === 'cs') {
+        document.documentElement.classList.add('is-authed');
+      }
+    } catch (e) {}
+  </script>
   <style>
+    html.is-authed #loginGate { display: none !important; }
+    html.is-authed #appMainShell { display: block !important; }
     /* ==========================================================================
        1. DoubleMedia AI 플레이그라운드 디자인 시스템 토큰 (:root)
        ========================================================================== */
@@ -2332,7 +2343,7 @@
     }
 
     .notice-content-view {
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1.7;
       color: var(--ink);
       white-space: pre-line;
@@ -11758,6 +11769,7 @@
       let loginErrTimer = null;
 
       const showMainApp = (role = 'admin') => {
+        document.documentElement.classList.add('is-authed');
         applyRoleLayout(role);
         gate.style.display = 'none';
         mainShell.style.display = 'block';
@@ -11805,6 +11817,7 @@
         try {
           sessionStorage.removeItem(AUTH_CONFIG.SESSION_KEY);
         } catch (err) {}
+        document.documentElement.classList.remove('is-authed');
         pwInput.value = '';
         if (errMsg) errMsg.classList.remove('show');
         mainShell.style.display = 'none';
