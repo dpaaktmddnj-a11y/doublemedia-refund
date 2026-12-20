@@ -11244,7 +11244,10 @@
       }
 
       // 2. 무통장 환불 내역 시트 파싱
-      const refSheetName = wb.SheetNames.find(name => name.replace(/\s+/g, '').includes('환불'));
+      const refSheetName = wb.SheetNames.find(name => {
+        const norm = name.replace(/\s+/g, '');
+        return norm.includes('환불') && !norm.toUpperCase().includes('PG');
+      });
       if (refSheetName) {
         const wsRef = wb.Sheets[refSheetName];
         const rows = XLSX.utils.sheet_to_json(wsRef, { header: 1, defval: '' });
