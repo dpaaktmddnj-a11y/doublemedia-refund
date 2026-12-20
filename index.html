@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <link rel="icon" type="image/png" href="./favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>무통장 환불 접수 및 정산 관리 — DoubleMedia AI 플레이그라운드</title>
+  <title>고객센터 어드민 — DoubleMedia AI 플레이그라운드</title>
   <!-- Pretendard Variable 공식 CDN -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- SheetJS (xlsx 생성용) 버전 고정 CDN -->
@@ -203,8 +203,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    @media (max-width: 1180px) {
+      .top-gnb-main-row {
+        flex-wrap: wrap;
+      }
     }
 
     @media (max-width: 600px) {
@@ -219,7 +225,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
-      flex: 1;
+      flex: 0 0 auto;
     }
 
     .top-gnb-logo {
@@ -366,37 +372,36 @@
       color: var(--muted);
     }
 
-    /* 탭 전환 컨트롤 (상단 바 호버 시 아래로 펼쳐지는 슬라이드 드롭다운) */
+    /* 탭 전환 컨트롤 (상단 바 내부에 항상 노출되어 즉시 선택 가능) */
     .tab-nav-shell {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex: 1;
+      min-width: 0;
+      justify-content: flex-start;
       background-color: transparent;
-      border-top: 1px solid transparent;
-      padding: 0 8px;
-      max-height: 0;
-      opacity: 0;
-      overflow: hidden;
-      pointer-events: none;
-      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.22s ease, border-color 0.2s ease;
+      padding: 0 4px 0 0;
     }
 
-    .top-gnb-inner:hover .tab-nav-shell,
-    .top-gnb-inner:focus-within .tab-nav-shell,
-    .top-gnb-inner.is-menu-open .tab-nav-shell {
-      max-height: 72px;
-      opacity: 1;
-      padding: 8px;
-      border-top-color: var(--line);
-      pointer-events: auto;
+    @media (max-width: 1180px) {
+      .tab-nav-shell {
+        order: 3;
+        width: 100%;
+        flex: 1 0 100%;
+        padding: 8px 0 0;
+        border-top: 1px solid var(--line);
+      }
     }
 
     .tab-bar {
       position: relative;
       display: flex;
+      align-items: center;
+      justify-content: flex-start;
       flex: 1;
       min-width: 0;
-      gap: 8px;
+      gap: 10px;
       overflow-x: auto;
       scroll-behavior: smooth;
       scrollbar-width: none;
@@ -408,10 +413,13 @@
     }
 
     .tab-bar.has-overflow .tab-btn {
-      flex: 0 0 calc((100% - 32px) / 5);
+      flex: 0 0 auto;
     }
 
     @media (max-width: 820px) {
+      .tab-bar {
+        justify-content: flex-start;
+      }
       .tab-bar.has-overflow .tab-btn {
         flex: 0 0 auto;
         padding: 0 12px;
@@ -440,9 +448,9 @@
     .tab-btn {
       position: relative;
       z-index: 1;
-      flex: 1;
-      height: 40px;
-      padding: 0 12px;
+      flex: 0 0 auto;
+      height: 38px;
+      padding: 0 4px;
       border: none;
       border-radius: 10px;
       background-color: transparent;
@@ -454,7 +462,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       white-space: nowrap;
       transition: background-color 0.15s, color 0.15s;
     }
@@ -469,6 +477,11 @@
       color: var(--accent);
       font-weight: 800;
       border: none;
+    }
+
+    /* 첫 번째 탭의 왼쪽 여백을 제거해 AI Playground 우측 구분선 간격을 좌측(10px)과 동일하게 맞춤 */
+    .tab-bar .tab-btn:first-of-type {
+      padding-left: 0;
     }
 
     .tab-panel {
@@ -2222,9 +2235,16 @@
        8. 공지사항 아코디언 스타일
        ========================================================================== */
     .notice-list {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .notice-list {
+        grid-template-columns: 1fr;
+      }
     }
 
     .notice-item {
@@ -2443,7 +2463,7 @@
       border: 1px solid #d5dae2;
       border-radius: 10px;
       padding: 13px 15px;
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 500;
       line-height: 1.68;
       color: #0d1117;
@@ -3072,7 +3092,7 @@
         <div class="login-service-sub">AI Playground</div>
         <h2 class="login-title">관리자 계정으로 로그인</h2>
         <p class="login-subtitle">
-          DoubleMedia 임직원 전용 무통장 환불 접수 및 정산 관리 페이지입니다.<br>
+          DoubleMedia 임직원 전용 고객센터 어드민 페이지입니다.<br>
           인가된 관리자 전용 아이디와 비밀번호로 로그인해 주세요.
         </p>
       </div>
@@ -3119,10 +3139,35 @@
             >
             <span class="top-gnb-divider" aria-hidden="true"></span>
             <span class="top-gnb-service">AI Playground</span>
-            <span class="top-gnb-divider top-gnb-title-sep" aria-hidden="true"></span>
-            <span class="top-gnb-page-title">무통장 환불 접수 및 정산 관리</span>
-            <span class="top-gnb-divider top-gnb-title-sep" aria-hidden="true"></span>
-            <span class="top-gnb-demo-badge">가상 데이터</span>
+            <span class="top-gnb-divider" aria-hidden="true"></span>
+          </div>
+
+          <!-- 상단 바 내부에 항상 노출되는 주요 메뉴 탭 -->
+          <div class="tab-nav-shell" id="tabNavShell">
+            <nav class="tab-bar" id="mainTabBar" aria-label="주요 메뉴">
+              <div class="tab-indicator" id="mainTabIndicator" aria-hidden="true"></div>
+              <button type="button" class="tab-btn active" data-tab="tab-deposit">
+                무통장 입금 내역
+              </button>
+              <button type="button" class="tab-btn" data-tab="tab-entry">
+                무통장 환불 접수
+              </button>
+              <button type="button" class="tab-btn" data-tab="tab-calendar">
+                무통장 정산 달력
+              </button>
+              <button type="button" class="tab-btn" data-tab="tab-charge-clean">
+                무통장 충전 정리
+              </button>
+              <button type="button" class="tab-btn" data-tab="tab-notice" id="tabBtnNotice">
+                공지사항
+              </button>
+              <button type="button" class="tab-btn" data-tab="tab-cs-reply" id="tabBtnCsReply" style="display: none;">
+                문의 답변 예시
+              </button>
+              <button type="button" class="tab-btn" data-tab="tab-forms" id="tabBtnForms" style="display: none;">
+                양식 모음
+              </button>
+            </nav>
           </div>
 
           <div class="top-gnb-actions">
@@ -3137,41 +3182,6 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
             </button>
           </div>
-        </div>
-
-        <!-- 상단 바 호버 시 아래로 펼쳐지는 주요 메뉴 탭 -->
-        <div class="tab-nav-shell" id="tabNavShell">
-          <nav class="tab-bar" id="mainTabBar" aria-label="주요 메뉴">
-            <div class="tab-indicator" id="mainTabIndicator" aria-hidden="true"></div>
-            <button type="button" class="tab-btn active" data-tab="tab-deposit">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-              무통장 입금 내역
-            </button>
-            <button type="button" class="tab-btn" data-tab="tab-entry">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-              무통장 환불 접수
-            </button>
-            <button type="button" class="tab-btn" data-tab="tab-calendar">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              환불 정산 달력
-            </button>
-            <button type="button" class="tab-btn" data-tab="tab-charge-clean">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-              무통장 충전 정리
-            </button>
-            <button type="button" class="tab-btn" data-tab="tab-notice" id="tabBtnNotice">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-              공지사항
-            </button>
-            <button type="button" class="tab-btn" data-tab="tab-cs-reply" id="tabBtnCsReply" style="display: none;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-              문의 답변 예시
-            </button>
-            <button type="button" class="tab-btn" data-tab="tab-forms" id="tabBtnForms" style="display: none;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
-              양식 모음
-            </button>
-          </nav>
         </div>
       </div>
     </div>
@@ -3811,7 +3821,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
           <div>
             <div style="font-size: 14px; font-weight: 800; color: var(--ink);">환불 내역 엑셀 업로드</div>
-            <div class="field-help">기존 '무통장 환불' 15열 양식 엑셀 파일을 올리면 [접수된 환불 내역]과 [환불 정산 달력]에 자동 반영돼요.</div>
+            <div class="field-help">기존 '무통장 환불' 15열 양식 엑셀 파일을 올리면 [접수된 환불 내역]과 [무통장 정산 달력]에 자동 반영돼요.</div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <select id="refundImportMode" class="select" style="width: 175px; height: 38px; font-size: 13px;" aria-label="엑셀 업로드 반영 방식">
@@ -3829,7 +3839,7 @@
     </main>
 
     <!-- ========================================================================
-         탭 2: 결제 대행사(PG) 스타일 월간 환불 정산 달력
+         탭 2: 결제 대행사(PG) 스타일 월간 무통장 정산 달력
          ======================================================================== -->
     <section id="tab-calendar" class="tab-panel">
       <!-- 월간 정산 요약 카드 3종 -->
@@ -7172,14 +7182,26 @@
         11000, 33000, 55000, 110000, 220000, 330000, 550000, 1100000, 2200000, 3300000
       ];
       const manualMemos = [
-        '2026-11-10 17:15 / {name} / 100,000원 + 2026-11-10 17:30 / {name} / 10,000원',
+        '{dt1} / {name} / 100,000원 + {dt2} / {name} / 10,000원',
         '1원 테스트 입금 건 (계좌 인증 및 정상 입금 확인 완료)',
         '차액 입금 확인 후 수동 충전 승인 완료 ({name})',
         '동일 금액 중복 입금 건 확인 및 관리자 수동 승인 처리',
-        '2026-11-09 14:20 / {name} / 550,000원 입금 확인 건',
+        '{dt1} / {name} / 550,000원 입금 확인 건',
         '입금자명 불일치 고객센터 유선 확인 후 수동 승인 처리'
       ];
       const approvers = ['시스템', '판대리', '판사원', '정대리', '이주임'];
+
+      const baseDate = new Date();
+      const formatDt = (daysAgo, hour, minute) => {
+        const d = new Date(baseDate);
+        d.setDate(d.getDate() - daysAgo);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(hour).padStart(2, '0');
+        const mi = String(minute).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+      };
 
       const rows = [];
       for (let i = 1; i <= 150; i++) {
@@ -7190,7 +7212,15 @@
 
         if (isManual) {
           const tpl = manualMemos[(i * 3) % manualMemos.length];
-          memo = tpl.replace('{name}', name);
+          const daysAgo = 1 + ((i * 5) % 28);
+          const hour1 = 9 + ((i * 3) % 11);
+          const min1 = (i * 11) % 50;
+          const dt1 = formatDt(daysAgo, hour1, min1);
+          const dt2 = formatDt(daysAgo, hour1, min1 + 9);
+          memo = tpl
+            .replaceAll('{name}', name)
+            .replaceAll('{dt1}', dt1)
+            .replaceAll('{dt2}', dt2);
           approver = approvers[1 + (i % (approvers.length - 1))];
         }
 
@@ -11327,7 +11357,7 @@
         }
       });
 
-      // 탭 2: 환불 정산 달력 이벤트
+      // 탭 2: 무통장 정산 달력 이벤트
       els.btnPrevMonth?.addEventListener('click', () => {
         if (isCalendarAllMonths) {
           currentCalYear -= 1;
