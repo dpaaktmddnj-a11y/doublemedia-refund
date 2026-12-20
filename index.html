@@ -3149,6 +3149,9 @@
               <button type="button" class="tab-btn" data-tab="tab-cs-reply" id="tabBtnCsReply" style="display: none;">
                 문의 답변 예시
               </button>
+              <button type="button" class="tab-btn" data-tab="tab-pg-calendar" id="tabBtnPgCalendar">
+                PG 환불 달력
+              </button>
               <button type="button" class="tab-btn active" data-tab="tab-deposit">
                 무통장 입금 내역
               </button>
@@ -4224,6 +4227,129 @@
               엑셀 업로드 (.xlsx)
             </button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         탭 4-2: PG 환불 달력 (PG 결제 환불 정산 달력 및 일자별 상세 내역)
+         ======================================================================== -->
+    <section id="tab-pg-calendar" class="tab-panel">
+      <!-- 월간 PG 환불 요약 카드 3종 -->
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label" id="pgCalStatAmountLabel">월간 총 PG 환불 금액</div>
+          <div class="stat-value accent" id="pgCalStatAmount">0원</div>
+          <div class="stat-sub" id="pgCalStatAvgAmount">건당 평균 0원</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="pgCalStatCountLabel">월간 총 PG 환불 건수</div>
+          <div class="stat-value" id="pgCalStatCount">0건</div>
+          <div class="stat-sub" id="pgCalStatActiveDays">환불 처리일 0일</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">최다 환불 결제수단</div>
+          <div class="stat-value" id="pgCalStatTopMethod">-</div>
+          <div class="stat-sub" id="pgCalStatTopMethodSub">해당 월 PG 환불 내역 기준</div>
+        </div>
+      </div>
+
+      <!-- PG 환불 달력 카드 -->
+      <div class="card">
+        <div class="calendar-nav">
+          <div class="calendar-nav-left">
+            <button type="button" class="btn btn-secondary" id="btnPgPrevMonth">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <span id="btnPgPrevMonthLabel">이전 달</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnPgNextMonth">
+              <span id="btnPgNextMonthLabel">다음 달</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+
+          <div class="calendar-nav-center">
+            <h3 class="calendar-month-title" id="pgCalendarMonthTitle">2026년 12월</h3>
+          </div>
+
+          <div class="calendar-nav-right">
+            <select id="pgCalendarMonthSelect" class="select" style="width: 175px;" aria-label="PG 환불 달력 월 선택">
+              <option value="ALL">2026년 전체 월</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calendar-grid" id="pgCalendarGrid">
+          <!-- 요일 헤더 + 날짜 셀 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 선택한 날짜의 상세 PG 환불 내역 -->
+      <div class="card" id="pgSelectedDateCard">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" id="pgSelectedDateTitle">날짜를 선택해 주세요</h3>
+            <p class="card-subtitle" id="pgSelectedDateSubtitle">달력에서 파란색으로 표시된 날짜를 누르면 해당 일자의 PG 환불 상세 내역을 확인할 수 있어요.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" id="btnExportPgSelectedDate" style="display: none;">
+              선택일 엑셀 다운로드 (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align: center;">일자</th>
+                <th style="text-align: center;">결제수단 / 주문번호</th>
+                <th style="text-align: center;">아이디 / 예금주(성함)</th>
+                <th style="text-align: center;">환불 계좌 / 입금일시</th>
+                <th style="text-align: center;">환불 금액</th>
+                <th style="text-align: center;">취소 사유 / 비고</th>
+                <th style="text-align: center; width: 76px;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="pgSelectedDateTableBody">
+              <!-- 자바스크립트로 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 하단 PG 환불 내역 엑셀 일괄 업로드/다운로드 영역 -->
+        <div class="section-divider" style="margin: 20px 0 16px;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 14px; font-weight: 800; color: var(--ink);">PG 환불 내역 엑셀 업로드</div>
+            <div class="field-help">'PG사 환불 내역.xlsx' 파일([일자], [결제수단], [주문번호], [아이디], [예금주], [은행], [계좌번호], [입금일시], [금액], [사유/비고])을 올리면 달력과 통합 공유 시트에 자동 반영돼요.</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <select id="pgRefundImportMode" class="select" style="width: 175px; height: 38px; font-size: 13px;" aria-label="PG 환불 엑셀 업로드 반영 방식">
+              <option value="append">기존 내역에 추가하기</option>
+              <option value="replace">기존 내역 덮어쓰기</option>
+            </select>
+            <input type="file" id="pgRefundExcelInput" accept=".xlsx,.xls,.csv" style="display: none;">
+            <button type="button" class="btn btn-primary" id="btnUploadPgRefundExcel" style="height: 38px; font-size: 13px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              엑셀 업로드 (.xlsx)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 연간 PG 환불 추이 꺾은선 그래프 ('전체 월' 선택 시에만 표시) -->
+      <div class="card" id="pgRefundYearlyChartCard" style="display: none;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" id="pgRefundYearlyChartTitle">2026년 월별 PG 환불 추이</h3>
+            <p class="card-subtitle">그래프의 월 지점에 마우스를 올리면 당월 PG 환불 합계, 최고 일 환불액, 처리일 평균 환불액을 확인할 수 있어요.</p>
+          </div>
+        </div>
+
+        <div class="chart-container" id="pgRefundYearlyChartContainer">
+          <svg id="pgRefundYearlyLineChart" class="chart-svg" viewBox="0 0 880 270" role="img" aria-label="월별 PG 환불 추이 꺾은선 그래프"></svg>
+          <div id="pgRefundYearlyChartTooltip" class="chart-tooltip"></div>
         </div>
       </div>
     </section>
@@ -5362,6 +5488,87 @@
     };
 
     /* ==========================================================================
+       1-7. PG 환불 내역 저장소 모듈 (PgRefundStorage)
+       - PG 환불 달력 및 통합 공유 시트 연동용 데이터 저장소
+       ========================================================================== */
+    const PgRefundStorage = {
+      STORAGE_KEY: 'doublemedia_pg_refund_records_v1',
+
+      getDemoSeedData() {
+        const todayStr = getTodayDateString();
+        const ym = todayStr.slice(0, 7);
+        const daysInMonth = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+        const maxDay = Math.min(daysInMonth, Number(todayStr.slice(8, 10)) || 15);
+        const methods = ['휴대폰', '신용카드', '네이버페이', '토스페이', '삼성페이', '도서상품권', '컬쳐랜드상품권'];
+        const banks = ['카카오뱅크', '토스뱅크', '국민은행', '신한은행', '농협은행', '우리은행', '하나은행'];
+        const names = ['김민수', '이서연', '박지훈', '정수빈', '최우진', '강하은', '조도윤', '윤채원'];
+        const amounts = [11000, 33000, 55000, 110000, 220000, 330000, 550000];
+        const reasons = [
+          'PG 결제 취소 요청 (미사용)',
+          '중복 결제 확인 후 전액 취소',
+          '당월 경과 수수료 차감 환불',
+          '고객 변심에 따른 청약철회'
+        ];
+
+        const seed = [];
+        let seq = 1;
+        for (let d = 1; d <= maxDay; d++) {
+          if (d % 2 === 1 || d % 5 === 0) {
+            const count = 1 + (d % 3);
+            const dateStr = `${ym}-${String(d).padStart(2, '0')}`;
+            for (let k = 0; k < count; k++) {
+              const hh = String(9 + ((seq * 2 + k) % 12)).padStart(2, '0');
+              const mm = String((seq * 13 + k * 7) % 60).padStart(2, '0');
+              seed.push({
+                id: `pg-seed-${seq}`,
+                date: dateStr,
+                method: methods[(seq + k) % methods.length],
+                orderNo: `PG${ym.replace('-', '')}${String(d).padStart(2, '0')}${String(seq).padStart(4, '0')}`,
+                userId: `pg_user_${String(seq).padStart(3, '0')}`,
+                holderName: names[(seq * 3 + k) % names.length],
+                bankName: banks[(seq + k * 2) % banks.length],
+                accountNumber: `${3333 + (seq % 6000)}-${String(10 + (seq % 89))}-${String(100000 + ((seq * 7919) % 899999))}`,
+                depositDateTime: `${dateStr} ${hh}:${mm}`,
+                amount: amounts[(seq * 2 + k) % amounts.length],
+                reason: reasons[(seq + k) % reasons.length],
+                note: ''
+              });
+              seq += 1;
+            }
+          }
+        }
+        return seed;
+      },
+
+      loadAll() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) {
+            const seed = this.getDemoSeedData();
+            this.saveAll(seed);
+            return seed;
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error('PG 환불 데이터 로드 실패:', err);
+          return this.getDemoSeedData();
+        }
+      },
+
+      saveAll(list) {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list));
+          return true;
+        } catch (err) {
+          console.error('PG 환불 데이터 저장 실패:', err);
+          showToast('저장 공간이 부족해 PG 환불 내역을 저장하지 못했어요.');
+          return false;
+        }
+      }
+    };
+
+    /* ==========================================================================
        2. 전역 상태 및 상수 설정
        ========================================================================== */
     const HEART_UNIT_PRICE = 110;
@@ -5393,6 +5600,7 @@
     let holidayList = HolidayStorage.loadAll();
     let csReplyList = CsReplyStorage.loadAll();
     let formDocList = FormDocStorage.loadAll();
+    let pgRefundRecords = PgRefundStorage.loadAll();
     let editingRefundId = null;
     let openNoticeIds = new Set();
     let editingNoticeId = null;
@@ -5416,6 +5624,12 @@
     let selectedCalDate = initialTodayStr;
     let isCalendarAllMonths = false;
     let selectedCalMonthYm = initialTodayStr.slice(0, 7);
+
+    let currentPgCalYear = Number(initialTodayStr.slice(0, 4)) || 2026;
+    let currentPgCalMonth = Number(initialTodayStr.slice(5, 7)) || 12;
+    let selectedPgCalDate = initialTodayStr;
+    let isPgCalendarAllMonths = false;
+    let selectedPgCalMonthYm = initialTodayStr.slice(0, 7);
 
     /* ==========================================================================
        3. 유틸리티 함수
@@ -5591,7 +5805,9 @@
       if (m === '토스페이') return 'hl-badge-navy';
       if (m === '도서상품권') return 'hl-badge-teal';
       if (m === '컬쳐랜드상품권') return 'hl-badge-pink';
-      return 'hl-badge-gray'; // 신용카드, 삼성페이 등
+      if (m === '신용카드') return 'hl-badge-purple';
+      if (m === '삼성페이') return 'hl-badge-indigo';
+      return 'hl-badge-gray';
     }
 
     function getPrevYmString(ym) {
@@ -6276,7 +6492,34 @@
       formDocCategoryFilter: document.getElementById('formDocCategoryFilter'),
       formDocSearchInput: document.getElementById('formDocSearchInput'),
       formDocFilteredBadge: document.getElementById('formDocFilteredBadge'),
-      formDocListContainer: document.getElementById('formDocListContainer')
+      formDocListContainer: document.getElementById('formDocListContainer'),
+
+      // 탭 4-2: PG 환불 달력 요소
+      pgCalStatAmountLabel: document.getElementById('pgCalStatAmountLabel'),
+      pgCalStatAmount: document.getElementById('pgCalStatAmount'),
+      pgCalStatAvgAmount: document.getElementById('pgCalStatAvgAmount'),
+      pgCalStatCountLabel: document.getElementById('pgCalStatCountLabel'),
+      pgCalStatCount: document.getElementById('pgCalStatCount'),
+      pgCalStatActiveDays: document.getElementById('pgCalStatActiveDays'),
+      pgCalStatTopMethod: document.getElementById('pgCalStatTopMethod'),
+      pgCalStatTopMethodSub: document.getElementById('pgCalStatTopMethodSub'),
+      btnPgPrevMonth: document.getElementById('btnPgPrevMonth'),
+      btnPgNextMonth: document.getElementById('btnPgNextMonth'),
+      pgCalendarMonthTitle: document.getElementById('pgCalendarMonthTitle'),
+      pgCalendarMonthSelect: document.getElementById('pgCalendarMonthSelect'),
+      pgCalendarGrid: document.getElementById('pgCalendarGrid'),
+      pgSelectedDateTitle: document.getElementById('pgSelectedDateTitle'),
+      pgSelectedDateSubtitle: document.getElementById('pgSelectedDateSubtitle'),
+      pgSelectedDateTableBody: document.getElementById('pgSelectedDateTableBody'),
+      btnExportPgSelectedDate: document.getElementById('btnExportPgSelectedDate'),
+      pgRefundImportMode: document.getElementById('pgRefundImportMode'),
+      pgRefundExcelInput: document.getElementById('pgRefundExcelInput'),
+      btnUploadPgRefundExcel: document.getElementById('btnUploadPgRefundExcel'),
+      pgRefundYearlyChartCard: document.getElementById('pgRefundYearlyChartCard'),
+      pgRefundYearlyChartTitle: document.getElementById('pgRefundYearlyChartTitle'),
+      pgRefundYearlyChartContainer: document.getElementById('pgRefundYearlyChartContainer'),
+      pgRefundYearlyLineChart: document.getElementById('pgRefundYearlyLineChart'),
+      pgRefundYearlyChartTooltip: document.getElementById('pgRefundYearlyChartTooltip')
     };
 
     /* ==========================================================================
@@ -8680,6 +8923,534 @@
     }
 
     /* ==========================================================================
+       10-3-C. PG 환불 달력 렌더링 · 상세 내역 · 엑셀 입출력 로직
+       ========================================================================== */
+    function updatePgCalendarNavAndDropdown() {
+      const prevLabelEl = document.getElementById('btnPgPrevMonthLabel');
+      const nextLabelEl = document.getElementById('btnPgNextMonthLabel');
+      if (prevLabelEl) prevLabelEl.textContent = isPgCalendarAllMonths ? '이전 해' : '이전 달';
+      if (nextLabelEl) nextLabelEl.textContent = isPgCalendarAllMonths ? '다음 해' : '다음 달';
+
+      if (els.pgCalendarMonthSelect) {
+        const yearStr = String(currentPgCalYear);
+        let optionsHtml = `<option value="ALL">${yearStr}년 전체 월</option>`;
+        for (let m = 12; m >= 1; m--) {
+          const mm = String(m).padStart(2, '0');
+          optionsHtml += `<option value="${yearStr}-${mm}">${yearStr}년 ${m}월</option>`;
+        }
+        els.pgCalendarMonthSelect.innerHTML = optionsHtml;
+        els.pgCalendarMonthSelect.value = isPgCalendarAllMonths
+          ? 'ALL'
+          : `${yearStr}-${String(currentPgCalMonth).padStart(2, '0')}`;
+        CustomSelectManager.sync(els.pgCalendarMonthSelect);
+      }
+    }
+
+    function getTopPgMethod(records) {
+      if (!records || records.length === 0) return { name: '-', count: 0, amount: 0 };
+      const map = new Map();
+      records.forEach(r => {
+        const key = String(r.method || '기타').trim() || '기타';
+        const cur = map.get(key) || { name: key, count: 0, amount: 0 };
+        cur.count += 1;
+        cur.amount += Number(r.amount) || 0;
+        map.set(key, cur);
+      });
+      return Array.from(map.values()).sort((a, b) => b.amount - a.amount)[0];
+    }
+
+    function renderPgCalendar() {
+      if (!els.pgCalendarGrid) return;
+      const todayStr = getTodayDateString();
+      updatePgCalendarNavAndDropdown();
+
+      if (isPgCalendarAllMonths) {
+        const yearStr = String(currentPgCalYear);
+        els.pgCalendarMonthTitle.textContent = `${yearStr}년 전체 월`;
+        const yearRecords = pgRefundRecords.filter(r => r.date && r.date.startsWith(`${yearStr}-`));
+        const totalAmount = yearRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const avgAmount = yearRecords.length > 0 ? Math.round(totalAmount / yearRecords.length) : 0;
+        const activeDays = new Set(yearRecords.map(r => r.date)).size;
+        const topMethod = getTopPgMethod(yearRecords);
+
+        els.pgCalStatAmountLabel.textContent = `${yearStr}년 연간 총 PG 환불 금액`;
+        els.pgCalStatAmount.textContent = `${formatNumber(totalAmount)}원`;
+        els.pgCalStatAvgAmount.textContent = `건당 평균 ${formatNumber(avgAmount)}원`;
+        els.pgCalStatCountLabel.textContent = `${yearStr}년 연간 총 PG 환불 건수`;
+        els.pgCalStatCount.textContent = `${formatNumber(yearRecords.length)}건`;
+        els.pgCalStatActiveDays.textContent = `연간 환불 처리일 ${activeDays}일`;
+        els.pgCalStatTopMethod.textContent = topMethod.name;
+        els.pgCalStatTopMethodSub.textContent = topMethod.count > 0
+          ? `${topMethod.count}건 · ${formatNumber(topMethod.amount)}원`
+          : '해당 연도 PG 환불 내역 없음';
+
+        els.pgCalendarGrid.className = 'year-calendar-grid';
+        const currentYm = todayStr.slice(0, 7);
+        const monthlySummaries = [];
+        let monthsHtml = '';
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${yearStr}-${String(m).padStart(2, '0')}`;
+          const mRecords = yearRecords.filter(r => r.date && r.date.startsWith(ym));
+          const mSum = mRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          monthlySummaries.push({
+            ym,
+            monthNum: m,
+            label: `${m}월`,
+            refundSum: mSum,
+            refundCount: mRecords.length,
+            records: mRecords
+          });
+          const isSelected = selectedPgCalMonthYm === ym;
+          const isCurrent = currentYm === ym;
+          monthsHtml += `
+            <div class="year-month-cell ${isSelected ? 'selected' : ''}" data-pg-cal-ym="${ym}">
+              <div class="cal-cell-header">
+                <div class="cal-day-left">
+                  <span class="year-month-label ${isCurrent ? 'is-current-month' : ''}">${m}월</span>
+                </div>
+                ${mRecords.length > 0 ? `<span class="cal-count">${mRecords.length}건</span>` : ''}
+              </div>
+              <div class="cal-info">
+                ${mSum > 0 ? `<div class="cal-slot"><span class="cal-sum">${formatNumber(mSum)}원</span></div>` : ''}
+              </div>
+            </div>
+          `;
+        }
+        els.pgCalendarGrid.innerHTML = monthsHtml;
+        renderPgSelectedDetail();
+
+        if (els.pgRefundYearlyChartCard) {
+          els.pgRefundYearlyChartCard.style.display = 'block';
+          if (els.pgRefundYearlyChartTitle) {
+            els.pgRefundYearlyChartTitle.textContent = `${yearStr}년 월별 PG 환불 추이`;
+          }
+          renderPgRefundYearlyLineChart(monthlySummaries);
+        }
+        return;
+      }
+
+      els.pgCalendarGrid.className = 'calendar-grid';
+      if (els.pgRefundYearlyChartCard) {
+        els.pgRefundYearlyChartCard.style.display = 'none';
+      }
+      const ymStr = `${currentPgCalYear}-${String(currentPgCalMonth).padStart(2, '0')}`;
+      els.pgCalendarMonthTitle.textContent = `${currentPgCalYear}년 ${currentPgCalMonth}월`;
+
+      const monthRecords = pgRefundRecords.filter(r => r.date && r.date.startsWith(ymStr));
+      const totalAmount = monthRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const avgAmount = monthRecords.length > 0 ? Math.round(totalAmount / monthRecords.length) : 0;
+      const activeDays = new Set(monthRecords.map(r => r.date)).size;
+      const topMethod = getTopPgMethod(monthRecords);
+
+      els.pgCalStatAmountLabel.textContent = `${currentPgCalMonth}월 총 PG 환불 금액`;
+      els.pgCalStatAmount.textContent = `${formatNumber(totalAmount)}원`;
+      els.pgCalStatAvgAmount.textContent = `건당 평균 ${formatNumber(avgAmount)}원`;
+      els.pgCalStatCountLabel.textContent = `${currentPgCalMonth}월 총 PG 환불 건수`;
+      els.pgCalStatCount.textContent = `${formatNumber(monthRecords.length)}건`;
+      els.pgCalStatActiveDays.textContent = `환불 처리일 ${activeDays}일`;
+      els.pgCalStatTopMethod.textContent = topMethod.name;
+      els.pgCalStatTopMethodSub.textContent = topMethod.count > 0
+        ? `${topMethod.count}건 · ${formatNumber(topMethod.amount)}원`
+        : '해당 월 PG 환불 내역 없음';
+
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      const headerHtml = weekdays.map((w, idx) => {
+        const cls = idx === 0 ? 'sun' : (idx === 6 ? 'sat' : '');
+        return `<div class="cal-weekday ${cls}">${w}</div>`;
+      }).join('');
+
+      const firstDay = new Date(currentPgCalYear, currentPgCalMonth - 1, 1).getDay();
+      const daysInMonth = new Date(currentPgCalYear, currentPgCalMonth, 0).getDate();
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += '<div class="cal-cell other-month"></div>';
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${ymStr}-${String(d).padStart(2, '0')}`;
+        const dow = (firstDay + d - 1) % 7;
+        const dowCls = dow === 0 ? 'sun' : (dow === 6 ? 'sat' : '');
+        const dayRecords = monthRecords.filter(r => r.date === dateStr);
+        const daySum = dayRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const isSelected = selectedPgCalDate === dateStr;
+        const isToday = dateStr === todayStr;
+
+        cellsHtml += `
+          <div class="cal-cell ${dowCls} ${dayRecords.length > 0 ? 'has-data' : ''} ${isSelected ? 'selected' : ''}" data-pg-cal-date="${dateStr}">
+            <div class="cal-cell-header">
+              <div class="cal-day-left">
+                <span class="cal-day-num ${isToday ? 'is-today-circle' : ''}">${d}</span>
+              </div>
+              ${dayRecords.length > 0 ? `<span class="cal-count">${dayRecords.length}건</span>` : ''}
+            </div>
+            <div class="cal-info">
+              ${daySum > 0 ? `<div class="cal-slot"><span class="cal-sum">${formatNumber(daySum)}원</span></div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      els.pgCalendarGrid.innerHTML = headerHtml + cellsHtml;
+      renderPgSelectedDetail();
+    }
+
+    function renderPgRefundYearlyLineChart(monthlySummaries) {
+      const svg = els.pgRefundYearlyLineChart;
+      const tooltip = els.pgRefundYearlyChartTooltip;
+      const container = els.pgRefundYearlyChartContainer;
+      if (!svg || !tooltip || !container) return;
+
+      tooltip.classList.remove('show');
+      svg.onmousemove = null;
+      svg.onmouseleave = null;
+
+      const currentYm = getTodayDateString().slice(0, 7);
+      const targetSeries = monthlySummaries || [];
+
+      const stats = targetSeries.map(s => {
+        const dayTotals = new Map();
+        (s.records || []).forEach(r => {
+          const d = r.date;
+          dayTotals.set(d, (dayTotals.get(d) || 0) + (Number(r.amount) || 0));
+        });
+        const maxDayAmt = dayTotals.size > 0 ? Math.max(...dayTotals.values()) : 0;
+        const avgDayAmt = dayTotals.size > 0 ? Math.round(s.refundSum / dayTotals.size) : 0;
+        const isPending = s.ym > currentYm && s.refundSum === 0;
+        return {
+          ...s,
+          maxDayAmt,
+          avgDayAmt,
+          isPending
+        };
+      });
+
+      const W = Math.max(880, Math.round(container.clientWidth || container.parentElement?.clientWidth || window.innerWidth - 96));
+      const H = 270;
+      svg.style.width = '100%';
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const padL = 54;
+      const padR = 54;
+      const padT = 26;
+      const padB = 38;
+      const plotH = H - padT - padB;
+      const recordedStats = stats.filter(s => !s.isPending);
+      const rawMax = Math.max(1000000, ...recordedStats.map(s => s.refundSum));
+      let stepUnit = 5000000;
+      if (rawMax <= 5000000) {
+        stepUnit = 1000000;
+      } else if (rawMax <= 10000000) {
+        stepUnit = 2000000;
+      } else if (rawMax <= 25000000) {
+        stepUnit = 5000000;
+      } else {
+        stepUnit = Math.max(1, Math.ceil(rawMax / 50000000)) * 10000000;
+      }
+      const stepCount = Math.max(1, Math.ceil(rawMax / stepUnit));
+      const maxVal = stepCount * stepUnit;
+
+      const formatAxisLabel = (val) => {
+        if (val === 0) return '0';
+        const man = Math.round(val / 10000);
+        return `${formatNumber(man)}만원`;
+      };
+
+      const yGridHtml = [];
+      for (let i = 0; i <= stepCount; i++) {
+        const ratio = i / stepCount;
+        const y = padT + plotH - ratio * plotH;
+        const label = formatAxisLabel(i * stepUnit);
+        yGridHtml.push(`
+          <line x1="${padL + 14}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e6e9ee" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
+          <text x="${padL + 4}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#7a8492" font-weight="600">${label}</text>
+        `);
+      }
+
+      const n = Math.max(1, stats.length);
+      const effectivePadL = padL + 14;
+      const effectivePlotW = W - effectivePadL - padR;
+      const allPoints = stats.map((s, idx) => {
+        const x = n === 1 ? effectivePadL : effectivePadL + (idx / (n - 1)) * effectivePlotW;
+        const y = s.isPending ? null : padT + plotH - (s.refundSum / maxVal) * plotH;
+        return { ...s, x, y };
+      });
+
+      const activePoints = allPoints.filter(p => p.y !== null);
+
+      const linePath = activePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = activePoints.length > 0
+        ? `${linePath} L ${activePoints[activePoints.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${activePoints[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+        : '';
+
+      const xLabelsHtml = allPoints.map(p => `
+        <text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11.5" fill="${p.y === null ? '#aeb6c2' : '#4c5563'}" font-weight="700">${p.label}</text>
+      `).join('');
+
+      const dotsHtml = activePoints.map(p => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#0096ff" stroke-width="2.2" />
+      `).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="pgRefYearAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${yGridHtml.join('')}
+        ${areaPath ? `<path d="${areaPath}" fill="url(#pgRefYearAreaGrad)" />` : ''}
+        ${linePath ? `<path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        ${xLabelsHtml}
+        <line id="pgRefYearGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
+        ${dotsHtml}
+        <g id="pgRefYearActiveMarker" opacity="0">
+          <circle id="pgRefYearActiveHalo" cx="0" cy="0" r="10" fill="#0096ff" fill-opacity="0.18" />
+          <circle id="pgRefYearActiveRing" cx="0" cy="0" r="5.5" fill="#0096ff" stroke="#ffffff" stroke-width="2.5" />
+        </g>
+      `;
+
+      const guideLine = svg.querySelector('#pgRefYearGuideLine');
+      const activeMarker = svg.querySelector('#pgRefYearActiveMarker');
+      const activeHalo = svg.querySelector('#pgRefYearActiveHalo');
+      const activeRing = svg.querySelector('#pgRefYearActiveRing');
+
+      svg.onmousemove = (e) => {
+        if (allPoints.length === 0) return;
+        const rect = svg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * W;
+
+        let closest = allPoints[0];
+        let minDist = Math.abs(relX - closest.x);
+        for (let i = 1; i < allPoints.length; i++) {
+          const dist = Math.abs(relX - allPoints[i].x);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = allPoints[i];
+          }
+        }
+
+        guideLine.setAttribute('x1', closest.x.toFixed(1));
+        guideLine.setAttribute('x2', closest.x.toFixed(1));
+        guideLine.setAttribute('opacity', '1');
+
+        const [y, m] = closest.ym.split('-');
+        if (closest.y === null) {
+          activeMarker.setAttribute('opacity', '0');
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${y}년 ${Number(m)}월</div>
+            <div class="chart-tooltip-amount" style="font-size: 13px; color: #cbd5e1;">집계 전 (도래 예정 월)</div>
+          `;
+        } else {
+          activeHalo.setAttribute('cx', closest.x.toFixed(1));
+          activeHalo.setAttribute('cy', closest.y.toFixed(1));
+          activeRing.setAttribute('cx', closest.x.toFixed(1));
+          activeRing.setAttribute('cy', closest.y.toFixed(1));
+          activeMarker.setAttribute('opacity', '1');
+
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${y}년 ${Number(m)}월 PG 환불 요약 (${closest.refundCount}건)</div>
+            <div style="font-size: 14.5px; font-weight: 800; color: #bfe3ff; margin-bottom: 3px;">당월 총 환불 합계 : ${formatNumber(closest.refundSum)}원</div>
+            <div style="font-size: 12.5px; font-weight: 600; color: #e2e8f0;">당월 최고 일 환불 : ${formatNumber(closest.maxDayAmt)}원</div>
+            <div style="font-size: 12.5px; font-weight: 600; color: #cbd5e1;">처리일 평균 환불 : ${formatNumber(closest.avgDayAmt)}원</div>
+          `;
+        }
+        tooltip.classList.add('show');
+
+        const pxX = (closest.x / W) * rect.width + container.scrollLeft;
+        const targetY = closest.y !== null ? closest.y : (padT + plotH * 0.5);
+        const pxY = (targetY / H) * rect.height;
+        const tipW = tooltip.offsetWidth || 235;
+        const tipH = tooltip.offsetHeight || 96;
+
+        let leftPos = pxX;
+        const minLeft = tipW / 2 + 12;
+        const maxLeft = container.clientWidth - tipW / 2 - 12;
+        if (leftPos < minLeft) leftPos = minLeft;
+        if (leftPos > maxLeft) leftPos = maxLeft;
+
+        if (pxY - tipH - 14 < 8) {
+          tooltip.style.transform = 'translate(-50%, 14px)';
+          tooltip.style.top = `${pxY}px`;
+        } else {
+          tooltip.style.transform = 'translate(-50%, -100%)';
+          tooltip.style.top = `${pxY - 12}px`;
+        }
+        tooltip.style.left = `${leftPos}px`;
+      };
+
+      svg.onmouseleave = () => {
+        guideLine.setAttribute('opacity', '0');
+        activeMarker.setAttribute('opacity', '0');
+        tooltip.classList.remove('show');
+      };
+    }
+
+    function renderPgSelectedDetail() {
+      const targetKey = isPgCalendarAllMonths ? selectedPgCalMonthYm : selectedPgCalDate;
+      const records = pgRefundRecords
+        .filter(r => r.date && (isPgCalendarAllMonths ? r.date.startsWith(targetKey) : r.date === targetKey))
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      const sumAmt = records.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+      els.pgSelectedDateTitle.textContent = isPgCalendarAllMonths
+        ? `${targetKey} PG 환불 상세 (${records.length}건)`
+        : `${targetKey} PG 환불 상세 (${records.length}건)`;
+      els.pgSelectedDateSubtitle.textContent = `총 환불 금액 ${formatNumber(sumAmt)}원`;
+
+      if (records.length === 0) {
+        els.btnExportPgSelectedDate.style.display = 'none';
+        els.pgSelectedDateTableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">선택한 기간에 등록된 PG 환불 내역이 없어요.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      els.btnExportPgSelectedDate.style.display = 'inline-flex';
+      els.pgSelectedDateTableBody.innerHTML = records.map(r => {
+        const hlClass = getPaymentMethodHighlightClass(r.method);
+        return `
+          <tr>
+            <td style="text-align: center; white-space: nowrap; font-weight: 700;">${escapeHtml(r.date)}</td>
+            <td style="text-align: center;">
+              <div><span class="hl-badge ${hlClass}">${escapeHtml(r.method || 'PG')}</span></div>
+              ${r.orderNo ? `<div style="font-size: 11.5px; color: var(--muted); margin-top: 4px; white-space: nowrap;">${escapeHtml(r.orderNo)}</div>` : ''}
+            </td>
+            <td>
+              <div style="font-weight: 700;">${escapeHtml(r.userId || '-')}</div>
+              <div style="font-size: 12px; color: var(--ink-2);">${escapeHtml(r.holderName || '-')}</div>
+            </td>
+            <td>
+              <div style="font-weight: 700;">${escapeHtml(r.bankName || '-')}</div>
+              <div style="font-size: 13px; color: var(--ink-2);">${escapeHtml(r.accountNumber || '-')}</div>
+              ${r.depositDateTime ? `<div style="font-size: 12px; color: var(--muted);">입금: ${escapeHtml(r.depositDateTime)}</div>` : ''}
+            </td>
+            <td class="td-amount">${formatNumber(r.amount)}원</td>
+            <td class="td-reason">${escapeHtml(r.reason || '')}${r.note ? `<div style="margin-top:4px;font-size:12px;color:var(--muted);">${escapeHtml(r.note)}</div>` : ''}</td>
+            <td style="text-align: center;">
+              <button type="button" class="btn-danger-ghost btn-dep-manage" data-del-pg-id="${escapeHtml(r.id)}">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportPgRefundsToExcel(records, fileName) {
+      if (!records || records.length === 0) {
+        showToast('다운로드할 PG 환불 내역이 없어요.');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('엑셀 변환 라이브러리를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      const header = ['일자', '결제수단', '주문번호', '아이디', '예금주(성함)', '은행', '환불 계좌번호', '입금날짜/시간', '금액', '취소사유', '비고'];
+      const rows = records.map(r => [
+        r.date || '', r.method || '', r.orderNo || '', r.userId || '', r.holderName || '',
+        r.bankName || '', r.accountNumber || '', r.depositDateTime || '',
+        Number(r.amount) || 0, r.reason || '', r.note || ''
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
+      ws['!cols'] = [
+        { wch: 13 }, { wch: 14 }, { wch: 20 }, { wch: 16 }, { wch: 14 },
+        { wch: 14 }, { wch: 20 }, { wch: 19 }, { wch: 14 }, { wch: 36 }, { wch: 24 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'PG 환불 내역');
+      XLSX.writeFile(wb, fileName || `PG_환불_내역_${getTodayDateString()}.xlsx`);
+      showToast(`엑셀 파일(${fileName || 'PG 환불 내역'}) 다운로드를 시작했어요.`);
+    }
+
+    function handleImportPgRefundExcel(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          if (!rows || rows.length < 2) {
+            showToast('엑셀 파일에서 PG 환불 데이터 행을 찾지 못했어요.');
+            return;
+          }
+
+          let headerIdx = 0;
+          let colDate = 0, colMethod = 1, colOrderNo = -1, colUser = 2, colName = 3, colBank = -1, colAccount = -1, colDepositDt = -1, colAmt = 4, colReason = 5, colNote = 6;
+          for (let i = 0; i < Math.min(rows.length, 5); i++) {
+            const norm = (rows[i] || []).map(c => String(c || '').replace(/\s+/g, ''));
+            const dIdx = norm.findIndex(h => h.includes('일자') || h.includes('날짜') || h.includes('취소일'));
+            const aIdx = norm.findIndex(h => h.includes('금액') || h.includes('환불액'));
+            if (dIdx !== -1 && aIdx !== -1) {
+              headerIdx = i;
+              colDate = dIdx;
+              colAmt = aIdx;
+              const mIdx = norm.findIndex(h => h.includes('결제수단') || h.includes('PG') || h.includes('수단'));
+              const oIdx = norm.findIndex(h => h.includes('주문번호') || h.includes('거래번호') || h.toUpperCase().includes('ORDER'));
+              const uIdx = norm.findIndex(h => h.includes('아이디') || h.includes('ID'));
+              const nIdx = norm.findIndex(h => h.includes('이름') || h.includes('예금주') || h.includes('성함') || h.includes('닉네임'));
+              const bIdx = norm.findIndex(h => h.includes('은행'));
+              const accIdx = norm.findIndex(h => h.includes('계좌'));
+              const depIdx = norm.findIndex(h => h.includes('입금날짜') || h.includes('입금일') || h.includes('입금시간'));
+              const rIdx = norm.findIndex(h => h.includes('사유'));
+              const noteIdx = norm.findIndex(h => h.includes('비고') || h.includes('메모'));
+              if (mIdx !== -1) colMethod = mIdx;
+              if (oIdx !== -1) colOrderNo = oIdx;
+              if (uIdx !== -1) colUser = uIdx;
+              if (nIdx !== -1) colName = nIdx;
+              if (bIdx !== -1) colBank = bIdx;
+              if (accIdx !== -1) colAccount = accIdx;
+              if (depIdx !== -1) colDepositDt = depIdx;
+              if (rIdx !== -1) colReason = rIdx;
+              if (noteIdx !== -1) colNote = noteIdx;
+              break;
+            }
+          }
+
+          const imported = [];
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!Array.isArray(row)) continue;
+            const rawDate = normalizeChargeCellDate(row[colDate]);
+            const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
+            const amt = parseFormattedNumber(row[colAmt]);
+            if (!dateMatch || amt <= 0) continue;
+
+            imported.push({
+              id: `pg-imp-${Date.now()}-${r}`,
+              date: dateMatch[1],
+              method: String(row[colMethod] || 'PG').trim(),
+              orderNo: colOrderNo !== -1 ? String(row[colOrderNo] || '').trim() : '',
+              userId: String(row[colUser] || '').trim(),
+              holderName: String(row[colName] || '').trim(),
+              bankName: colBank !== -1 ? String(row[colBank] || '').trim() : '',
+              accountNumber: colAccount !== -1 ? String(row[colAccount] || '').trim() : '',
+              depositDateTime: colDepositDt !== -1 ? normalizeChargeCellDate(row[colDepositDt]) : '',
+              amount: amt,
+              reason: String(row[colReason] || '').trim(),
+              note: String(row[colNote] || '').trim()
+            });
+          }
+
+          if (imported.length === 0) {
+            showToast('유효한 [일자] 및 [금액] 행을 찾지 못했어요.');
+            return;
+          }
+          const mode = els.pgRefundImportMode ? els.pgRefundImportMode.value : 'append';
+          pgRefundRecords = mode === 'replace' ? imported : [...imported, ...pgRefundRecords];
+          PgRefundStorage.saveAll(pgRefundRecords);
+          renderPgCalendar();
+          showToast(`총 ${formatNumber(imported.length)}건의 PG 환불 내역을 반영했어요.`);
+        } catch (err) {
+          console.error('PG 환불 엑셀 업로드 오류:', err);
+          showToast('엑셀 파일을 읽는 중 오류가 발생했어요.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    /* ==========================================================================
        10-4. 무통장 입금 내역 & 특이사항 입력 · 조회 · 엑셀 입출력 · 꺾은선 그래프
        ========================================================================== */
     let hasInitializedDepMonthSelect = false;
@@ -10383,6 +11154,20 @@
       wsFormDoc['!cols'] = [{ wch: 16 }, { wch: 32 }, { wch: 48 }, { wch: 38 }];
       XLSX.utils.book_append_sheet(wb, wsFormDoc, '양식 모음');
 
+      // 시트 6: PG 환불 내역
+      const pgHeader = ['일자', '결제수단', '주문번호', '아이디', '예금주(성함)', '은행', '환불 계좌번호', '입금날짜/시간', '금액', '취소사유', '비고'];
+      const pgRows = (pgRefundRecords || []).map(item => [
+        item.date || '', item.method || '', item.orderNo || '', item.userId || '', item.holderName || '',
+        item.bankName || '', item.accountNumber || '', item.depositDateTime || '',
+        Number(item.amount) || 0, item.reason || '', item.note || ''
+      ]);
+      const wsPg = XLSX.utils.aoa_to_sheet([pgHeader, ...pgRows]);
+      wsPg['!cols'] = [
+        { wch: 13 }, { wch: 14 }, { wch: 20 }, { wch: 16 }, { wch: 14 },
+        { wch: 14 }, { wch: 20 }, { wch: 19 }, { wch: 14 }, { wch: 36 }, { wch: 24 }
+      ];
+      XLSX.utils.book_append_sheet(wb, wsPg, 'PG 환불 내역');
+
       const fileName = (typeof customFileName === 'string' && customFileName)
         ? customFileName
         : 'doublemedia_shared_data.xlsx';
@@ -10596,6 +11381,46 @@
         }
       }
 
+      // 6. PG 환불 내역 시트 파싱
+      const pgSheetName = wb.SheetNames.find(name => {
+        const norm = name.replace(/\s+/g, '').toUpperCase();
+        return norm.includes('PG') && norm.includes('환불');
+      });
+      if (pgSheetName) {
+        const wsPg = wb.Sheets[pgSheetName];
+        const rows = XLSX.utils.sheet_to_json(wsPg, { header: 1, defval: '' });
+        const importedPg = [];
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const rawDate = normalizeChargeCellDate(row[0]);
+          const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
+          if (!dateMatch) continue;
+          const isNewFormat = row.length >= 10;
+          const amt = parseFormattedNumber(isNewFormat ? row[8] : row[4]);
+          if (amt <= 0) continue;
+          importedPg.push({
+            id: `pg-shared-${r}`,
+            date: dateMatch[1],
+            method: String(row[1] ?? '').trim() || 'PG',
+            orderNo: isNewFormat ? String(row[2] ?? '').trim() : '',
+            userId: String((isNewFormat ? row[3] : row[2]) ?? '').trim(),
+            holderName: String((isNewFormat ? row[4] : row[3]) ?? '').trim(),
+            bankName: isNewFormat ? String(row[5] ?? '').trim() : '',
+            accountNumber: isNewFormat ? String(row[6] ?? '').trim() : '',
+            depositDateTime: isNewFormat ? normalizeChargeCellDate(row[7]) : '',
+            amount: amt,
+            reason: String((isNewFormat ? row[9] : row[5]) ?? '').trim(),
+            note: String((isNewFormat ? row[10] : row[6]) ?? '').trim()
+          });
+        }
+        if (importedPg.length > 0) {
+          pgRefundRecords = importedPg;
+          PgRefundStorage.saveAll(pgRefundRecords);
+          updatedSheets += 1;
+        }
+      }
+
       return updatedSheets;
     }
 
@@ -10623,6 +11448,7 @@
             renderNotices();
             renderCsReplies();
             renderFormDocs();
+            renderPgCalendar();
 
             if (manualTrigger) {
               showToast(`GitHub 공용 엑셀(${path.replace('./', '')})에서 ${updatedCount}개 항목을 최신 상태로 동기화했어요.`);
@@ -10899,6 +11725,8 @@
         renderDepositLedger();
       } else if (targetTabId === 'tab-cs-reply') {
         renderCsReplies();
+      } else if (targetTabId === 'tab-pg-calendar') {
+        renderPgCalendar();
       } else if (targetTabId === 'tab-forms') {
         renderFormDocs();
       }
@@ -11749,6 +12577,81 @@
         }
       });
 
+      // 탭 4-2: PG 환불 달력 이벤트
+      els.btnPgPrevMonth?.addEventListener('click', () => {
+        if (isPgCalendarAllMonths) {
+          currentPgCalYear -= 1;
+          selectedPgCalMonthYm = `${currentPgCalYear}-${String(currentPgCalMonth).padStart(2, '0')}`;
+        } else {
+          currentPgCalMonth -= 1;
+          if (currentPgCalMonth < 1) {
+            currentPgCalMonth = 12;
+            currentPgCalYear -= 1;
+          }
+        }
+        renderPgCalendar();
+      });
+      els.btnPgNextMonth?.addEventListener('click', () => {
+        if (isPgCalendarAllMonths) {
+          currentPgCalYear += 1;
+          selectedPgCalMonthYm = `${currentPgCalYear}-${String(currentPgCalMonth).padStart(2, '0')}`;
+        } else {
+          currentPgCalMonth += 1;
+          if (currentPgCalMonth > 12) {
+            currentPgCalMonth = 1;
+            currentPgCalYear += 1;
+          }
+        }
+        renderPgCalendar();
+      });
+      els.pgCalendarMonthSelect?.addEventListener('change', () => {
+        const val = els.pgCalendarMonthSelect.value;
+        if (val === 'ALL') {
+          isPgCalendarAllMonths = true;
+          selectedPgCalMonthYm = `${currentPgCalYear}-${String(currentPgCalMonth).padStart(2, '0')}`;
+        } else {
+          isPgCalendarAllMonths = false;
+          const [y, m] = val.split('-').map(Number);
+          currentPgCalYear = y;
+          currentPgCalMonth = m;
+        }
+        renderPgCalendar();
+      });
+      els.pgCalendarGrid?.addEventListener('click', (e) => {
+        const ymCell = e.target.closest('[data-pg-cal-ym]');
+        if (ymCell) {
+          selectedPgCalMonthYm = ymCell.dataset.pgCalYm;
+          renderPgCalendar();
+          return;
+        }
+        const dateCell = e.target.closest('[data-pg-cal-date]');
+        if (dateCell) {
+          selectedPgCalDate = dateCell.dataset.pgCalDate;
+          renderPgCalendar();
+        }
+      });
+      els.pgSelectedDateTableBody?.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-pg-id]');
+        if (!delBtn) return;
+        const targetId = delBtn.dataset.delPgId;
+        pgRefundRecords = pgRefundRecords.filter(r => r.id !== targetId);
+        PgRefundStorage.saveAll(pgRefundRecords);
+        renderPgCalendar();
+        showToast('선택한 PG 환불 내역을 삭제했어요.');
+      });
+      els.btnExportPgSelectedDate?.addEventListener('click', () => {
+        const key = isPgCalendarAllMonths ? selectedPgCalMonthYm : selectedPgCalDate;
+        const list = pgRefundRecords.filter(r => r.date && (isPgCalendarAllMonths ? r.date.startsWith(key) : r.date === key));
+        exportPgRefundsToExcel(list, `PG_환불_내역_${key}.xlsx`);
+      });
+      els.btnUploadPgRefundExcel?.addEventListener('click', () => els.pgRefundExcelInput?.click());
+      els.pgRefundExcelInput?.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleImportPgRefundExcel(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
       // 초기 화면 데이터 렌더링
       initThemeMode();
       updateDepositMonthSelectOptions();
@@ -11763,6 +12666,7 @@
       renderNotices();
       renderCsReplies();
       renderFormDocs();
+      renderPgCalendar();
 
       // 로그인 게이트 초기화
       initAuthGate();
@@ -11782,6 +12686,8 @@
             renderDepositLedger();
           } else if (document.getElementById('tab-calendar')?.classList.contains('active') && isCalendarAllMonths) {
             renderCalendar();
+          } else if (document.getElementById('tab-pg-calendar')?.classList.contains('active') && isPgCalendarAllMonths) {
+            renderPgCalendar();
           }
         }, 120);
       });
