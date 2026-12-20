@@ -11621,7 +11621,8 @@
       ID: 'help@pandalive.co.kr',
       PW_ADMIN: 'PANDA8428601445',
       PW_CS: 'PANDA8428601445CS',
-      SESSION_KEY: 'doublemedia_auth_role_v1'
+      SESSION_KEY: 'doublemedia_auth_role_v1',
+      ACTIVE_TAB_KEY: 'doublemedia_active_tab_v1'
     };
 
     function renderHolidayChips() {
@@ -11665,7 +11666,19 @@
       if (shell) {
         shell.classList.add('scrollable');
       }
-      if (isCsRole) {
+
+      // 새로고침(F5) 시 마지막으로 선택했던 탭 복원
+      let savedTab = '';
+      try {
+        savedTab = sessionStorage.getItem(AUTH_CONFIG.ACTIVE_TAB_KEY) || '';
+      } catch (e) {}
+
+      const savedBtn = savedTab ? document.querySelector(`.tab-btn[data-tab="${savedTab}"]`) : null;
+      const canRestore = Boolean(savedTab && savedBtn && savedBtn.style.display !== 'none');
+
+      if (canRestore) {
+        switchTab(savedTab);
+      } else if (isCsRole) {
         switchTab('tab-cs-reply');
       } else if (document.getElementById('tab-cs-reply')?.classList.contains('active') || document.getElementById('tab-forms')?.classList.contains('active')) {
         switchTab('tab-deposit');
@@ -11707,6 +11720,9 @@
       els.tabPanels.forEach(panel => {
         panel.classList.toggle('active', panel.id === targetTabId);
       });
+      try {
+        sessionStorage.setItem(AUTH_CONFIG.ACTIVE_TAB_KEY, targetTabId);
+      } catch (e) {}
       if (tabBar && targetBtn && tabBar.classList.contains('has-overflow')) {
         const btnLeft = targetBtn.offsetLeft;
         const btnRight = btnLeft + targetBtn.offsetWidth;
