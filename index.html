@@ -5809,16 +5809,43 @@
     }
 
     function getPaymentMethodHighlightClass(method) {
-      const m = String(method || '').replace(/\s+/g, '');
-      if (m === '무통장') return 'hl-badge-blue';
-      if (m === '휴대폰') return 'hl-badge-orange';
-      if (m === '네이버페이') return 'hl-badge-green';
-      if (m === '토스페이') return 'hl-badge-navy';
-      if (m === '도서상품권') return 'hl-badge-teal';
-      if (m === '컬쳐랜드상품권') return 'hl-badge-pink';
-      if (m === '신용카드') return 'hl-badge-purple';
-      if (m === '삼성페이') return 'hl-badge-indigo';
-      return 'hl-badge-gray';
+      const m = String(method || '').replace(/\s+/g, '').toLowerCase();
+      if (!m) return 'hl-badge-gray';
+
+      // 기존 무통장 환불에서 사용하던 고정 색상 우선 매칭 (부분 일치 포함)
+      if (m.includes('무통장') || m.includes('가상계좌')) return 'hl-badge-blue';
+      if (m.includes('휴대폰') || m.includes('소액결제')) return 'hl-badge-orange';
+      if (m.includes('네이버페이') || m.includes('naver')) return 'hl-badge-green';
+      if (m.includes('토스페이') || m.includes('toss')) return 'hl-badge-navy';
+      if (m.includes('도서상품권') || m.includes('도서문화')) return 'hl-badge-teal';
+      if (m.includes('컬쳐랜드') || m.includes('문화상품권')) return 'hl-badge-pink';
+      if (m.includes('신용카드') || m.includes('체크카드') || m.includes('카드')) return 'hl-badge-purple';
+      if (m.includes('삼성페이') || m.includes('samsung')) return 'hl-badge-indigo';
+
+      // 추가 PG 결제수단 고유 색상 매칭
+      if (m.includes('카카오페이') || m.includes('kakao')) return 'hl-badge-yellow';
+      if (m.includes('페이코') || m.includes('payco')) return 'hl-badge-red';
+      if (m.includes('계좌이체') || m.includes('실시간')) return 'hl-badge-cyan';
+      if (m.includes('해피머니')) return 'hl-badge-amber';
+      if (m.includes('에그머니') || m.includes('틴캐시')) return 'hl-badge-lime';
+      if (m.includes('애플페이') || m.includes('apple')) return 'hl-badge-stone';
+      if (m.includes('스마일페이') || m.includes('smile')) return 'hl-badge-coral';
+      if (m.includes('ssg') || m.includes('쓱페이')) return 'hl-badge-fuchsia';
+      if (m.includes('엘페이') || m.includes('l.pay')) return 'hl-badge-sky';
+
+      // 그 외 예상치 못한 결제수단명도 회색으로 겹치지 않도록 자동 고유 색상 배정
+      const fallbackPalette = [
+        'hl-badge-blue', 'hl-badge-green', 'hl-badge-orange', 'hl-badge-purple',
+        'hl-badge-teal', 'hl-badge-pink', 'hl-badge-amber', 'hl-badge-indigo',
+        'hl-badge-coral', 'hl-badge-lime', 'hl-badge-sky', 'hl-badge-violet',
+        'hl-badge-emerald', 'hl-badge-yellow', 'hl-badge-fuchsia', 'hl-badge-cyan',
+        'hl-badge-rose', 'hl-badge-navy', 'hl-badge-red'
+      ];
+      let hash = 0;
+      for (let i = 0; i < m.length; i++) {
+        hash = (hash * 31 + m.charCodeAt(i)) >>> 0;
+      }
+      return fallbackPalette[hash % fallbackPalette.length];
     }
 
     function getPrevYmString(ym) {
