@@ -8147,7 +8147,12 @@
         return true;
       }
 
-      const compactKw = rawKw.replace(/\s+/g, '');
+      const compactTarget = rawTarget.replace(/\s+/g, '').toLowerCase();
+      const compactKw = rawKw.replace(/\s+/g, '').toLowerCase();
+      if (compactKw && compactTarget.includes(compactKw)) {
+        return true;
+      }
+
       if (isInitialOnlyQuery(compactKw)) {
         const targetInitials = extractKoreanInitials(rawTarget).replace(/\s+/g, '');
         return targetInitials.includes(compactKw);
@@ -8168,14 +8173,32 @@
       }
 
       const compactKw = rawKw.replace(/\s+/g, '');
+      const nonSpaceIndices = [];
+      let compactText = '';
+      for (let i = 0; i < rawText.length; i++) {
+        if (!/\s/.test(rawText[i])) {
+          nonSpaceIndices.push(i);
+          compactText += rawText[i];
+        }
+      }
+
+      const compactMatchPos = compactText.toLowerCase().indexOf(compactKw.toLowerCase());
+      if (compactKw && compactMatchPos !== -1) {
+        const startOrig = nonSpaceIndices[compactMatchPos];
+        const endOrig = nonSpaceIndices[compactMatchPos + compactKw.length - 1] + 1;
+        return (
+          escapeHtml(rawText.slice(0, startOrig)) +
+          '<mark>' + escapeHtml(rawText.slice(startOrig, endOrig)) + '</mark>' +
+          escapeHtml(rawText.slice(endOrig))
+        );
+      }
+
       if (isInitialOnlyQuery(compactKw)) {
         const initials = extractKoreanInitials(rawText);
         // 공백을 제외한 인덱스 매핑으로 초성 일치 구간 원본 글자 강조
-        const nonSpaceIndices = [];
         let compactInitials = '';
         for (let i = 0; i < rawText.length; i++) {
           if (!/\s/.test(rawText[i])) {
-            nonSpaceIndices.push(i);
             compactInitials += initials[i];
           }
         }
