@@ -3175,6 +3175,9 @@
               <button type="button" class="tab-btn" data-tab="tab-charge-clean">
                 무통장 충전 정리
               </button>
+              <button type="button" class="tab-btn" data-tab="tab-broadcast-stats" id="tabBtnBroadcastStats">
+                방송 통계
+              </button>
               <button type="button" class="tab-btn" data-tab="tab-notice" id="tabBtnNotice">
                 공지사항
               </button>
@@ -4056,6 +4059,105 @@
         <div id="ccPaginationBar" class="cc-pagination" style="display: none;">
           <span class="field-help" id="ccPageRangeInfo">1 ~ 100건 표시 중</span>
           <div class="cc-page-buttons" id="ccPageButtons"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         탭 2-3: 방송 통계 (일자별 방송 추이 꺾은선 그래프 · 상세 내역 · 엑셀 입출력)
+         ======================================================================== -->
+    <section id="tab-broadcast-stats" class="tab-panel">
+      <!-- 상단 요약 카드 3종 -->
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label" id="bsStatCountLabel">선택 기간 총 방송 지표</div>
+          <div class="stat-value accent" id="bsStatTotalPrimary">0</div>
+          <div class="stat-sub" id="bsStatActiveDays">집계 일수 0일</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">일 평균 수치</div>
+          <div class="stat-value" id="bsStatAvgPrimary">0</div>
+          <div class="stat-sub" id="bsStatMaxDay">최고 기록일 -</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">일 평균 방송 수</div>
+          <div class="stat-value" id="bsStatTotalSecondary">0건</div>
+          <div class="stat-sub" id="bsStatFileName">엑셀을 업로드하면 자동 반영돼요</div>
+        </div>
+      </div>
+
+      <!-- 카드 1: 방송 통계 추이 꺾은선 그래프 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="bsChartCardTitle">방송 통계 추이 (일자별 최댓값 기준)</h2>
+            <p class="card-subtitle">날짜별 여러 건의 기록이 있는 경우 최댓값 기준으로 집계해 표시합니다. 그래프에 마우스를 올리면 상세 수치를 확인할 수 있어요.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <select id="bsMonthSelect" class="select" style="width: 175px;" aria-label="방송 통계 조회 월 선택">
+              <option value="ALL">전체 기간</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btnExportBroadcastStatsExcel">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              엑셀 다운로드 (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <div class="chart-container" id="bsChartContainer">
+          <svg id="bsLineChart" class="chart-svg" viewBox="0 0 880 270" role="img" aria-label="방송 통계 추이 꺾은선 그래프"></svg>
+          <div id="bsChartTooltip" class="chart-tooltip"></div>
+        </div>
+      </div>
+
+      <!-- 카드 2: 방송 통계 상세 내역 테이블 & 엑셀 업로드 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">방송 통계 상세 내역 (<span id="bsTableCount">0</span>건)</h2>
+            <p class="card-subtitle">최신순 최대 100건까지 표기됩니다. 방송 수, 시청자 수, 게스트 인원수, 게스트 비율의 최댓값과 평균값을 확인할 수 있어요.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="bsSearchInput" class="input" style="width: 220px; height: 38px;" placeholder="날짜(예: 2026-12) 검색">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 130px; text-align: center;">일자</th>
+                <th style="text-align: center;">방송 수</th>
+                <th style="text-align: center;">시청자 수</th>
+                <th style="text-align: center;">게스트 인원수</th>
+                <th style="text-align: center;">게스트 비율</th>
+                <th style="width: 76px; text-align: center;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="bsTableBody">
+              <!-- 자바스크립트로 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 하단 방송 통계 엑셀 일괄 업로드 영역 -->
+        <div class="section-divider" style="margin: 20px 0 16px;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 14px; font-weight: 800; color: var(--ink);">방송 통계 엑셀 업로드</div>
+            <div class="field-help">'통합 문서1.xlsx' 등 [일자], [방송 수], [시청자 수], [게스트 인원수], [게스트 비율] 양식의 엑셀을 올리면 자동 반영돼요.</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <select id="bsImportMode" class="select" style="width: 175px; height: 38px; font-size: 13px;" aria-label="방송 통계 엑셀 업로드 반영 방식">
+              <option value="append">기존 내역에 추가하기</option>
+              <option value="replace">기존 내역 덮어쓰기</option>
+            </select>
+            <input type="file" id="bsExcelInput" accept=".xlsx,.xls,.csv" style="display: none;">
+            <button type="button" class="btn btn-primary" id="btnUploadBsExcel" style="height: 38px; font-size: 13px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              엑셀 업로드 (.xlsx)
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -5580,6 +5682,66 @@
     };
 
     /* ==========================================================================
+       1-8. 방송 통계 저장소 모듈 (BroadcastStatsStorage)
+       - 방송 통계 꺾은선 그래프, 상세 테이블 및 통합 공유 시트 연동용
+       ========================================================================== */
+    const BroadcastStatsStorage = {
+      STORAGE_KEY: 'doublemedia_broadcast_stats_v1',
+
+      getDemoSeedData() {
+        const todayStr = getTodayDateString();
+        const ym = todayStr.slice(0, 7);
+        const maxDay = Math.min(28, Number(todayStr.slice(8, 10)) || 14);
+        const seed = [];
+        for (let d = 1; d <= maxDay; d++) {
+          const dateStr = `${ym}-${String(d).padStart(2, '0')}`;
+          const dow = new Date(`${dateStr}T00:00:00`).getDay();
+          const isWeekend = (dow === 0 || dow === 6);
+          const broadcastCount = (isWeekend ? 420 : 340) + ((d * 29) % 110);
+          const viewerCount = (isWeekend ? 48500 : 36200) + ((d * 1730) % 14000);
+          const guestCount = Math.round(viewerCount * (0.12 + ((d % 5) * 0.015)));
+          const guestRatio = viewerCount > 0 ? Number(((guestCount / viewerCount) * 100).toFixed(1)) : 0;
+          seed.push({
+            id: `bs-seed-${dateStr}`,
+            date: dateStr,
+            broadcastCount,
+            viewerCount,
+            guestCount,
+            guestRatio
+          });
+        }
+        return seed;
+      },
+
+      loadAll() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) {
+            const seed = this.getDemoSeedData();
+            this.saveAll(seed);
+            return seed;
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error('방송 통계 데이터 로드 실패:', err);
+          return this.getDemoSeedData();
+        }
+      },
+
+      saveAll(list) {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list));
+          return true;
+        } catch (err) {
+          console.error('방송 통계 데이터 저장 실패:', err);
+          showToast('저장 공간이 부족해 방송 통계를 저장하지 못했어요.');
+          return false;
+        }
+      }
+    };
+
+    /* ==========================================================================
        2. 전역 상태 및 상수 설정
        ========================================================================== */
     const HEART_UNIT_PRICE = 110;
@@ -5612,6 +5774,7 @@
     let csReplyList = CsReplyStorage.loadAll();
     let formDocList = FormDocStorage.loadAll();
     let pgRefundRecords = PgRefundStorage.loadAll();
+    let broadcastStatsList = BroadcastStatsStorage.loadAll();
     let editingRefundId = null;
     let openNoticeIds = new Set();
     let editingNoticeId = null;
@@ -6557,7 +6720,28 @@
       pgRefundYearlyChartTitle: document.getElementById('pgRefundYearlyChartTitle'),
       pgRefundYearlyChartContainer: document.getElementById('pgRefundYearlyChartContainer'),
       pgRefundYearlyLineChart: document.getElementById('pgRefundYearlyLineChart'),
-      pgRefundYearlyChartTooltip: document.getElementById('pgRefundYearlyChartTooltip')
+      pgRefundYearlyChartTooltip: document.getElementById('pgRefundYearlyChartTooltip'),
+
+      // 탭 2-3: 방송 통계 요소
+      bsStatCountLabel: document.getElementById('bsStatCountLabel'),
+      bsStatTotalPrimary: document.getElementById('bsStatTotalPrimary'),
+      bsStatActiveDays: document.getElementById('bsStatActiveDays'),
+      bsStatAvgPrimary: document.getElementById('bsStatAvgPrimary'),
+      bsStatMaxDay: document.getElementById('bsStatMaxDay'),
+      bsStatTotalSecondary: document.getElementById('bsStatTotalSecondary'),
+      bsStatFileName: document.getElementById('bsStatFileName'),
+      bsChartCardTitle: document.getElementById('bsChartCardTitle'),
+      bsMonthSelect: document.getElementById('bsMonthSelect'),
+      btnExportBroadcastStatsExcel: document.getElementById('btnExportBroadcastStatsExcel'),
+      bsChartContainer: document.getElementById('bsChartContainer'),
+      bsLineChart: document.getElementById('bsLineChart'),
+      bsChartTooltip: document.getElementById('bsChartTooltip'),
+      bsTableCount: document.getElementById('bsTableCount'),
+      bsSearchInput: document.getElementById('bsSearchInput'),
+      bsTableBody: document.getElementById('bsTableBody'),
+      bsImportMode: document.getElementById('bsImportMode'),
+      bsExcelInput: document.getElementById('bsExcelInput'),
+      btnUploadBsExcel: document.getElementById('btnUploadBsExcel')
     };
 
     /* ==========================================================================
@@ -9347,19 +9531,40 @@
     }
 
     function renderPgSelectedDetail() {
-      const targetKey = isPgCalendarAllMonths ? selectedPgCalMonthYm : selectedPgCalDate;
-      const records = pgRefundRecords
-        .filter(r => r.date && (isPgCalendarAllMonths ? r.date.startsWith(targetKey) : r.date === targetKey))
-        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-      const sumAmt = records.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      if (!els.pgSelectedDateTableBody) return;
 
-      els.pgSelectedDateTitle.textContent = isPgCalendarAllMonths
-        ? `${targetKey} PG 환불 상세 (${records.length}건)`
-        : `${targetKey} PG 환불 상세 (${records.length}건)`;
-      els.pgSelectedDateSubtitle.textContent = `총 환불 금액 ${formatNumber(sumAmt)}원`;
+      const isYearView = isPgCalendarAllMonths;
+      const targetKey = isYearView
+        ? (selectedPgCalMonthYm || `${currentPgCalYear}-${String(currentPgCalMonth).padStart(2, '0')}`)
+        : selectedPgCalDate;
+
+      if (!targetKey) {
+        if (els.pgSelectedDateTitle) els.pgSelectedDateTitle.textContent = '날짜를 선택해 주세요';
+        if (els.pgSelectedDateSubtitle) els.pgSelectedDateSubtitle.textContent = '달력에서 날짜를 누르면 해당 일자의 PG 환불 상세 내역을 확인할 수 있어요.';
+        if (els.btnExportPgSelectedDate) els.btnExportPgSelectedDate.style.display = 'none';
+        els.pgSelectedDateTableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">달력에서 날짜를 선택해 상세 내역을 조회해 주세요.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      const records = pgRefundRecords
+        .filter(r => r.date && (isYearView ? r.date.startsWith(targetKey) : r.date === targetKey))
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      const totalSum = records.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+      if (isYearView) {
+        const [y, m] = targetKey.split('-');
+        if (els.pgSelectedDateTitle) els.pgSelectedDateTitle.textContent = `${y}년 ${Number(m)}월 PG 환불 상세 (${records.length}건)`;
+      } else {
+        if (els.pgSelectedDateTitle) els.pgSelectedDateTitle.textContent = `${targetKey} PG 환불 상세 (${records.length}건)`;
+      }
+      if (els.pgSelectedDateSubtitle) els.pgSelectedDateSubtitle.textContent = `PG 환불 합계 ${formatNumber(totalSum)}원`;
 
       if (records.length === 0) {
-        els.btnExportPgSelectedDate.style.display = 'none';
+        if (els.btnExportPgSelectedDate) els.btnExportPgSelectedDate.style.display = 'none';
         els.pgSelectedDateTableBody.innerHTML = `
           <tr>
             <td colspan="7" class="empty-state">선택한 기간에 등록된 PG 환불 내역이 없어요.</td>
@@ -9368,28 +9573,49 @@
         return;
       }
 
-      els.btnExportPgSelectedDate.style.display = 'inline-flex';
+      if (els.btnExportPgSelectedDate) els.btnExportPgSelectedDate.style.display = 'inline-flex';
+      const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
       els.pgSelectedDateTableBody.innerHTML = records.map(r => {
         const hlClass = getPaymentMethodHighlightClass(r.method);
+        let dateDisplay = r.date || '';
+        let dowStyle = '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateDisplay)) {
+          const dow = dowNames[new Date(`${dateDisplay}T00:00:00`).getDay()] || '';
+          dateDisplay = `${dateDisplay} (${dow})`;
+          if (dow === '일') dowStyle = 'color: var(--coral);';
+          else if (dow === '토') dowStyle = 'color: var(--accent-text);';
+        }
+        const orderHtml = r.orderNo
+          ? `<div style="font-size: 11.5px; color: var(--muted); margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">${escapeHtml(r.orderNo)}</div>`
+          : '';
+        const bankInfo = (r.bankName || r.accountNumber)
+          ? `<div style="font-weight: 700;">${escapeHtml(r.bankName || '-')}</div><div style="font-size: 12px; color: var(--ink-2);">${escapeHtml(r.accountNumber || '-')}</div>`
+          : `<div style="color: var(--muted); font-size: 12.5px;">-</div>`;
+        const depositTimeHtml = r.depositDateTime
+          ? `<div style="font-size: 12px; color: var(--muted); margin-top: 2px;">입금: ${escapeHtml(r.depositDateTime)}</div>`
+          : '';
+
         return `
           <tr>
-            <td style="text-align: center; white-space: nowrap; font-weight: 700;">${escapeHtml(r.date)}</td>
+            <td style="white-space: nowrap; font-weight: 700; text-align: center; ${dowStyle}">${escapeHtml(dateDisplay)}</td>
             <td style="text-align: center;">
-              <div><span class="hl-badge ${hlClass}">${escapeHtml(r.method || 'PG')}</span></div>
-              ${r.orderNo ? `<div style="font-size: 11.5px; color: var(--muted); margin-top: 4px; white-space: nowrap;">${escapeHtml(r.orderNo)}</div>` : ''}
+              <span class="hl-badge ${hlClass}">${escapeHtml(r.method || 'PG')}</span>
+              ${orderHtml}
             </td>
             <td>
-              <div style="font-weight: 700;">${escapeHtml(r.userId || '-')}</div>
-              <div style="font-size: 12px; color: var(--ink-2);">${escapeHtml(r.holderName || '-')}</div>
+              <div style="font-weight: 700; color: var(--ink);">${escapeHtml(r.userId || '-')}</div>
+              <div style="font-size: 12.5px; color: var(--ink-2);">${escapeHtml(r.holderName || '-')}</div>
             </td>
             <td>
-              <div style="font-weight: 700;">${escapeHtml(r.bankName || '-')}</div>
-              <div style="font-size: 13px; color: var(--ink-2);">${escapeHtml(r.accountNumber || '-')}</div>
-              ${r.depositDateTime ? `<div style="font-size: 12px; color: var(--muted);">입금: ${escapeHtml(r.depositDateTime)}</div>` : ''}
+              ${bankInfo}
+              ${depositTimeHtml}
             </td>
             <td class="td-amount">${formatNumber(r.amount)}원</td>
-            <td class="td-reason">${escapeHtml(r.reason || '')}${r.note ? `<div style="margin-top:4px;font-size:12px;color:var(--muted);">${escapeHtml(r.note)}</div>` : ''}</td>
-            <td style="text-align: center;">
+            <td class="td-reason">
+              ${escapeHtml(r.reason || '-')}
+              ${r.note ? `<div style="margin-top: 3px; font-size: 12px; color: var(--muted);">${escapeHtml(r.note)}</div>` : ''}
+            </td>
+            <td style="text-align: center; white-space: nowrap;">
               <button type="button" class="btn-danger-ghost btn-dep-manage" data-del-pg-id="${escapeHtml(r.id)}">삭제</button>
             </td>
           </tr>
@@ -9397,7 +9623,7 @@
       }).join('');
     }
 
-    function exportPgRefundsToExcel(records, fileName) {
+    function exportPgRefundsToExcel(records, customFileName) {
       if (!records || records.length === 0) {
         showToast('다운로드할 PG 환불 내역이 없어요.');
         return;
@@ -9406,6 +9632,7 @@
         showToast('엑셀 변환 라이브러리를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');
         return;
       }
+
       const header = ['일자', '결제수단', '주문번호', '아이디', '예금주(성함)', '은행', '환불 계좌번호', '입금날짜/시간', '금액', '취소사유', '비고'];
       const rows = records.map(r => [
         r.date || '', r.method || '', r.orderNo || '', r.userId || '', r.holderName || '',
@@ -9419,8 +9646,9 @@
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'PG 환불 내역');
-      XLSX.writeFile(wb, fileName || `PG_환불_내역_${getTodayDateString()}.xlsx`);
-      showToast(`엑셀 파일(${fileName || 'PG 환불 내역'}) 다운로드를 시작했어요.`);
+      const fileName = customFileName || `PG_환불_내역_${getTodayDateString()}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`엑셀 파일(${fileName}) 다운로드를 시작했어요.`);
     }
 
     function handleImportPgRefundExcel(file) {
@@ -9438,33 +9666,33 @@
           }
 
           let headerIdx = 0;
-          let colDate = 0, colMethod = 1, colOrderNo = -1, colUser = 2, colName = 3, colBank = -1, colAccount = -1, colDepositDt = -1, colAmt = 4, colReason = 5, colNote = 6;
-          for (let i = 0; i < Math.min(rows.length, 5); i++) {
+          let colDate = 0, colMethod = 1, colOrderNo = -1, colUser = 2, colHolder = 3, colBank = -1, colAccount = -1, colDepositDt = -1, colAmount = 4, colReason = 5, colNote = 6;
+          for (let i = 0; i < Math.min(rows.length, 6); i++) {
             const norm = (rows[i] || []).map(c => String(c || '').replace(/\s+/g, ''));
             const dIdx = norm.findIndex(h => h.includes('일자') || h.includes('날짜') || h.includes('취소일'));
             const aIdx = norm.findIndex(h => h.includes('금액') || h.includes('환불액'));
             if (dIdx !== -1 && aIdx !== -1) {
               headerIdx = i;
               colDate = dIdx;
-              colAmt = aIdx;
-              const mIdx = norm.findIndex(h => h.includes('결제수단') || h.includes('PG') || h.includes('수단'));
-              const oIdx = norm.findIndex(h => h.includes('주문번호') || h.includes('거래번호') || h.toUpperCase().includes('ORDER'));
-              const uIdx = norm.findIndex(h => h.includes('아이디') || h.includes('ID'));
-              const nIdx = norm.findIndex(h => h.includes('이름') || h.includes('예금주') || h.includes('성함') || h.includes('닉네임'));
+              colAmount = aIdx;
+              const mIdx = norm.findIndex(h => h.includes('수단') || h.includes('결제'));
+              const oIdx = norm.findIndex(h => h.includes('주문'));
+              const uIdx = norm.findIndex(h => h.includes('아이디') || h.toUpperCase().includes('ID'));
+              const hIdx = norm.findIndex(h => h.includes('예금주') || h.includes('성함') || h.includes('이름') || h.includes('닉네임'));
               const bIdx = norm.findIndex(h => h.includes('은행'));
-              const accIdx = norm.findIndex(h => h.includes('계좌'));
+              const acIdx = norm.findIndex(h => h.includes('계좌'));
               const depIdx = norm.findIndex(h => h.includes('입금날짜') || h.includes('입금일') || h.includes('입금시간'));
               const rIdx = norm.findIndex(h => h.includes('사유'));
-              const noteIdx = norm.findIndex(h => h.includes('비고') || h.includes('메모'));
+              const nIdx = norm.findIndex(h => h.includes('비고') || h.includes('메모'));
               if (mIdx !== -1) colMethod = mIdx;
               if (oIdx !== -1) colOrderNo = oIdx;
               if (uIdx !== -1) colUser = uIdx;
-              if (nIdx !== -1) colName = nIdx;
+              if (hIdx !== -1) colHolder = hIdx;
               if (bIdx !== -1) colBank = bIdx;
-              if (accIdx !== -1) colAccount = accIdx;
+              if (acIdx !== -1) colAccount = acIdx;
               if (depIdx !== -1) colDepositDt = depIdx;
               if (rIdx !== -1) colReason = rIdx;
-              if (noteIdx !== -1) colNote = noteIdx;
+              if (nIdx !== -1) colNote = nIdx;
               break;
             }
           }
@@ -9475,27 +9703,27 @@
             if (!Array.isArray(row)) continue;
             const rawDate = normalizeChargeCellDate(row[colDate]);
             const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
-            const amt = parseFormattedNumber(row[colAmt]);
-            if (!dateMatch || amt <= 0) continue;
-
+            if (!dateMatch) continue;
+            const amt = parseFormattedNumber(row[colAmount]);
+            if (amt <= 0) continue;
             imported.push({
               id: `pg-imp-${Date.now()}-${r}`,
               date: dateMatch[1],
-              method: String(row[colMethod] || 'PG').trim(),
-              orderNo: colOrderNo !== -1 ? String(row[colOrderNo] || '').trim() : '',
+              method: String(row[colMethod] || 'PG').trim() || 'PG',
+              orderNo: colOrderNo >= 0 ? String(row[colOrderNo] || '').trim() : '',
               userId: String(row[colUser] || '').trim(),
-              holderName: String(row[colName] || '').trim(),
-              bankName: colBank !== -1 ? String(row[colBank] || '').trim() : '',
-              accountNumber: colAccount !== -1 ? String(row[colAccount] || '').trim() : '',
-              depositDateTime: colDepositDt !== -1 ? normalizeChargeCellDate(row[colDepositDt]) : '',
+              holderName: String(row[colHolder] || '').trim(),
+              bankName: colBank >= 0 ? String(row[colBank] || '').trim() : '',
+              accountNumber: colAccount >= 0 ? String(row[colAccount] || '').trim() : '',
+              depositDateTime: colDepositDt >= 0 ? normalizeChargeCellDate(row[colDepositDt]) : '',
               amount: amt,
-              reason: String(row[colReason] || '').trim(),
-              note: String(row[colNote] || '').trim()
+              reason: colReason >= 0 ? String(row[colReason] || '').trim() : '',
+              note: colNote >= 0 ? String(row[colNote] || '').trim() : ''
             });
           }
 
           if (imported.length === 0) {
-            showToast('유효한 [일자] 및 [금액] 행을 찾지 못했어요.');
+            showToast('엑셀 파일에서 유효한 PG 환불 내역([일자], [금액])을 찾지 못했어요.');
             return;
           }
           const mode = els.pgRefundImportMode ? els.pgRefundImportMode.value : 'append';
@@ -9505,6 +9733,414 @@
           showToast(`총 ${formatNumber(imported.length)}건의 PG 환불 내역을 반영했어요.`);
         } catch (err) {
           console.error('PG 환불 엑셀 업로드 오류:', err);
+          showToast('엑셀 파일을 읽는 중 오류가 발생했어요.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function updateBsMonthOptions() {
+      if (!els.bsMonthSelect) return;
+      const curVal = els.bsMonthSelect.value || 'ALL';
+      const todayYm = getTodayDateString().slice(0, 7);
+      const currentYear = todayYm.slice(0, 4);
+      const monthSet = new Set([todayYm]);
+      (broadcastStatsList || []).forEach(item => {
+        if (item.date && item.date.length >= 7) {
+          monthSet.add(item.date.slice(0, 7));
+        }
+      });
+
+      els.bsMonthSelect.innerHTML = buildYearGroupedMonthOptionsHtml(monthSet, currentYear);
+      const validValues = new Set(Array.from(els.bsMonthSelect.options).map(o => o.value));
+      els.bsMonthSelect.value = validValues.has(curVal) ? curVal : todayYm;
+      CustomSelectManager.sync(els.bsMonthSelect);
+    }
+
+    function renderBroadcastStats() {
+      if (!els.bsTableBody) return;
+      updateBsMonthOptions();
+
+      const selectedVal = els.bsMonthSelect ? els.bsMonthSelect.value : 'ALL';
+      const keyword = (els.bsSearchInput ? els.bsSearchInput.value : '').trim().toLowerCase();
+      const isYearMode = selectedVal.startsWith('ALL:') || selectedVal === 'ALL';
+      const targetYear = selectedVal.startsWith('ALL:') ? selectedVal.slice(4) : getTodayDateString().slice(0, 4);
+
+      const filteredRaw = (broadcastStatsList || []).filter(item => {
+        if (!item.date) return false;
+        const matchPeriod = isYearMode
+          ? item.date.startsWith(`${targetYear}-`)
+          : item.date.startsWith(selectedVal);
+        const matchKw = !keyword || item.date.toLowerCase().includes(keyword);
+        return matchPeriod && matchKw;
+      });
+
+      // 기간별(연간 모드: 월별 / 월간 모드: 일자별) 그룹 집계 (최댓값 & 평균값)
+      const groupMap = new Map();
+      filteredRaw.forEach(item => {
+        const key = isYearMode ? item.date.slice(0, 7) : item.date;
+        const cur = groupMap.get(key) || {
+          key,
+          count: 0,
+          ids: [],
+          bMax: 0, bSum: 0,
+          vMax: 0, vSum: 0,
+          gMax: 0, gSum: 0,
+          rMax: 0, rSum: 0, rCount: 0
+        };
+        const b = Number(item.broadcastCount) || 0;
+        const v = Number(item.viewerCount) || 0;
+        const g = Number(item.guestCount) || 0;
+        let r = Number(item.guestRatio);
+        if (isNaN(r) || r <= 0) {
+          r = v > 0 ? (g / v) * 100 : 0;
+        } else if (r > 0 && r <= 1 && v > 0 && g > 0 && (g / v) > 0.01) {
+          // 엑셀 백분율 셀이 0~1 소수로 들어온 경우 % 단위로 보정
+          r = r * 100;
+        }
+
+        cur.count += 1;
+        if (item.id) cur.ids.push(item.id);
+        if (b > cur.bMax) cur.bMax = b;
+        cur.bSum += b;
+        if (v > cur.vMax) cur.vMax = v;
+        cur.vSum += v;
+        if (g > cur.gMax) cur.gMax = g;
+        cur.gSum += g;
+        if (r > cur.rMax) cur.rMax = r;
+        if (r > 0) {
+          cur.rSum += r;
+          cur.rCount += 1;
+        }
+        groupMap.set(key, cur);
+      });
+
+      const aggregated = Array.from(groupMap.values())
+        .map(g => ({
+          key: g.key,
+          label: isYearMode ? `${Number(g.key.slice(5, 7))}월` : `${Number(g.key.slice(8, 10))}일`,
+          ids: g.ids,
+          recordCount: g.count,
+          bMax: g.bMax,
+          bAvg: Math.round(g.bSum / g.count),
+          vMax: g.vMax,
+          vAvg: Math.round(g.vSum / g.count),
+          gMax: g.gMax,
+          gAvg: Math.round(g.gSum / g.count),
+          rMax: Number(g.rMax.toFixed(1)),
+          rAvg: g.rCount > 0 ? Number((g.rSum / g.rCount).toFixed(1)) : 0
+        }))
+        .sort((a, b) => a.key.localeCompare(b.key));
+
+      const totalMaxViewer = aggregated.length > 0 ? Math.max(...aggregated.map(a => a.vMax)) : 0;
+      const avgViewer = aggregated.length > 0 ? Math.round(aggregated.reduce((s, a) => s + a.vMax, 0) / aggregated.length) : 0;
+      const avgBroadcast = aggregated.length > 0 ? Math.round(aggregated.reduce((s, a) => s + a.bMax, 0) / aggregated.length) : 0;
+      const bestEntry = aggregated.reduce((best, cur) => (cur.vMax > (best?.vMax || 0) ? cur : best), null);
+
+      if (els.bsStatCountLabel) {
+        els.bsStatCountLabel.textContent = isYearMode ? `${targetYear}년 최고 시청자 수` : '선택 월 최고 시청자 수';
+      }
+      if (els.bsStatTotalPrimary) els.bsStatTotalPrimary.textContent = formatNumber(totalMaxViewer);
+      if (els.bsStatActiveDays) els.bsStatActiveDays.textContent = isYearMode ? `집계 월수 ${aggregated.length}개월` : `집계 일수 ${aggregated.length}일`;
+      if (els.bsStatAvgPrimary) els.bsStatAvgPrimary.textContent = formatNumber(avgViewer);
+      if (els.bsStatMaxDay) els.bsStatMaxDay.textContent = bestEntry ? `최고 기록 ${bestEntry.key}` : '최고 기록일 -';
+      if (els.bsStatTotalSecondary) els.bsStatTotalSecondary.textContent = `${formatNumber(avgBroadcast)}건`;
+      if (els.bsChartCardTitle) {
+        els.bsChartCardTitle.textContent = isYearMode
+          ? `${targetYear}년 월별 방송 통계 추이 (월 최댓값 기준)`
+          : `${selectedVal} 일자별 방송 통계 추이 (일 최댓값 기준)`;
+      }
+
+      const displayRows = [...aggregated].reverse().slice(0, 100);
+      if (els.bsTableCount) {
+        els.bsTableCount.textContent = `${formatNumber(displayRows.length)}${aggregated.length > 100 ? ` / 전체 ${formatNumber(aggregated.length)}` : ''}`;
+      }
+
+      if (displayRows.length === 0) {
+        els.bsTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">조건에 일치하는 방송 통계 데이터가 없어요. 하단에서 엑셀 파일을 업로드해 주세요.</td>
+          </tr>
+        `;
+      } else {
+        const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+        els.bsTableBody.innerHTML = displayRows.map(row => {
+          let dateDisplay = row.key;
+          let dowStyle = '';
+          if (!isYearMode && /^\d{4}-\d{2}-\d{2}$/.test(row.key)) {
+            const dow = dowNames[new Date(`${row.key}T00:00:00`).getDay()] || '';
+            dateDisplay = `${row.key} (${dow})`;
+            if (dow === '일') dowStyle = 'color: var(--coral);';
+            else if (dow === '토') dowStyle = 'color: var(--accent-text);';
+          }
+          return `
+          <tr>
+            <td style="text-align: center; font-weight: 700; white-space: nowrap; ${dowStyle}">${escapeHtml(dateDisplay)}</td>
+            <td style="text-align: center;">
+              <div style="font-weight: 700;">최대 ${formatNumber(row.bMax)}건</div>
+              <div style="font-size: 12px; color: var(--muted);">평균 ${formatNumber(row.bAvg)}건</div>
+            </td>
+            <td style="text-align: center;">
+              <div style="font-weight: 700; color: var(--accent-text);">최대 ${formatNumber(row.vMax)}명</div>
+              <div style="font-size: 12px; color: var(--muted);">평균 ${formatNumber(row.vAvg)}명</div>
+            </td>
+            <td style="text-align: center;">
+              <div style="font-weight: 700;">최대 ${formatNumber(row.gMax)}명</div>
+              <div style="font-size: 12px; color: var(--muted);">평균 ${formatNumber(row.gAvg)}명</div>
+            </td>
+            <td style="text-align: center;">
+              <div style="font-weight: 700;">최대 ${row.rMax}%</div>
+              <div style="font-size: 12px; color: var(--muted);">평균 ${row.rAvg}%</div>
+            </td>
+            <td style="text-align: center;">
+              ${row.ids.length === 1
+                ? `<button type="button" class="btn-danger-ghost btn-dep-manage" data-del-bs-id="${escapeHtml(row.ids[0])}">삭제</button>`
+                : `<span class="field-help">${row.recordCount}건</span>`}
+            </td>
+          </tr>
+        `;
+        }).join('');
+      }
+
+      renderBroadcastStatsLineChart(aggregated);
+    }
+
+    function renderBroadcastStatsLineChart(series) {
+      const svg = els.bsLineChart;
+      const tooltip = els.bsChartTooltip;
+      const container = els.bsChartContainer;
+      if (!svg || !tooltip || !container) return;
+
+      tooltip.classList.remove('show');
+      svg.onmousemove = null;
+      svg.onmouseleave = null;
+
+      const W = Math.max(880, Math.round(container.clientWidth || container.parentElement?.clientWidth || window.innerWidth - 96));
+      const H = 270;
+      svg.style.width = '100%';
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const padL = 60;
+      const padR = 32;
+      const padT = 26;
+      const padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      if (!series || series.length === 0) {
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="#7a8492" font-weight="600">표시할 방송 통계 데이터가 없습니다.</text>`;
+        return;
+      }
+
+      const rawMax = Math.max(1000, ...series.map(s => s.vMax));
+      const stepUnit = rawMax <= 10000 ? 2000 : rawMax <= 50000 ? 10000 : Math.ceil(rawMax / 50000) * 10000;
+      const stepCount = Math.max(2, Math.ceil(rawMax / stepUnit));
+      const maxVal = stepCount * stepUnit;
+
+      const yGridHtml = [];
+      for (let i = 0; i <= stepCount; i++) {
+        const y = padT + plotH - (i / stepCount) * plotH;
+        yGridHtml.push(`
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e6e9ee" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
+          <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#7a8492" font-weight="600">${formatNumber(i * stepUnit)}명</text>
+        `);
+      }
+
+      const n = Math.max(1, series.length);
+      const points = series.map((s, idx) => {
+        const x = n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW;
+        const y = padT + plotH - (s.vMax / maxVal) * plotH;
+        return { ...s, x, y };
+      });
+
+      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+      const xLabelsHtml = points.map((p, idx) => {
+        if (points.length > 16 && idx % 2 !== 0 && idx !== points.length - 1) return '';
+        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${p.label}</text>`;
+      }).join('');
+
+      const dotsHtml = points.map(p => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#0096ff" stroke-width="2" />
+      `).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="bsAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${yGridHtml.join('')}
+        <path d="${areaPath}" fill="url(#bsAreaGrad)" />
+        <path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        ${xLabelsHtml}
+        <line id="bsGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
+        ${dotsHtml}
+        <g id="bsActiveMarker" opacity="0">
+          <circle id="bsActiveHalo" cx="0" cy="0" r="9" fill="#0096ff" fill-opacity="0.18" />
+          <circle id="bsActiveRing" cx="0" cy="0" r="5" fill="#0096ff" stroke="#ffffff" stroke-width="2.2" />
+        </g>
+      `;
+
+      const guideLine = svg.querySelector('#bsGuideLine');
+      const activeMarker = svg.querySelector('#bsActiveMarker');
+      const activeHalo = svg.querySelector('#bsActiveHalo');
+      const activeRing = svg.querySelector('#bsActiveRing');
+
+      svg.onmousemove = (e) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * W;
+        let closest = points[0];
+        let minDist = Math.abs(relX - closest.x);
+        for (let i = 1; i < points.length; i++) {
+          const dist = Math.abs(relX - points[i].x);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = points[i];
+          }
+        }
+
+        guideLine.setAttribute('x1', closest.x.toFixed(1));
+        guideLine.setAttribute('x2', closest.x.toFixed(1));
+        guideLine.setAttribute('opacity', '1');
+        activeHalo.setAttribute('cx', closest.x.toFixed(1));
+        activeHalo.setAttribute('cy', closest.y.toFixed(1));
+        activeRing.setAttribute('cx', closest.x.toFixed(1));
+        activeRing.setAttribute('cy', closest.y.toFixed(1));
+        activeMarker.setAttribute('opacity', '1');
+
+        tooltip.innerHTML = `
+          <div class="chart-tooltip-date">${escapeHtml(closest.key)} (최댓값 기준)</div>
+          <div style="font-size: 13.5px; font-weight: 800; color: #bfe3ff;">시청자 수: ${formatNumber(closest.vMax)}명</div>
+          <div style="font-size: 12.5px; font-weight: 600; color: #e2e8f0;">방송 수: ${formatNumber(closest.bMax)}건</div>
+          <div style="font-size: 12.5px; font-weight: 600; color: #cbd5e1;">게스트: ${formatNumber(closest.gMax)}명 (${closest.rMax}%)</div>
+        `;
+        tooltip.classList.add('show');
+
+        const pxX = (closest.x / W) * rect.width + container.scrollLeft;
+        const pxY = (closest.y / H) * rect.height;
+        const tipW = tooltip.offsetWidth || 185;
+        const tipH = tooltip.offsetHeight || 82;
+        let leftPos = pxX;
+        const minLeft = tipW / 2 + 10;
+        const maxLeft = container.clientWidth - tipW / 2 - 10;
+        if (leftPos < minLeft) leftPos = minLeft;
+        if (leftPos > maxLeft) leftPos = maxLeft;
+
+        if (pxY - tipH - 12 < 8) {
+          tooltip.style.transform = 'translate(-50%, 12px)';
+          tooltip.style.top = `${pxY}px`;
+        } else {
+          tooltip.style.transform = 'translate(-50%, -100%)';
+          tooltip.style.top = `${pxY - 10}px`;
+        }
+        tooltip.style.left = `${leftPos}px`;
+      };
+
+      svg.onmouseleave = () => {
+        guideLine.setAttribute('opacity', '0');
+        activeMarker.setAttribute('opacity', '0');
+        tooltip.classList.remove('show');
+      };
+    }
+
+    function exportBroadcastStatsToExcel() {
+      if (!broadcastStatsList || broadcastStatsList.length === 0) {
+        showToast('다운로드할 방송 통계 데이터가 없어요.');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('엑셀 변환 라이브러리를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+
+      const header = ['일자', '방송 수', '시청자 수', '게스트 인원수', '게스트 비율(%)'];
+      const rows = [...broadcastStatsList]
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
+        .map(r => [
+          r.date || '',
+          Number(r.broadcastCount) || 0,
+          Number(r.viewerCount) || 0,
+          Number(r.guestCount) || 0,
+          Number(r.guestRatio) || 0
+        ]);
+      const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
+      ws['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '방송 통계');
+      const fileName = `방송_통계_${getTodayDateString()}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`엑셀 파일(${fileName}) 다운로드를 시작했어요.`);
+    }
+
+    function handleImportBroadcastStatsExcel(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          if (!rows || rows.length < 2) {
+            showToast('엑셀 파일에서 방송 통계 데이터 행을 찾지 못했어요.');
+            return;
+          }
+
+          let headerIdx = 0;
+          let colDate = 0, colBroadcast = 1, colViewer = 2, colGuest = 3, colGuestRatio = 4;
+          for (let i = 0; i < Math.min(rows.length, 5); i++) {
+            const norm = (rows[i] || []).map(c => String(c || '').replace(/\s+/g, ''));
+            const dIdx = norm.findIndex(h => h.includes('일자') || h.includes('날짜') || h.includes('일'));
+            if (dIdx !== -1) {
+              headerIdx = i;
+              colDate = dIdx;
+              const bIdx = norm.findIndex(h => h.includes('방송'));
+              const vIdx = norm.findIndex(h => h.includes('시청') || h.includes('유저') || h.includes('방문'));
+              const gIdx = norm.findIndex(h => h.includes('게스트') && !h.includes('비율') && !h.includes('%'));
+              const grIdx = norm.findIndex(h => h.includes('게스트비율') || (h.includes('게스트') && (h.includes('비율') || h.includes('%'))));
+              if (bIdx !== -1) colBroadcast = bIdx;
+              if (vIdx !== -1) colViewer = vIdx;
+              if (gIdx !== -1) colGuest = gIdx;
+              if (grIdx !== -1) colGuestRatio = grIdx;
+              break;
+            }
+          }
+
+          const imported = [];
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!Array.isArray(row)) continue;
+            const rawDate = normalizeChargeCellDate(row[colDate]);
+            const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
+            if (!dateMatch) continue;
+            const vCnt = parseFormattedNumber(row[colViewer]);
+            const gCnt = parseFormattedNumber(row[colGuest]);
+            const rawRatio = parseFloat(String(row[colGuestRatio] ?? '').replace(/[^\d.-]/g, ''));
+            const gRatio = !isNaN(rawRatio) ? rawRatio : (vCnt > 0 ? Number(((gCnt / vCnt) * 100).toFixed(1)) : 0);
+            imported.push({
+              id: `bs-imp-${Date.now()}-${r}`,
+              date: dateMatch[1],
+              broadcastCount: parseFormattedNumber(row[colBroadcast]),
+              viewerCount: vCnt,
+              guestCount: gCnt,
+              guestRatio: gRatio
+            });
+          }
+
+          if (imported.length === 0) {
+            showToast('유효한 [일자] 데이터가 포함된 행을 찾지 못했어요.');
+            return;
+          }
+          const mode = els.bsImportMode ? els.bsImportMode.value : 'append';
+          broadcastStatsList = mode === 'replace' ? imported : [...broadcastStatsList, ...imported];
+          BroadcastStatsStorage.saveAll(broadcastStatsList);
+          if (els.bsStatFileName) els.bsStatFileName.textContent = `업로드 파일: ${file.name}`;
+          renderBroadcastStats();
+          showToast(`총 ${formatNumber(imported.length)}건의 방송 통계를 반영했어요.`);
+        } catch (err) {
+          console.error('방송 통계 엑셀 업로드 오류:', err);
           showToast('엑셀 파일을 읽는 중 오류가 발생했어요.');
         }
       };
@@ -11229,6 +11865,18 @@
       ];
       XLSX.utils.book_append_sheet(wb, wsPg, 'PG 환불 내역');
 
+      // 시트 7: 방송 통계
+      const bsHeader = ['일자', '방송 수', '시청자 수', '비고'];
+      const bsRows = (broadcastStatsList || []).map(item => [
+        item.date || '',
+        Number(item.broadcastCount) || 0,
+        Number(item.viewerCount) || 0,
+        item.note || ''
+      ]);
+      const wsBs = XLSX.utils.aoa_to_sheet([bsHeader, ...bsRows]);
+      wsBs['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 30 }];
+      XLSX.utils.book_append_sheet(wb, wsBs, '방송 통계');
+
       const fileName = (typeof customFileName === 'string' && customFileName)
         ? customFileName
         : 'doublemedia_shared_data.xlsx';
@@ -11485,6 +12133,34 @@
         }
       }
 
+      // 7. 방송 통계 시트 파싱
+      const bsSheetName = wb.SheetNames.find(name => name.replace(/\s+/g, '').includes('방송통계'));
+      if (bsSheetName) {
+        const wsBs = wb.Sheets[bsSheetName];
+        const rows = XLSX.utils.sheet_to_json(wsBs, { header: 1, defval: '' });
+        const importedBs = [];
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const rawDate = normalizeChargeCellDate(row[0]);
+          const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
+          if (!dateMatch) continue;
+          importedBs.push({
+            id: `bs-shared-${r}`,
+            date: dateMatch[1],
+            broadcastCount: parseFormattedNumber(row[1]),
+            viewerCount: parseFormattedNumber(row[2]),
+            giftMetric: parseFormattedNumber(row[3]),
+            note: String(row[4] ?? '').trim()
+          });
+        }
+        if (importedBs.length > 0) {
+          broadcastStatsList = importedBs;
+          BroadcastStatsStorage.saveAll(broadcastStatsList);
+          updatedSheets += 1;
+        }
+      }
+
       return updatedSheets;
     }
 
@@ -11513,6 +12189,7 @@
             renderCsReplies();
             renderFormDocs();
             renderPgCalendar();
+            renderBroadcastStats();
 
             if (manualTrigger) {
               showToast(`GitHub 공용 엑셀(${path.replace('./', '')})에서 ${updatedCount}개 항목을 최신 상태로 동기화했어요.`);
@@ -11809,6 +12486,8 @@
         renderPgCalendar();
       } else if (targetTabId === 'tab-forms') {
         renderFormDocs();
+      } else if (targetTabId === 'tab-broadcast-stats') {
+        renderBroadcastStats();
       }
     }
 
@@ -12734,6 +13413,27 @@
         }
       });
 
+      // 탭 2-3: 방송 통계 이벤트
+      els.bsMonthSelect?.addEventListener('change', renderBroadcastStats);
+      els.bsSearchInput?.addEventListener('input', renderBroadcastStats);
+      els.btnExportBroadcastStatsExcel?.addEventListener('click', exportBroadcastStatsToExcel);
+      els.btnUploadBsExcel?.addEventListener('click', () => els.bsExcelInput?.click());
+      els.bsExcelInput?.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleImportBroadcastStatsExcel(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+      els.bsTableBody?.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-bs-id]');
+        if (!delBtn) return;
+        const targetId = delBtn.dataset.delBsId;
+        broadcastStatsList = broadcastStatsList.filter(item => item.id !== targetId);
+        BroadcastStatsStorage.saveAll(broadcastStatsList);
+        renderBroadcastStats();
+        showToast('선택한 방송 통계 항목을 삭제했어요.');
+      });
+
       // 초기 화면 데이터 렌더링
       initThemeMode();
       updateDepositMonthSelectOptions();
@@ -12749,6 +13449,7 @@
       renderCsReplies();
       renderFormDocs();
       renderPgCalendar();
+      renderBroadcastStats();
 
       // 로그인 게이트 초기화
       initAuthGate();
@@ -12770,6 +13471,8 @@
             renderCalendar();
           } else if (document.getElementById('tab-pg-calendar')?.classList.contains('active') && isPgCalendarAllMonths) {
             renderPgCalendar();
+          } else if (document.getElementById('tab-broadcast-stats')?.classList.contains('active')) {
+            renderBroadcastStats();
           }
         }, 120);
       });
