@@ -525,6 +525,7 @@
     const STORAGE_KEY = 'doublemedia_cs_dashboard_records_v1';
     const THEME_KEY = 'doublemedia_ui_theme_v1';
     const SHARED_DASHBOARD_EXCEL = './doublemedia_dashboard_data.xlsx';
+    const SESSION_SYNC_KEY = 'doublemedia_dash_synced_session_v1';
 
     let records = [];
     let showAllResponders = false;
@@ -1160,6 +1161,7 @@
           }
           records = imported;
           saveRecords(records);
+          try { sessionStorage.setItem(SESSION_SYNC_KEY, '1'); } catch (err) {}
           showAllResponders = false;
           updateMonthOptions();
           renderDashboard();
@@ -1201,13 +1203,21 @@
 
     async function loadSharedDashboardWorkbook() {
       if (typeof XLSX === 'undefined') return;
+      // 같은 브라우저 세션에서 이미 동기화했다면 재다운로드/재파싱을 건너뛰어 화면 전환 속도를 높임
+      try {
+        if (sessionStorage.getItem(SESSION_SYNC_KEY) === '1' && records.length > 0) {
+          return;
+        }
+      } catch (e) {}
+
       try {
         const res = await fetch(`${SHARED_DASHBOARD_EXCEL}?v=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const buf = await res.arrayBuffer();
-        const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
+        // cellDates: false로 파싱 속도를 대폭 개선 (normalizeDateTime이 엑셀 시리얼 숫자를 직접 변환)
+        const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: false });
         const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
         const imported = [];
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
@@ -1226,6 +1236,7 @@
         if (imported.length > 0) {
           records = imported;
           saveRecords(records);
+          try { sessionStorage.setItem(SESSION_SYNC_KEY, '1'); } catch (e) {}
           updateMonthOptions();
           renderDashboard();
         }
