@@ -330,14 +330,23 @@
 
     .selected-date-chip {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px;
-      background-color: var(--accent-soft); color: var(--accent-text);
-      border: 1px solid var(--accent-line);
-      font-size: 12.5px; font-weight: 800;
+      height: 40px; padding: 0 14px; border-radius: 10px;
+      background-color: var(--accent); color: #ffffff;
+      border: 1px solid var(--accent);
+      font-size: 13.5px; font-weight: 700;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .selected-date-chip:hover {
+      background-color: var(--accent-strong);
+      border-color: var(--accent-strong);
     }
     .selected-date-chip button {
-      border: none; background: transparent; color: var(--accent-text);
-      font-size: 14px; font-weight: 800; cursor: pointer; line-height: 1; padding: 0 2px;
+      border: none; background: transparent; color: #ffffff;
+      font-size: 16px; font-weight: 700; cursor: pointer; line-height: 1; padding: 0 2px;
+      opacity: 0.9; transition: opacity 0.15s;
+    }
+    .selected-date-chip button:hover {
+      opacity: 1;
     }
 
     /* 토스트 */
@@ -515,6 +524,7 @@
   <script>
     const STORAGE_KEY = 'doublemedia_cs_dashboard_records_v1';
     const THEME_KEY = 'doublemedia_ui_theme_v1';
+    const SHARED_DASHBOARD_EXCEL = './doublemedia_dashboard_data.xlsx';
 
     let records = [];
     let showAllResponders = false;
@@ -712,18 +722,37 @@
     function updateMonthOptions() {
       const useWW = useWorkWindow;
       const curVal = els.monthSelect.value;
-      const set = new Set();
+      const yearSet = new Set();
+      const monthSet = new Set();
       records.forEach(r => {
         const d = getEffectiveDate(r, useWW);
-        if (d && d.length >= 7) set.add(d.slice(0, 7));
+        if (d && d.length >= 7) {
+          yearSet.add(d.slice(0, 4));
+          monthSet.add(d.slice(0, 7));
+        }
       });
-      const months = Array.from(set).sort((a, b) => b.localeCompare(a));
-      els.monthSelect.innerHTML = '<option value="ALL">전체 기간</option>' +
-        months.map(ym => `<option value="${ym}">${ym.slice(0, 4)}년 ${Number(ym.slice(5, 7))}월</option>`).join('');
-      if (curVal && (curVal === 'ALL' || months.includes(curVal))) {
+      const currentYear = String(new Date().getFullYear());
+      if (yearSet.size === 0) yearSet.add(currentYear);
+
+      const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+      const months = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+
+      let html = '';
+      sortedYears.forEach(y => {
+        html += `<option value="ALL:${y}">${y}년 전체 월</option>`;
+        months.filter(ym => ym.startsWith(`${y}-`)).forEach(ym => {
+          html += `<option value="${ym}">${y}년 ${Number(ym.slice(5, 7))}월</option>`;
+        });
+      });
+
+      els.monthSelect.innerHTML = html;
+      const validValues = new Set(Array.from(els.monthSelect.options).map(o => o.value));
+      if (curVal && validValues.has(curVal)) {
         els.monthSelect.value = curVal;
       } else if (months.length > 0) {
         els.monthSelect.value = months[0];
+      } else {
+        els.monthSelect.value = `ALL:${sortedYears[0]}`;
       }
       CustomSelectManager.sync(els.monthSelect);
     }
@@ -763,26 +792,25 @@
         `;
       }).join('');
 
-      let toggleHtml = '';
-      if (hasOverflow && typeof options.onToggle === 'function') {
-        const remaining = entries.length - limit;
-        const btnLabel = expanded ? '상위 12명만 보기' : `전체 답변자 보기 (+${remaining}명)`;
-        toggleHtml = `
-          <button type="button" class="bar-toggle-btn ${expanded ? 'is-expanded' : ''}" id="btnToggleResponders">
+      if (hasOverflow) {
+        const hiddenCount = entries.length - limit;
+        const btnLabel = expanded ? `접기 (상위 ${limit}명만 보기)` : `전체 보기 (${hiddenCount}명 더 보기)`;
+        container.innerHTML = barsHtml + `
+          <button type="button" class="bar-toggle-btn ${expanded ? 'is-expanded' : ''}">
             <span>${btnLabel}</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
         `;
-      }
-
-      container.innerHTML = barsHtml + toggleHtml;
-      if (hasOverflow && typeof options.onToggle === 'function') {
-        const btn = container.querySelector('#btnToggleResponders');
-        if (btn) btn.addEventListener('click', options.onToggle);
+        const btn = container.querySelector('.bar-toggle-btn');
+        if (btn && typeof options.onToggle === 'function') {
+          btn.addEventListener('click', options.onToggle);
+        }
+      } else {
+        container.innerHTML = barsHtml;
       }
     }
 
-    function renderLineChart(series) {
+    function renderLineChart(series, isYearlyMode = false) {
       const svg = els.lineChartSvg;
       const tooltip = els.chartTooltip;
       const container = els.chartContainer;
@@ -828,8 +856,9 @@
       const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
 
       const xLabels = points.map((p, i) => {
-        if (points.length > 16 && i % 2 !== 0 && i !== points.length - 1) return '';
-        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${p.date.slice(5)}</text>`;
+        if (!isYearlyMode && points.length > 16 && i % 2 !== 0 && i !== points.length - 1) return '';
+        const lbl = isYearlyMode ? `${Number(p.key.slice(5, 7))}월` : p.key.slice(5);
+        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${lbl}</text>`;
       }).join('');
 
       const dots = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="#0096ff" stroke-width="2" />`).join('');
@@ -877,8 +906,9 @@
         activeMarker.setAttribute('opacity', '1');
 
         const rate = closest.total > 0 ? ((closest.yes / closest.total) * 100).toFixed(1) : '0.0';
+        const tipTitle = isYearlyMode ? `${closest.key.slice(0, 4)}년 ${Number(closest.key.slice(5, 7))}월` : closest.key;
         tooltip.innerHTML = `
-          <div class="chart-tooltip-date">${closest.date}</div>
+          <div class="chart-tooltip-date">${tipTitle}</div>
           <div style="font-weight:800;font-size:14px;">총 문의 ${formatNumber(closest.total)}건 (답변율 ${rate}%)</div>
           <div style="font-size:12px;color:#cbd5e1;">있음 ${formatNumber(closest.yes)}건 · 없음 ${formatNumber(closest.no)}건</div>
         `;
@@ -913,21 +943,25 @@
 
     function renderDashboard() {
       const useWW = useWorkWindow;
-      const ym = els.monthSelect.value || 'ALL';
+      const selVal = els.monthSelect.value || '';
+      const isYearlyMode = selVal.startsWith('ALL:');
+      const targetYear = isYearlyMode ? selVal.slice(4) : '';
 
       const filtered = records.filter(r => {
         const effDate = getEffectiveDate(r, useWW);
-        return ym === 'ALL' || (effDate && effDate.startsWith(ym));
+        if (!effDate) return false;
+        return isYearlyMode ? effDate.startsWith(`${targetYear}-`) : effDate.startsWith(selVal);
       });
 
-      const dayMap = new Map();
+      const groupMap = new Map();
       const monthResponderMap = new Map();
       const monthDeviceMap = new Map();
       const monthCategoryMap = new Map();
       let monthYesCount = 0; let monthNoCount = 0;
 
       filtered.forEach(r => {
-        const d = getEffectiveDate(r, useWW);
+        const effDate = getEffectiveDate(r, useWW);
+        const key = isYearlyMode ? effDate.slice(0, 7) : effDate;
         const isYes = String(r.answered || '').trim() !== '없음' && String(r.answered || '').trim() !== '';
         if (isYes) monthYesCount += 1; else monthNoCount += 1;
 
@@ -941,10 +975,10 @@
         const cat = (r.category || '미분류').trim();
         monthCategoryMap.set(cat, (monthCategoryMap.get(cat) || 0) + 1);
 
-        if (!dayMap.has(d)) {
-          dayMap.set(d, { date: d, total: 0, yes: 0, no: 0, resp: new Map(), dev: new Map(), cat: new Map() });
+        if (!groupMap.has(key)) {
+          groupMap.set(key, { key, total: 0, yes: 0, no: 0, resp: new Map(), dev: new Map(), cat: new Map() });
         }
-        const bucket = dayMap.get(d);
+        const bucket = groupMap.get(key);
         bucket.total += 1;
         if (isYes) bucket.yes += 1; else bucket.no += 1;
         if (respName) bucket.resp.set(respName, (bucket.resp.get(respName) || 0) + 1);
@@ -952,13 +986,12 @@
         bucket.cat.set(cat, (bucket.cat.get(cat) || 0) + 1);
       });
 
-      // 선택된 날짜가 현재 월 범위 밖이면 초기화
-      if (selectedDetailDate && !dayMap.has(selectedDetailDate)) {
+      // 선택된 일자/월이 현재 범위 밖이면 초기화
+      if (selectedDetailDate && !groupMap.has(selectedDetailDate)) {
         selectedDetailDate = null;
       }
 
-      // 상단 요약 & 3열 막대 그래프 대상: 특정 일자 선택 시 해당 일자, 아니면 월 전체
-      const activeBucket = selectedDetailDate ? dayMap.get(selectedDetailDate) : null;
+      const activeBucket = selectedDetailDate ? groupMap.get(selectedDetailDate) : null;
       const total = activeBucket ? activeBucket.total : filtered.length;
       const yesCount = activeBucket ? activeBucket.yes : monthYesCount;
       const noCount = activeBucket ? activeBucket.no : monthNoCount;
@@ -971,13 +1004,14 @@
       const topDev = getTopKey(deviceMap);
 
       if (activeBucket) {
-        els.statTotalLabel.textContent = `${selectedDetailDate} 일자 문의 개수`;
-        els.statTotalSub.textContent = `선택 일자 상세 보기 · ${useWW ? '전일 18:00 ~ 당일 17:59' : '작성일 기준'}`;
+        const chipLabel = isYearlyMode ? `${selectedDetailDate.slice(0, 4)}년 ${Number(selectedDetailDate.slice(5, 7))}월` : selectedDetailDate;
+        els.statTotalLabel.textContent = `${chipLabel} 문의 개수`;
+        els.statTotalSub.textContent = `선택 기간 상세 보기 · ${useWW ? '전일 18:00 ~ 당일 17:59' : '작성일 기준'}`;
         els.selectedDateChipWrap.style.display = 'inline-flex';
         els.selectedDateChipWrap.innerHTML = `
           <span class="selected-date-chip">
-            <span>${selectedDetailDate} 선택됨</span>
-            <button type="button" id="btnClearSelectedDate" aria-label="선택 해제" title="월 전체 보기로 복귀">×</button>
+            <span>${chipLabel} 선택됨</span>
+            <button type="button" id="btnClearSelectedDate" aria-label="선택 해제" title="전체 보기로 복귀">×</button>
           </span>
         `;
         els.selectedDateChipWrap.querySelector('#btnClearSelectedDate')?.addEventListener('click', () => {
@@ -986,8 +1020,12 @@
           renderDashboard();
         });
       } else {
-        els.statTotalLabel.textContent = ym === 'ALL' ? '전체 문의 개수' : `${ym.slice(0, 4)}년 ${Number(ym.slice(5, 7))}월 전체 문의`;
-        els.statTotalSub.textContent = `집계 일수 ${dayMap.size}일 · ${useWW ? '전일 18:00 ~ 당일 17:59 기준' : '작성일 기준'}`;
+        els.statTotalLabel.textContent = isYearlyMode
+          ? `${targetYear}년 전체 문의 개수`
+          : `${selVal.slice(0, 4)}년 ${Number(selVal.slice(5, 7))}월 전체 문의`;
+        els.statTotalSub.textContent = isYearlyMode
+          ? `집계 월수 ${groupMap.size}개월 · ${useWW ? '전일 18:00 ~ 당일 17:59 기준' : '작성일 기준'}`
+          : `집계 일수 ${groupMap.size}일 · ${useWW ? '전일 18:00 ~ 당일 17:59 기준' : '작성일 기준'}`;
         els.selectedDateChipWrap.style.display = 'none';
         els.selectedDateChipWrap.innerHTML = '';
       }
@@ -998,9 +1036,29 @@
       els.statTopSummary.textContent = `${topResp} / ${topDev}`;
       els.statTopSub.textContent = `답변자 ${responderMap.size}명 · 분류 ${categoryMap.size}종`;
 
-      const series = Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
-      els.lineChartTitle.textContent = ym === 'ALL' ? '전체 기간 일자별 문의량 추이' : `${ym} 일자별 문의량 추이`;
-      renderLineChart(series);
+      const series = Array.from(groupMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+      if (isYearlyMode && activeBucket) {
+        const dayMap = new Map();
+        filtered.forEach(r => {
+          const effDate = getEffectiveDate(r, useWW);
+          if (!effDate || !effDate.startsWith(selectedDetailDate)) return;
+          const isYes = String(r.answered || '').trim() !== '없음' && String(r.answered || '').trim() !== '';
+          if (!dayMap.has(effDate)) {
+            dayMap.set(effDate, { key: effDate, total: 0, yes: 0, no: 0 });
+          }
+          const db = dayMap.get(effDate);
+          db.total += 1;
+          if (isYes) db.yes += 1; else db.no += 1;
+        });
+        const dailySeries = Array.from(dayMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+        els.lineChartTitle.textContent = `${selectedDetailDate} 일자별 문의량 추이`;
+        renderLineChart(dailySeries, false);
+      } else {
+        els.lineChartTitle.textContent = isYearlyMode
+          ? `${targetYear}년 월별 문의량 추이`
+          : `${selVal} 일자별 문의량 추이`;
+        renderLineChart(series, isYearlyMode);
+      }
 
       renderBarList(els.responderChart, responderMap, '', {
         limit: 12,
@@ -1016,13 +1074,20 @@
         return;
       }
       els.detailTableBody.innerHTML = [...series].reverse().map(b => {
-        const dow = dowNames[new Date(`${b.date}T00:00:00`).getDay()] || '';
-        const dowStyle = dow === '일' ? 'color:var(--coral);' : (dow === '토' ? 'color:var(--accent-text);' : '');
+        let labelText = b.key;
+        let labelStyle = '';
+        if (isYearlyMode) {
+          labelText = `${b.key.slice(0, 4)}년 ${Number(b.key.slice(5, 7))}월`;
+        } else {
+          const dow = dowNames[new Date(`${b.key}T00:00:00`).getDay()] || '';
+          labelText = `${b.key} (${dow})`;
+          labelStyle = dow === '일' ? 'color:var(--coral);' : (dow === '토' ? 'color:var(--accent-text);' : '');
+        }
         const bRate = b.total > 0 ? ((b.yes / b.total) * 100).toFixed(1) : '0.0';
-        const isSelected = selectedDetailDate === b.date;
+        const isSelected = selectedDetailDate === b.key;
         return `
-          <tr class="is-clickable-row ${isSelected ? 'is-selected-row' : ''}" data-select-date="${b.date}" title="클릭하면 ${b.date} 데이터를 대시보드에 표시합니다">
-            <td style="font-weight:700;${dowStyle}">${b.date} (${dow})</td>
+          <tr class="is-clickable-row ${isSelected ? 'is-selected-row' : ''}" data-select-date="${b.key}" title="클릭하면 ${labelText} 데이터를 대시보드에 표시합니다">
+            <td style="font-weight:700;${labelStyle}">${labelText}</td>
             <td style="font-weight:800;">${formatNumber(b.total)}건</td>
             <td style="color:var(--accent-text);font-weight:700;">${formatNumber(b.yes)}건</td>
             <td style="color:var(--coral);font-weight:700;">${formatNumber(b.no)}건</td>
@@ -1129,9 +1194,42 @@
       ws['!cols'] = [{ wch: 13 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'CS 대시보드');
-      const fileName = 'doublemedia_shared_data.xlsx';
+      const fileName = 'doublemedia_dashboard_data.xlsx';
       XLSX.writeFile(wb, fileName);
-      showToast(`통합 엑셀 파일(${fileName}) 다운로드를 시작했어요.`);
+      showToast(`공용 대시보드 파일(${fileName}) 다운로드를 시작했어요.`);
+    }
+
+    async function loadSharedDashboardWorkbook() {
+      if (typeof XLSX === 'undefined') return;
+      try {
+        const res = await fetch(`${SHARED_DASHBOARD_EXCEL}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const buf = await res.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        const imported = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!Array.isArray(r) || r.length < 5) continue;
+          const dt = normalizeDateTime(r[0]);
+          if (!dt) continue;
+          imported.push({
+            date: dt.date,
+            time: String(r[1] ?? '').trim() || dt.time || '09:00',
+            category: String(r[2] ?? '').trim() || '미분류',
+            answered: String(r[3] ?? '').trim() || '있음',
+            responder: formatResponderName(r[4]),
+            device: String(r[5] ?? '').trim() || '기타'
+          });
+        }
+        if (imported.length > 0) {
+          records = imported;
+          saveRecords(records);
+          updateMonthOptions();
+          renderDashboard();
+        }
+      } catch (e) {}
     }
 
     function init() {
@@ -1193,6 +1291,9 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(renderDashboard, 120);
       });
+
+      // GitHub 저장소에 doublemedia_dashboard_data.xlsx가 있으면 자동 로드하여 전 기기 동기화
+      loadSharedDashboardWorkbook();
     }
 
     window.addEventListener('DOMContentLoaded', init);
