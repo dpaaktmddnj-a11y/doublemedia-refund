@@ -11885,16 +11885,17 @@
         const dashRaw = localStorage.getItem('doublemedia_cs_dashboard_records_v1');
         const dashRowsData = dashRaw ? JSON.parse(dashRaw) : [];
         if (Array.isArray(dashRowsData) && dashRowsData.length > 0) {
-          const dashHeader = ['일자', '시간', '답변여부', '답변자', '기기타입'];
+          const dashHeader = ['일자', '시간', '분류', '답변여부', '답변자', '기기타입'];
           const dashRows = dashRowsData.map(item => [
             item.date || '',
             item.time || '',
+            item.category || '미분류',
             item.answered || '있음',
             item.responder || '-',
             item.device || 'PC'
           ]);
           const wsDash = XLSX.utils.aoa_to_sheet([dashHeader, ...dashRows]);
-          wsDash['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
+          wsDash['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
           XLSX.utils.book_append_sheet(wb, wsDash, 'CS 대시보드');
         }
       } catch (e) {}
@@ -12180,6 +12181,47 @@
           broadcastStatsList = importedBs;
           BroadcastStatsStorage.saveAll(broadcastStatsList);
           updatedSheets += 1;
+        }
+      }
+
+      // 8. CS 대시보드 시트 파싱 (dashboard.html 공용 데이터 동기화)
+      const dashSheetName = wb.SheetNames.find(name => name.replace(/\s+/g, '').toUpperCase().includes('대시보드'));
+      if (dashSheetName) {
+        const wsDash = wb.Sheets[dashSheetName];
+        const rows = XLSX.utils.sheet_to_json(wsDash, { header: 1, defval: '' });
+        const importedDash = [];
+        const hasCategoryCol = Array.isArray(rows[0]) && rows[0].some(c => String(c || '').replace(/\s+/g, '').includes('분류'));
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const rawDate = normalizeChargeCellDate(row[0]);
+          const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
+          if (!dateMatch) continue;
+          if (hasCategoryCol || row.length >= 6) {
+            importedDash.push({
+              date: dateMatch[1],
+              time: String(row[1] ?? '').trim() || '09:00',
+              category: String(row[2] ?? '').trim() || '미분류',
+              answered: String(row[3] ?? '').trim() || '있음',
+              responder: String(row[4] ?? '').trim(),
+              device: String(row[5] ?? '').trim() || '기타'
+            });
+          } else {
+            importedDash.push({
+              date: dateMatch[1],
+              time: String(row[1] ?? '').trim() || '09:00',
+              category: '미분류',
+              answered: String(row[2] ?? '').trim() || '있음',
+              responder: String(row[3] ?? '').trim(),
+              device: String(row[4] ?? '').trim() || '기타'
+            });
+          }
+        }
+        if (importedDash.length > 0) {
+          try {
+            localStorage.setItem('doublemedia_cs_dashboard_records_v1', JSON.stringify(importedDash));
+            updatedSheets += 1;
+          } catch (e) {}
         }
       }
 
