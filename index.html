@@ -3188,6 +3188,9 @@
           </div>
 
           <div class="top-gnb-actions">
+            <a href="./dashboard.html" class="top-gnb-icon-btn" aria-label="CS 대시보드로 이동" title="CS 대시보드로 이동">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            </a>
             <button type="button" class="top-gnb-icon-btn" id="btnToggleTheme" aria-label="다크 모드 전환" title="라이트 모드 / 다크 모드(야간 눈 보호) 전환">
               <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
               <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
@@ -11876,6 +11879,25 @@
       const wsBs = XLSX.utils.aoa_to_sheet([bsHeader, ...bsRows]);
       wsBs['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 30 }];
       XLSX.utils.book_append_sheet(wb, wsBs, '방송 통계');
+
+      // 시트 8: CS 대시보드 (dashboard.html 공용 데이터 통합)
+      try {
+        const dashRaw = localStorage.getItem('doublemedia_cs_dashboard_records_v1');
+        const dashRowsData = dashRaw ? JSON.parse(dashRaw) : [];
+        if (Array.isArray(dashRowsData) && dashRowsData.length > 0) {
+          const dashHeader = ['일자', '시간', '답변여부', '답변자', '기기타입'];
+          const dashRows = dashRowsData.map(item => [
+            item.date || '',
+            item.time || '',
+            item.answered || '있음',
+            item.responder || '-',
+            item.device || 'PC'
+          ]);
+          const wsDash = XLSX.utils.aoa_to_sheet([dashHeader, ...dashRows]);
+          wsDash['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
+          XLSX.utils.book_append_sheet(wb, wsDash, 'CS 대시보드');
+        }
+      } catch (e) {}
 
       const fileName = (typeof customFileName === 'string' && customFileName)
         ? customFileName
