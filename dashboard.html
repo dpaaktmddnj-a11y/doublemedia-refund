@@ -1173,9 +1173,12 @@
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
           const headerRow = Array.isArray(rows[0]) ? rows[0].map(c => String(c ?? '').replace(/\s+/g, '')) : [];
+          // 정확히 공용 대시보드 파일(6열: 일자, 시간, 분류, 답변여부, 답변자, 기기타입)인 경우에만 6열 매핑 사용
           const isSharedDashboardFormat =
+            headerRow.length <= 8 &&
             (headerRow[0] === '일자' || headerRow[0] === '날짜') &&
-            (headerRow[3] === '답변여부' || headerRow[2] === '분류' || headerRow.length <= 8);
+            headerRow[1] === '시간' &&
+            (headerRow[3] === '답변여부' || headerRow[2] === '분류');
           const imported = [];
 
           if (isSharedDashboardFormat) {
