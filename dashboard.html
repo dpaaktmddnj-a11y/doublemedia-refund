@@ -1164,6 +1164,59 @@
       };
     }
 
+    function parseDashboardRows(rows) {
+      if (!Array.isArray(rows) || rows.length < 2) return [];
+      const headerRow = Array.isArray(rows[0]) ? rows[0].map(c => String(c ?? '').replace(/\s+/g, '')) : [];
+      // 정확히 공용 대시보드 파일(6열: 일자, 시간, 분류, 답변여부, 답변자, 기기타입)인 경우에만 6열 매핑 사용
+      const isSharedDashboardFormat =
+        headerRow.length <= 8 &&
+        (headerRow[0] === '일자' || headerRow[0] === '날짜') &&
+        headerRow[1] === '시간' &&
+        (headerRow[3] === '답변여부' || headerRow[2] === '분류');
+
+      const imported = [];
+      if (isSharedDashboardFormat) {
+        // 공용 대시보드 파일(doublemedia_dashboard_data.xlsx) 6열 매핑:
+        // A(0)=일자, B(1)=시간, C(2)=분류, D(3)=답변여부, E(4)=답변자, F(5)=기기타입
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!Array.isArray(r) || r.length < 5) continue;
+          const dt = normalizeDateTime(r[0]);
+          if (!dt) continue;
+          const rawTime = String(r[1] ?? '').trim();
+          const ansRaw = String(r[3] ?? '').trim();
+          const isYes = ansRaw !== '' && ansRaw !== '없음' && ansRaw !== 'N' && ansRaw !== '0' && ansRaw !== '-';
+          imported.push({
+            date: dt.date,
+            time: rawTime && rawTime.includes(':') ? rawTime : (dt.time || '09:00'),
+            category: String(r[2] ?? '').trim() || '미분류',
+            answered: isYes ? '있음' : '없음',
+            responder: formatResponderName(r[4]),
+            device: String(r[5] ?? '').trim() || '기타'
+          });
+        }
+      } else {
+        // 원본 CS 문의 엑셀 고정 열 매핑: C(2)=분류, F(5)=답변, G(6)=답변자, M(12)=기기타입, N(13)=작성일
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!Array.isArray(r) || r.length < 14) continue;
+          const dt = normalizeDateTime(r[13]);
+          if (!dt) continue;
+          const ansRaw = String(r[5] ?? '').trim();
+          const isYes = ansRaw !== '' && ansRaw !== '없음' && ansRaw !== 'N' && ansRaw !== '0' && ansRaw !== '-';
+          imported.push({
+            date: dt.date,
+            time: dt.time,
+            category: String(r[2] ?? '').trim() || '미분류',
+            answered: isYes ? '있음' : '없음',
+            responder: formatResponderName(r[6]),
+            device: String(r[12] ?? '').trim() || '기타'
+          });
+        }
+      }
+      return imported;
+    }
+
     function handleUploadExcel(file) {
       if (!file || typeof XLSX === 'undefined') return;
       const reader = new FileReader();
@@ -1172,54 +1225,7 @@
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-          const headerRow = Array.isArray(rows[0]) ? rows[0].map(c => String(c ?? '').replace(/\s+/g, '')) : [];
-          // 정확히 공용 대시보드 파일(6열: 일자, 시간, 분류, 답변여부, 답변자, 기기타입)인 경우에만 6열 매핑 사용
-          const isSharedDashboardFormat =
-            headerRow.length <= 8 &&
-            (headerRow[0] === '일자' || headerRow[0] === '날짜') &&
-            headerRow[1] === '시간' &&
-            (headerRow[3] === '답변여부' || headerRow[2] === '분류');
-          const imported = [];
-
-          if (isSharedDashboardFormat) {
-            // 공용 대시보드 파일(doublemedia_dashboard_data.xlsx) 6열 매핑:
-            // A(0)=일자, B(1)=시간, C(2)=분류, D(3)=답변여부, E(4)=답변자, F(5)=기기타입
-            for (let i = 1; i < rows.length; i++) {
-              const r = rows[i];
-              if (!Array.isArray(r) || r.length < 5) continue;
-              const dt = normalizeDateTime(r[0]);
-              if (!dt) continue;
-              const rawTime = String(r[1] ?? '').trim();
-              const ansRaw = String(r[3] ?? '').trim();
-              const isYes = ansRaw !== '' && ansRaw !== '없음' && ansRaw !== 'N' && ansRaw !== '0' && ansRaw !== '-';
-              imported.push({
-                date: dt.date,
-                time: rawTime && rawTime.includes(':') ? rawTime : (dt.time || '09:00'),
-                category: String(r[2] ?? '').trim() || '미분류',
-                answered: isYes ? '있음' : '없음',
-                responder: formatResponderName(r[4]),
-                device: String(r[5] ?? '').trim() || '기타'
-              });
-            }
-          } else {
-            // 원본 CS 문의 엑셀 고정 열 매핑: C(2)=분류, F(5)=답변, G(6)=답변자, M(12)=기기타입, N(13)=작성일
-            for (let i = 1; i < rows.length; i++) {
-              const r = rows[i];
-              if (!Array.isArray(r) || r.length < 14) continue;
-              const dt = normalizeDateTime(r[13]);
-              if (!dt) continue;
-              const ansRaw = String(r[5] ?? '').trim();
-              const isYes = ansRaw !== '' && ansRaw !== '없음' && ansRaw !== 'N' && ansRaw !== '0' && ansRaw !== '-';
-              imported.push({
-                date: dt.date,
-                time: dt.time,
-                category: String(r[2] ?? '').trim() || '미분류',
-                answered: isYes ? '있음' : '없음',
-                responder: formatResponderName(r[6]),
-                device: String(r[12] ?? '').trim() || '기타'
-              });
-            }
-          }
+          const imported = parseDashboardRows(rows);
 
           if (imported.length === 0) {
             showToast('유효한 대시보드 데이터 행을 찾지 못했습니다. 엑셀 양식을 확인해 주세요.');
@@ -1281,22 +1287,7 @@
         const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: false });
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-        const imported = [];
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          if (!Array.isArray(r) || r.length < 5) continue;
-          const dt = normalizeDateTime(r[0]);
-          if (!dt) continue;
-          const rawTime = String(r[1] ?? '').trim();
-          imported.push({
-            date: dt.date,
-            time: rawTime && rawTime.includes(':') ? rawTime : (dt.time || '09:00'),
-            category: String(r[2] ?? '').trim() || '미분류',
-            answered: String(r[3] ?? '').trim() || '있음',
-            responder: formatResponderName(r[4]),
-            device: String(r[5] ?? '').trim() || '기타'
-          });
-        }
+        const imported = parseDashboardRows(rows);
         if (imported.length > 0) {
           records = imported;
           saveRecords(records);
