@@ -821,7 +821,7 @@
       }
     }
 
-    function renderLineChart(series, isYearlyMode = false) {
+    function renderLineChart(series, isYearlyMode = false, isHourlyMode = false) {
       const svg = els.lineChartSvg;
       const tooltip = els.chartTooltip;
       const container = els.chartContainer;
@@ -867,6 +867,10 @@
       const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
 
       const xLabels = points.map((p, i) => {
+        if (isHourlyMode) {
+          if (points.length > 16 && i % 2 !== 0 && i !== points.length - 1) return '';
+          return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${p.key}</text>`;
+        }
         if (!isYearlyMode && points.length > 16 && i % 2 !== 0 && i !== points.length - 1) return '';
         const lbl = isYearlyMode ? `${Number(p.key.slice(5, 7))}월` : p.key.slice(5);
         return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${lbl}</text>`;
@@ -917,7 +921,9 @@
         activeMarker.setAttribute('opacity', '1');
 
         const rate = closest.total > 0 ? ((closest.yes / closest.total) * 100).toFixed(1) : '0.0';
-        const tipTitle = isYearlyMode ? `${closest.key.slice(0, 4)}년 ${Number(closest.key.slice(5, 7))}월` : closest.key;
+        const tipTitle = isHourlyMode
+          ? `${selectedDetailDate || ''} ${closest.key}`
+          : (isYearlyMode ? `${closest.key.slice(0, 4)}년 ${Number(closest.key.slice(5, 7))}월` : closest.key);
         tooltip.innerHTML = `
           <div class="chart-tooltip-date">${tipTitle}</div>
           <div style="font-weight:800;font-size:14px;">총 문의 ${formatNumber(closest.total)}건 (답변율 ${rate}%)</div>
@@ -1063,12 +1069,31 @@
         });
         const dailySeries = Array.from(dayMap.values()).sort((a, b) => a.key.localeCompare(b.key));
         els.lineChartTitle.textContent = `${selectedDetailDate} 일자별 문의량 추이`;
-        renderLineChart(dailySeries, false);
+        renderLineChart(dailySeries, false, false);
+      } else if (!isYearlyMode && activeBucket) {
+        // 월 보기에서 특정 일자 선택 시: 시간대별(00시 ~ 23시) 문의량 추이 표시
+        const hourBuckets = Array.from({ length: 24 }, (_, h) => ({
+          key: `${String(h).padStart(2, '0')}시`,
+          total: 0,
+          yes: 0,
+          no: 0
+        }));
+        filtered.forEach(r => {
+          const effDate = getEffectiveDate(r, useWW);
+          if (effDate !== selectedDetailDate) return;
+          const hh = parseInt(String(r.time || '09:00').split(':')[0], 10);
+          const hourIdx = (!isNaN(hh) && hh >= 0 && hh < 24) ? hh : 9;
+          const isYes = String(r.answered || '').trim() !== '없음' && String(r.answered || '').trim() !== '';
+          hourBuckets[hourIdx].total += 1;
+          if (isYes) hourBuckets[hourIdx].yes += 1; else hourBuckets[hourIdx].no += 1;
+        });
+        els.lineChartTitle.textContent = `${selectedDetailDate} 시간대별 문의량 추이`;
+        renderLineChart(hourBuckets, false, true);
       } else {
         els.lineChartTitle.textContent = isYearlyMode
           ? `${targetYear}년 월별 문의량 추이`
           : `${selVal} 일자별 문의량 추이`;
-        renderLineChart(series, isYearlyMode);
+        renderLineChart(series, isYearlyMode, false);
       }
 
       renderBarList(els.responderChart, responderMap, '', {
