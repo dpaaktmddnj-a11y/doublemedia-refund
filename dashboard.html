@@ -86,6 +86,317 @@
     .top-gnb-service { font-size: 13.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .top-gnb-title { font-size: 14.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
 
+    /* 상단 탭 내비게이션 (고객센터 어드민과 동일한 깔끔한 텍스트 탭) */
+    .dash-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: 2px;
+    }
+    .dash-tab-btn {
+      height: 36px;
+      padding: 0 4px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, background-color 0.15s;
+    }
+    .dash-tab-btn:hover { color: var(--ink); background-color: var(--canvas); }
+    .dash-tab-btn.is-active {
+      color: var(--accent);
+      font-weight: 800;
+      background: transparent;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    /* 제재코드 카드 & 검색 UI */
+    .sanction-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .sanction-search-input {
+      flex: 1;
+      min-width: 220px;
+      height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background-color: var(--white);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .sanction-search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .sanction-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .sanction-grid { grid-template-columns: 1fr; }
+    }
+    .sanction-card {
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .sanction-card:hover {
+      border-color: var(--accent-line);
+      box-shadow: 0 4px 12px rgba(22, 27, 34, 0.05);
+    }
+    .sanction-card.is-pinned {
+      border-color: var(--accent-line);
+      background-color: #f8fcff;
+      box-shadow: 0 2px 8px rgba(0, 150, 255, 0.06);
+    }
+    html[data-theme="dark"] .sanction-card.is-pinned {
+      background-color: rgba(56, 168, 255, 0.08);
+    }
+    .sanction-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sanction-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    /* 코드별 고유 형광펜 배지 (문의 답변 예시와 동일 스타일) */
+    .hl-badge {
+      display: inline;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      white-space: nowrap;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .hl-badge-blue { background: linear-gradient(transparent 32%, #d8efff 32% 92%, transparent 92%); color: #0b4a7d; }
+    .hl-badge-green { background: linear-gradient(transparent 32%, #dcfce7 32% 92%, transparent 92%); color: #166534; }
+    .hl-badge-orange { background: linear-gradient(transparent 32%, #ffedd5 32% 92%, transparent 92%); color: #9a3412; }
+    .hl-badge-purple { background: linear-gradient(transparent 32%, #f3e8ff 32% 92%, transparent 92%); color: #6b21a8; }
+    .hl-badge-teal { background: linear-gradient(transparent 32%, #ccfbf1 32% 92%, transparent 92%); color: #115e59; }
+    .hl-badge-pink { background: linear-gradient(transparent 32%, #fce7f3 32% 92%, transparent 92%); color: #9d174d; }
+    .hl-badge-amber { background: linear-gradient(transparent 32%, #fef3c7 32% 92%, transparent 92%); color: #92400e; }
+    .hl-badge-indigo { background: linear-gradient(transparent 32%, #e0e7ff 32% 92%, transparent 92%); color: #3730a3; }
+    .hl-badge-coral { background: linear-gradient(transparent 32%, #ffe4e6 32% 92%, transparent 92%); color: #9f1239; }
+    .hl-badge-lime { background: linear-gradient(transparent 32%, #ecfccb 32% 92%, transparent 92%); color: #3f6212; }
+    .hl-badge-sky { background: linear-gradient(transparent 32%, #e0f2fe 32% 92%, transparent 92%); color: #075985; }
+    .hl-badge-violet { background: linear-gradient(transparent 32%, #ede9fe 32% 92%, transparent 92%); color: #5b21b6; }
+    .hl-badge-emerald { background: linear-gradient(transparent 32%, #d1fae5 32% 92%, transparent 92%); color: #065f46; }
+    .hl-badge-yellow { background: linear-gradient(transparent 32%, #fef9c3 32% 92%, transparent 92%); color: #854d0e; }
+    .hl-badge-fuchsia { background: linear-gradient(transparent 32%, #fae8ff 32% 92%, transparent 92%); color: #86198f; }
+    .hl-badge-cyan { background: linear-gradient(transparent 32%, #cffafe 32% 92%, transparent 92%); color: #155e75; }
+    .hl-badge-rose { background: linear-gradient(transparent 32%, #fecdd3 32% 92%, transparent 92%); color: #881337; }
+    .hl-badge-navy { background: linear-gradient(transparent 32%, #e0e7ff 32% 92%, transparent 92%); color: #1e3a8a; }
+    .hl-badge-red { background: linear-gradient(transparent 32%, #fee2e2 32% 92%, transparent 92%); color: #991b1b; }
+    .hl-badge-stone { background: linear-gradient(transparent 32%, #e7e5e4 32% 92%, transparent 92%); color: #44403c; }
+    html[data-theme="dark"] .hl-badge { opacity: 0.92; }
+
+    .btn-pin-sanction {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background-color: var(--white);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn-pin-sanction:hover { background-color: var(--canvas); border-color: var(--accent-line); color: var(--accent-text); }
+    .btn-pin-sanction.pinned {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-line);
+      color: var(--accent-text);
+      font-weight: 800;
+    }
+
+    /* 페이지네이션 */
+    .cc-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .cc-page-buttons { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cc-page-btn {
+      min-width: 34px; height: 34px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--line); background-color: var(--white); color: var(--ink-2);
+      font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .cc-page-btn:hover:not(:disabled) { background-color: var(--canvas); color: var(--ink); }
+    .cc-page-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
+    .cc-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 백업 모달 */
+    .dm-modal-backdrop {
+      position: fixed; inset: 0; background-color: rgba(22, 27, 34, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1300;
+    }
+    .dm-modal-backdrop.open {
+      display: flex;
+      animation: dpFadeIn 0.16s ease-out;
+    }
+    @keyframes dpFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .dm-modal-card {
+      width: 100%; max-width: 460px; background-color: var(--white);
+      border: 1px solid var(--line); border-radius: 16px; padding: 24px;
+      box-shadow: 0 18px 40px rgba(22, 27, 34, 0.2);
+    }
+    .dm-modal-title { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+    .dm-modal-desc { font-size: 13.5px; color: var(--ink-2); line-height: 1.55; margin-bottom: 16px; }
+    .backup-section-box {
+      border: 1px solid var(--line); background-color: var(--canvas);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .backup-section-title { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .backup-section-desc { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; margin-bottom: 10px; }
+    .dm-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .sanction-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .sanction-body {
+      background-color: var(--white);
+      border: 1px solid #d5dae2;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #0d1117;
+      line-height: 1.68;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      flex: 1;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    html[data-theme="dark"] .sanction-body {
+      background-color: #0d1117;
+      border-color: #30363d;
+      color: var(--ink);
+    }
+    .sanction-body:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-line);
+    }
+    .sanction-body mark,
+    .sanction-title mark {
+      background: linear-gradient(transparent 32%, #fff3a3 32% 92%, transparent 92%);
+      color: #161b22;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+    html[data-theme="dark"] .sanction-body mark,
+    html[data-theme="dark"] .sanction-title mark {
+      background: rgba(255, 224, 102, 0.35);
+      color: #fff3bf;
+    }
+    .sanction-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .sanction-form-box {
+      background-color: var(--canvas);
+      border: 1px solid var(--accent-line);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .sanction-form-box.is-open { display: block; }
+    .sanction-form-grid {
+      display: grid;
+      grid-template-columns: 160px 180px 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 720px) {
+      .sanction-form-grid { grid-template-columns: 1fr; }
+    }
+    .sanction-textarea {
+      width: 100%;
+      min-height: 108px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background-color: var(--white);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+    .sanction-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .btn-sm {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+    .btn-danger-ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--coral);
+    }
+    .btn-danger-ghost:hover {
+      background-color: rgba(239, 91, 106, 0.08);
+      border-color: var(--coral);
+    }
+
     .top-gnb-actions { display: flex; align-items: center; gap: 6px; }
     .top-gnb-icon-btn {
       width: 36px; height: 36px; padding: 0; border: none; background: transparent;
@@ -380,7 +691,10 @@
         <span class="top-gnb-divider" aria-hidden="true"></span>
         <span class="top-gnb-service">AI Playground</span>
         <span class="top-gnb-divider" aria-hidden="true"></span>
-        <span class="top-gnb-title">고객센터 대시보드</span>
+        <nav class="dash-tabs" role="tablist" aria-label="대시보드 메뉴">
+          <button type="button" class="dash-tab-btn is-active" id="tabBtnDashboard" data-tab="panelDashboard" role="tab" aria-selected="true">고객센터 대시보드</button>
+          <button type="button" class="dash-tab-btn" id="tabBtnSanction" data-tab="panelSanction" role="tab" aria-selected="false">제재 코드</button>
+        </nav>
       </div>
 
       <div class="top-gnb-actions">
@@ -390,6 +704,9 @@
         <button type="button" class="top-gnb-icon-btn" id="btnToggleTheme" aria-label="다크 모드 전환" title="라이트 / 다크 모드 전환">
           <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
           <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <button type="button" class="top-gnb-icon-btn" id="btnOpenDashBackupModal" aria-label="전체 데이터 백업 및 복원" title="전체 데이터 백업 및 복원">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
         </button>
         <button
           type="button"
@@ -406,6 +723,7 @@
   </header>
 
   <main class="container">
+    <div id="panelDashboard" class="tab-panel is-active">
     <!-- 상단 요약 카드 3종 -->
     <section class="summary-grid">
       <div class="stat-card">
@@ -526,17 +844,129 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <!-- 제재코드 검색 · 관리 탭 -->
+    <div id="panelSanction" class="tab-panel">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">제재코드 안내 멘트 (<span id="sanctionCountBadge">0</span>건)</h2>
+            <p class="card-subtitle">코드, 분류, 제목, 초성 또는 키워드로 검색해 원클릭으로 안내 멘트를 복사할 수 있어요.</p>
+          </div>
+          <div class="filter-group">
+            <button type="button" class="btn btn-secondary" id="btnToggleSanctionForm">+ 제재코드 추가</button>
+            <button type="button" class="btn btn-primary" id="btnExportAllDashboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              엑셀 다운로드 (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- 신규 등록 / 수정 폼 -->
+        <div id="sanctionFormBox" class="sanction-form-box">
+          <div class="sanction-form-grid">
+            <input type="text" id="sanctionCodeInput" class="sanction-search-input" placeholder="제재코드 (예: A-01)">
+            <input type="text" id="sanctionCategoryInput" class="sanction-search-input" placeholder="분류 (예: 욕설/비방)">
+            <input type="text" id="sanctionTitleInput" class="sanction-search-input" placeholder="제목 / 사유 요약">
+          </div>
+          <textarea id="sanctionContentInput" class="sanction-textarea" placeholder="제재 안내 멘트 본문을 입력하세요."></textarea>
+          <div class="sanction-actions" style="margin-top: 10px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCancelSanctionForm">취소</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveSanctionItem">저장하기</button>
+          </div>
+        </div>
+
+        <!-- 코드 필터 + 검색 바 -->
+        <div class="sanction-toolbar">
+          <select id="sanctionCategoryFilter" class="select" aria-label="제재코드 선택">
+            <option value="ALL">전체 코드</option>
+          </select>
+          <input type="text" id="sanctionSearchInput" class="sanction-search-input" placeholder="코드(101, A-01), 분류, 제목, 초성(ㅇㅅ), 본문 키워드 검색...">
+          <button type="button" class="btn btn-secondary" id="btnResetSanctionSearch">초기화</button>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="hl-badge hl-badge-blue" id="sanctionFilteredBadge">검색 결과 0건</span>
+            <span class="hl-badge hl-badge-yellow" id="sanctionPinnedBadge">📌 고정 0건</span>
+          </div>
+        </div>
+
+        <!-- 제재코드 카드 목록 (최대 20건 출력) -->
+        <div id="sanctionListContainer" class="sanction-grid"></div>
+
+        <!-- 페이지네이션 -->
+        <div id="sanctionPaginationBar" class="cc-pagination" style="display: none;">
+          <span class="field-help" id="sanctionPageRangeInfo" style="font-size: 13px; color: var(--muted);"></span>
+          <div id="sanctionPageButtons" class="cc-page-buttons"></div>
+        </div>
+
+        <!-- 하단 제재코드 엑셀 업로드 영역 -->
+        <div style="height: 1px; background-color: var(--line); margin: 20px 0 16px;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 14px; font-weight: 800; color: var(--ink);">제재코드 엑셀 업로드</div>
+            <div style="font-size: 12px; color: var(--muted);">'제재 안내멘트 모음.xlsx' 파일을 올리면 검색 목록과 통합 공용 파일(doublemedia_dashboard_data.xlsx)에 반영돼요.</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <select id="sanctionImportModeSelect" class="select" aria-label="제재코드 엑셀 업로드 반영 방식">
+              <option value="replace">기존 내역 덮어쓰기</option>
+              <option value="append">기존 내역에 추가하기</option>
+            </select>
+            <input type="file" id="sanctionExcelFileInput" accept=".xlsx,.xls,.csv" style="display: none;">
+            <button type="button" class="btn btn-primary" id="btnUploadSanctionExcel" style="height: 38px; font-size: 13px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              엑셀 업로드 (.xlsx)
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <!-- 전체 데이터 백업 및 복원 모달 -->
+  <div id="dmDashBackupModal" class="dm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dmDashBackupTitle">
+    <div class="dm-modal-card">
+      <h3 class="dm-modal-title" id="dmDashBackupTitle">전체 데이터 백업 및 복원</h3>
+      <p class="dm-modal-desc">대시보드 데이터와 제재 코드 데이터를 <strong>doublemedia_dashboard_data.xlsx</strong> 파일 하나로 백업하거나 GitHub 공용 파일에서 동기화할 수 있어요.</p>
+
+      <div class="backup-section-box">
+        <div class="backup-section-title">1. 통합 엑셀 다운로드 (.xlsx)</div>
+        <div class="backup-section-desc">GitHub 업로드를 위한 <strong>doublemedia_dashboard_data.xlsx</strong> (CS 대시보드 + 제재코드 시트) 파일을 내려받아요.</div>
+        <button type="button" class="btn btn-primary" id="btnModalExportDashExcel" style="width: 100%; height: 38px; font-size: 13px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          doublemedia_dashboard_data.xlsx 다운로드
+        </button>
+      </div>
+
+      <div class="backup-section-box" style="margin-bottom: 0;">
+        <div class="backup-section-title">2. GitHub 공용 데이터 동기화</div>
+        <div class="backup-section-desc">저장소에 업로드된 최신 <strong>doublemedia_dashboard_data.xlsx</strong> 파일을 다시 불러와 동기화해요.</div>
+        <button type="button" class="btn btn-secondary" id="btnModalSyncDashExcel" style="width: 100%; height: 38px; font-size: 13px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          공용 데이터 동기화
+        </button>
+      </div>
+
+      <div class="dm-modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnCloseDashBackupModal">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     const STORAGE_KEY = 'doublemedia_cs_dashboard_records_v1';
+    const SANCTION_STORAGE_KEY = 'doublemedia_cs_sanction_codes_v1';
+    const SANCTION_PINNED_KEY = 'doublemedia_cs_sanction_pinned_v1';
     const THEME_KEY = 'doublemedia_ui_theme_v1';
     const SHARED_DASHBOARD_EXCEL = './doublemedia_dashboard_data.xlsx';
     const SESSION_SYNC_KEY = 'doublemedia_dash_synced_session_v1';
+    const SANCTION_PAGE_SIZE = 20;
 
     let records = [];
+    let sanctionItems = [];
+    let sanctionPage = 1;
+    let editingSanctionId = null;
     let showAllResponders = false;
     let useWorkWindow = true;
     let selectedDetailDate = null;
@@ -1256,12 +1686,15 @@
         showToast('엑셀 변환 라이브러리를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');
         return;
       }
-      if (!records || records.length === 0) {
-        showToast('다운로드할 대시보드 데이터가 없습니다.');
+      if ((!records || records.length === 0) && (!sanctionItems || sanctionItems.length === 0)) {
+        showToast('다운로드할 데이터가 없습니다.');
         return;
       }
+      const wb = XLSX.utils.book_new();
+
+      // 1) CS 대시보드 시트
       const header = ['일자', '시간', '분류', '답변여부', '답변자', '기기타입'];
-      const rows = records.map(r => [
+      const rows = (records || []).map(r => [
         r.date || '',
         r.time || '',
         r.category || '미분류',
@@ -1271,11 +1704,311 @@
       ]);
       const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
       ws['!cols'] = [{ wch: 13 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
-      const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'CS 대시보드');
+
+      // 2) 제재코드 시트
+      const sHeader = ['코드', '분류', '제목', '안내멘트'];
+      const sRows = (sanctionItems || []).map(s => [
+        s.code || '',
+        s.category || '',
+        s.title || '',
+        s.content || ''
+      ]);
+      const wsSanction = XLSX.utils.aoa_to_sheet([sHeader, ...sRows]);
+      wsSanction['!cols'] = [{ wch: 12 }, { wch: 16 }, { wch: 30 }, { wch: 70 }];
+      XLSX.utils.book_append_sheet(wb, wsSanction, '제재코드');
+
       const fileName = 'doublemedia_dashboard_data.xlsx';
       XLSX.writeFile(wb, fileName);
-      showToast(`공용 대시보드 파일(${fileName}) 다운로드를 시작했어요.`);
+      showToast(`통합 파일(${fileName}) 다운로드를 시작했어요.`);
+    }
+
+    /* 초성 검색 & 하이라이트 헬퍼 */
+    const CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    function toChosung(str) {
+      let out = '';
+      for (const ch of String(str || '')) {
+        const code = ch.charCodeAt(0) - 0xAC00;
+        if (code >= 0 && code <= 11171) {
+          out += CHO_LIST[Math.floor(code / 588)];
+        } else {
+          out += ch;
+        }
+      }
+      return out.toLowerCase();
+    }
+    function highlightText(text, query) {
+      const safe = escapeHtml(text || '');
+      const q = String(query || '').trim();
+      if (!q) return safe;
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      try {
+        return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark>$1</mark>');
+      } catch (e) {
+        return safe;
+      }
+    }
+
+    function loadSanctionItems() {
+      try {
+        const raw = localStorage.getItem(SANCTION_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    function saveSanctionItems(list) {
+      try { localStorage.setItem(SANCTION_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    function loadPinnedSanctionIds() {
+      try {
+        const raw = localStorage.getItem(SANCTION_PINNED_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+    function savePinnedSanctionIds(ids) {
+      try { localStorage.setItem(SANCTION_PINNED_KEY, JSON.stringify(ids)); } catch (e) {}
+    }
+    function getSanctionCodeHighlightClass(code) {
+      const palette = [
+        'hl-badge-blue', 'hl-badge-green', 'hl-badge-orange', 'hl-badge-purple',
+        'hl-badge-teal', 'hl-badge-pink', 'hl-badge-amber', 'hl-badge-indigo',
+        'hl-badge-coral', 'hl-badge-lime', 'hl-badge-sky', 'hl-badge-violet',
+        'hl-badge-emerald', 'hl-badge-yellow', 'hl-badge-fuchsia', 'hl-badge-cyan',
+        'hl-badge-rose', 'hl-badge-navy', 'hl-badge-red', 'hl-badge-stone'
+      ];
+      const normalized = String(code || '').trim();
+      const uniqueCodes = Array.from(new Set(sanctionItems.map(i => (i.code || '').trim()).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+      const idx = uniqueCodes.indexOf(normalized);
+      if (idx !== -1) return palette[idx % palette.length];
+      let hash = 0;
+      for (let i = 0; i < normalized.length; i++) {
+        hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+      }
+      return palette[hash % palette.length];
+    }
+
+    function parseSanctionRows(rows, fallbackCat = '') {
+      if (!Array.isArray(rows) || rows.length === 0) return [];
+      let headerIdx = -1;
+      let colCode = -1, colCat = -1, colTitle = -1, colContent = -1;
+
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const r = rows[i];
+        if (!Array.isArray(r)) continue;
+        const norm = r.map(c => String(c ?? '').replace(/\s+/g, ''));
+        const cIdx = norm.findIndex(h => h.includes('코드') || h.includes('제재코드'));
+        const mIdx = norm.findIndex(h => h.includes('멘트') || h.includes('내용') || h.includes('안내'));
+        if (cIdx !== -1 || mIdx !== -1) {
+          headerIdx = i;
+          colCode = cIdx;
+          colCat = norm.findIndex(h => h.includes('분류') || h.includes('카테고리') || h.includes('구분'));
+          colTitle = norm.findIndex(h => h.includes('제목') || h.includes('사유') || h.includes('항목'));
+          colContent = mIdx;
+          break;
+        }
+      }
+
+      const out = [];
+      const startRow = headerIdx === -1 ? 0 : headerIdx + 1;
+      for (let i = startRow; i < rows.length; i++) {
+        const r = rows[i];
+        if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
+
+        let code = '', category = fallbackCat || '일반', title = '', content = '';
+        if (headerIdx !== -1) {
+          code = colCode >= 0 ? String(r[colCode] ?? '').trim() : '';
+          category = colCat >= 0 ? (String(r[colCat] ?? '').trim() || fallbackCat || '일반') : (fallbackCat || '일반');
+          title = colTitle >= 0 ? String(r[colTitle] ?? '').trim() : '';
+          content = colContent >= 0 ? String(r[colContent] ?? '').trim() : '';
+        } else {
+          // 헤더가 없는 경우: 4열 이상 [코드, 분류, 제목, 내용], 3열 [코드, 제목, 내용], 2열 [코드/제목, 내용]
+          if (r.length >= 4) {
+            code = String(r[0] ?? '').trim();
+            category = String(r[1] ?? '').trim() || fallbackCat || '일반';
+            title = String(r[2] ?? '').trim();
+            content = String(r[3] ?? '').trim();
+          } else if (r.length === 3) {
+            code = String(r[0] ?? '').trim();
+            title = String(r[1] ?? '').trim();
+            content = String(r[2] ?? '').trim();
+          } else {
+            code = String(r[0] ?? '').trim();
+            title = code;
+            content = String(r[1] ?? '').trim();
+          }
+        }
+        if (!code && !title && !content) continue;
+        out.push({
+          id: `sc-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+          code: code || `CODE-${i}`,
+          category,
+          title: title || code || '안내 멘트',
+          content
+        });
+      }
+      return out;
+    }
+
+    function updateSanctionCategoryOptions() {
+      const sel = document.getElementById('sanctionCategoryFilter');
+      if (!sel) return;
+      const cur = sel.value || 'ALL';
+      const codes = Array.from(new Set(sanctionItems.map(i => (i.code || '').trim()).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+      sel.innerHTML = '<option value="ALL">전체 코드</option>' + codes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      sel.value = codes.includes(cur) ? cur : 'ALL';
+      CustomSelectManager.sync(sel);
+    }
+
+    function renderSanctionList() {
+      const container = document.getElementById('sanctionListContainer');
+      const badge = document.getElementById('sanctionCountBadge');
+      const catSel = document.getElementById('sanctionCategoryFilter');
+      const searchEl = document.getElementById('sanctionSearchInput');
+      const pagBar = document.getElementById('sanctionPaginationBar');
+      const pageInfo = document.getElementById('sanctionPageRangeInfo');
+      const pageBtns = document.getElementById('sanctionPageButtons');
+      if (!container) return;
+
+      const codeFilter = catSel ? catSel.value : 'ALL';
+      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const isChosung = /^[ㄱ-ㅎ\s]+$/.test(query) && query.length > 0;
+      const pinnedIds = loadPinnedSanctionIds();
+      const pinnedSet = new Set(pinnedIds);
+
+      const filtered = sanctionItems.filter(item => {
+        if (codeFilter !== 'ALL' && (item.code || '').trim() !== codeFilter) return false;
+        if (!query) return true;
+        const hay = `${item.code} ${item.category} ${item.title} ${item.content}`.toLowerCase();
+        if (hay.includes(query)) return true;
+        if (isChosung) return toChosung(hay).includes(query.replace(/\s+/g, ''));
+        return false;
+      }).sort((a, b) => {
+        const aPin = pinnedSet.has(a.id) ? 0 : 1;
+        const bPin = pinnedSet.has(b.id) ? 0 : 1;
+        if (aPin !== bPin) return aPin - bPin;
+        if (aPin === 0) return pinnedIds.indexOf(a.id) - pinnedIds.indexOf(b.id);
+        return 0;
+      });
+
+      if (badge) badge.textContent = formatNumber(filtered.length);
+
+      if (filtered.length === 0) {
+        if (pagBar) pagBar.style.display = 'none';
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px;">
+            ${sanctionItems.length === 0
+              ? '등록된 제재코드가 없습니다. 하단의 <strong>엑셀 업로드 (.xlsx)</strong>로 제재 안내멘트 파일을 올려주세요.'
+              : '검색 조건에 일치하는 제재코드가 없습니다.'}
+          </div>
+        `;
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / SANCTION_PAGE_SIZE));
+      if (sanctionPage > totalPages) sanctionPage = totalPages;
+      if (sanctionPage < 1) sanctionPage = 1;
+      const startIdx = (sanctionPage - 1) * SANCTION_PAGE_SIZE;
+      const endIdx = Math.min(startIdx + SANCTION_PAGE_SIZE, filtered.length);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      const validIdSet = new Set(sanctionItems.map(item => item.id));
+      const activePinnedCount = pinnedIds.filter(id => validIdSet.has(id)).length;
+      const filteredBadge = document.getElementById('sanctionFilteredBadge');
+      const pinnedBadge = document.getElementById('sanctionPinnedBadge');
+      if (filteredBadge) filteredBadge.textContent = `검색 결과 ${formatNumber(filtered.length)}건`;
+      if (pinnedBadge) pinnedBadge.textContent = `📌 고정 ${formatNumber(activePinnedCount)}건`;
+
+      container.innerHTML = pageItems.map(item => {
+        const isPinned = pinnedSet.has(item.id);
+        const hlCls = getSanctionCodeHighlightClass(item.code);
+        return `
+          <article class="sanction-card ${isPinned ? 'is-pinned' : ''}" data-sanction-id="${escapeHtml(item.id)}">
+            <div class="sanction-card-head">
+              <div class="sanction-badges">
+                ${isPinned ? '<span class="hl-badge hl-badge-yellow">📌 상단 고정</span>' : ''}
+                <span class="hl-badge ${hlCls}">${highlightText(item.code, query)}</span>
+                <span class="hl-badge ${hlCls} sanction-title" style="font-size: 14px;">${highlightText(item.title, query)}</span>
+              </div>
+              <div class="sanction-actions" style="flex-shrink: 0;">
+                <button type="button" class="btn-pin-sanction ${isPinned ? 'pinned' : ''}" data-action="pin" title="${isPinned ? '상단 고정 해제' : '목록 최상단에 고정'}">
+                  📌 ${isPinned ? '고정됨' : '고정'}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit">수정</button>
+                <button type="button" class="btn btn-primary btn-sm" data-action="copy">멘트 복사</button>
+              </div>
+            </div>
+            <div class="sanction-body" data-action="copy" title="클릭하면 안내 멘트가 바로 복사돼요">${highlightText(item.content, query)}</div>
+          </article>
+        `;
+      }).join('');
+
+      if (pagBar && pageInfo && pageBtns) {
+        if (filtered.length > SANCTION_PAGE_SIZE) {
+          pagBar.style.display = 'flex';
+          pageInfo.textContent = `전체 ${formatNumber(filtered.length)}건 중 ${formatNumber(startIdx + 1)} ~ ${formatNumber(endIdx)}건 표시 (${sanctionPage} / ${totalPages}페이지)`;
+          let html = `<button type="button" class="cc-page-btn" data-sanction-page="${sanctionPage - 1}" ${sanctionPage <= 1 ? 'disabled' : ''}>이전</button>`;
+          for (let p = 1; p <= totalPages; p++) {
+            html += `<button type="button" class="cc-page-btn ${p === sanctionPage ? 'active' : ''}" data-sanction-page="${p}">${p}</button>`;
+          }
+          html += `<button type="button" class="cc-page-btn" data-sanction-page="${sanctionPage + 1}" ${sanctionPage >= totalPages ? 'disabled' : ''}>다음</button>`;
+          pageBtns.innerHTML = html;
+        } else {
+          pagBar.style.display = 'none';
+        }
+      }
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function handleUploadSanctionExcel(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
+          const sanctionSheetNames = wb.SheetNames.filter(n => n.includes('제재') || n.includes('코드') || n.includes('멘트'));
+          const targets = sanctionSheetNames.length > 0 ? sanctionSheetNames : wb.SheetNames;
+
+          let imported = [];
+          targets.forEach(sheetName => {
+            const ws = wb.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const parsed = parseSanctionRows(rows, targets.length > 1 ? sheetName : '');
+            imported = imported.concat(parsed);
+          });
+
+          if (imported.length === 0) {
+            showToast('유효한 제재코드 행을 찾지 못했습니다. 엑셀 양식을 확인해 주세요.');
+            return;
+          }
+          const modeEl = document.getElementById('sanctionImportModeSelect');
+          const mode = modeEl ? modeEl.value : 'replace';
+          sanctionItems = mode === 'replace' ? imported : [...imported, ...sanctionItems];
+          saveSanctionItems(sanctionItems);
+          updateSanctionCategoryOptions();
+          renderSanctionList();
+          showToast(`제재코드 ${formatNumber(imported.length)}건을 반영했습니다.`);
+        } catch (err) {
+          console.error(err);
+          showToast('제재코드 엑셀 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     async function loadSharedDashboardWorkbook() {
@@ -1285,14 +2018,33 @@
         if (!res.ok) return;
         const buf = await res.arrayBuffer();
         const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: false });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-        const imported = parseDashboardRows(rows);
-        if (imported.length > 0) {
-          records = imported;
-          saveRecords(records);
-          updateMonthOptions();
-          renderDashboard();
+
+        // 1) CS 대시보드 시트 로드
+        const dashSheetName = wb.SheetNames.find(n => n.includes('대시보드')) || wb.SheetNames[0];
+        if (dashSheetName) {
+          const ws = wb.Sheets[dashSheetName];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+          const imported = parseDashboardRows(rows);
+          if (imported.length > 0) {
+            records = imported;
+            saveRecords(records);
+            updateMonthOptions();
+            renderDashboard();
+          }
+        }
+
+        // 2) 제재코드 시트 로드
+        const sanctionSheetName = wb.SheetNames.find(n => n.includes('제재') || n.includes('코드'));
+        if (sanctionSheetName && sanctionSheetName !== dashSheetName) {
+          const wsS = wb.Sheets[sanctionSheetName];
+          const sRows = XLSX.utils.sheet_to_json(wsS, { header: 1, defval: '', raw: true });
+          const importedS = parseSanctionRows(sRows);
+          if (importedS.length > 0) {
+            sanctionItems = importedS;
+            saveSanctionItems(sanctionItems);
+            updateSanctionCategoryOptions();
+            renderSanctionList();
+          }
         }
       } catch (e) {}
     }
@@ -1308,6 +2060,182 @@
       els.btnToggleTheme.addEventListener('click', () => {
         const isDark = document.documentElement.dataset.theme === 'dark';
         applyTheme(isDark ? 'light' : 'dark', true);
+      });
+
+      // 전체 데이터 백업 및 복원 모달 이벤트
+      const backupModal = document.getElementById('dmDashBackupModal');
+      document.getElementById('btnOpenDashBackupModal')?.addEventListener('click', () => {
+        backupModal?.classList.add('open');
+      });
+      document.getElementById('btnCloseDashBackupModal')?.addEventListener('click', () => {
+        backupModal?.classList.remove('open');
+      });
+      backupModal?.addEventListener('click', (e) => {
+        if (e.target === backupModal) backupModal.classList.remove('open');
+      });
+      document.getElementById('btnModalExportDashExcel')?.addEventListener('click', () => {
+        exportExcel();
+        backupModal?.classList.remove('open');
+      });
+      document.getElementById('btnModalSyncDashExcel')?.addEventListener('click', async () => {
+        await loadSharedDashboardWorkbook();
+        backupModal?.classList.remove('open');
+        showToast('GitHub 공용 파일(doublemedia_dashboard_data.xlsx) 동기화를 완료했어요.');
+      });
+
+      const tabBtns = Array.from(document.querySelectorAll('.dash-tab-btn'));
+      function switchDashboardTab(targetId) {
+        tabBtns.forEach(btn => {
+          const isActive = btn.dataset.tab === targetId;
+          btn.classList.toggle('is-active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('is-active', p.id === targetId);
+        });
+        if (targetId === 'panelDashboard') renderDashboard();
+      }
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchDashboardTab(btn.dataset.tab));
+      });
+
+      // 키보드 좌·우 화살표 탭 이동 (고객센터 어드민과 동일)
+      document.addEventListener('keydown', (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const tabIds = tabBtns.map(b => b.dataset.tab);
+        const curIdx = tabIds.findIndex(id => document.getElementById(id)?.classList.contains('is-active'));
+        if (curIdx === -1 || tabIds.length === 0) return;
+        if (e.key === 'ArrowRight') {
+          switchDashboardTab(tabIds[(curIdx + 1) % tabIds.length]);
+        } else if (e.key === 'ArrowLeft') {
+          switchDashboardTab(tabIds[(curIdx - 1 + tabIds.length) % tabIds.length]);
+        }
+      });
+
+      records = loadRecords();
+      sanctionItems = loadSanctionItems();
+      CustomSelectManager.enhance(els.monthSelect);
+      if (els.importModeSelect) CustomSelectManager.enhance(els.importModeSelect);
+      const sCatSel = document.getElementById('sanctionCategoryFilter');
+      const sModeSel = document.getElementById('sanctionImportModeSelect');
+      if (sCatSel) CustomSelectManager.enhance(sCatSel);
+      if (sModeSel) CustomSelectManager.enhance(sModeSel);
+
+      updateMonthOptions();
+      renderDashboard();
+      updateSanctionCategoryOptions();
+      renderSanctionList();
+
+      // 제재코드 이벤트
+      document.getElementById('btnExportAllDashboard')?.addEventListener('click', exportExcel);
+      document.getElementById('sanctionCategoryFilter')?.addEventListener('change', () => { sanctionPage = 1; renderSanctionList(); });
+      document.getElementById('sanctionSearchInput')?.addEventListener('input', () => { sanctionPage = 1; renderSanctionList(); });
+      document.getElementById('btnResetSanctionSearch')?.addEventListener('click', () => {
+        if (sCatSel) { sCatSel.value = 'ALL'; CustomSelectManager.sync(sCatSel); }
+        const searchEl = document.getElementById('sanctionSearchInput');
+        if (searchEl) searchEl.value = '';
+        sanctionPage = 1;
+        renderSanctionList();
+      });
+      document.getElementById('sanctionPageButtons')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sanction-page]');
+        if (!btn || btn.disabled) return;
+        sanctionPage = Number(btn.dataset.sanctionPage) || 1;
+        renderSanctionList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      const formBox = document.getElementById('sanctionFormBox');
+      const codeInput = document.getElementById('sanctionCodeInput');
+      const catInput = document.getElementById('sanctionCategoryInput');
+      const titleInput = document.getElementById('sanctionTitleInput');
+      const contentInput = document.getElementById('sanctionContentInput');
+
+      document.getElementById('btnToggleSanctionForm')?.addEventListener('click', () => {
+        editingSanctionId = null;
+        codeInput.value = ''; catInput.value = ''; titleInput.value = ''; contentInput.value = '';
+        formBox.classList.toggle('is-open');
+        if (formBox.classList.contains('is-open')) codeInput.focus();
+      });
+      document.getElementById('btnCancelSanctionForm')?.addEventListener('click', () => {
+        editingSanctionId = null;
+        formBox.classList.remove('is-open');
+      });
+      document.getElementById('btnSaveSanctionItem')?.addEventListener('click', () => {
+        const code = codeInput.value.trim();
+        const category = catInput.value.trim() || '일반';
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+        if (!code || !content) {
+          showToast('제재코드와 안내 멘트 본문을 입력해 주세요.');
+          return;
+        }
+        if (editingSanctionId) {
+          const idx = sanctionItems.findIndex(x => x.id === editingSanctionId);
+          if (idx !== -1) {
+            sanctionItems[idx] = { ...sanctionItems[idx], code, category, title: title || code, content };
+          }
+          showToast('제재코드 항목을 수정했습니다.');
+        } else {
+          sanctionItems.unshift({
+            id: `sc-${Date.now()}`,
+            code,
+            category,
+            title: title || code,
+            content
+          });
+          showToast('새 제재코드를 추가했습니다.');
+        }
+        editingSanctionId = null;
+        formBox.classList.remove('is-open');
+        saveSanctionItems(sanctionItems);
+        updateSanctionCategoryOptions();
+        renderSanctionList();
+      });
+
+      document.getElementById('sanctionListContainer')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const card = btn.closest('[data-sanction-id]');
+        if (!card) return;
+        const id = card.dataset.sanctionId;
+        const item = sanctionItems.find(x => x.id === id);
+        if (!item) return;
+
+        const action = btn.dataset.action;
+        if (action === 'pin') {
+          const pinned = loadPinnedSanctionIds();
+          const exists = pinned.includes(id);
+          const next = exists ? pinned.filter(pid => pid !== id) : [id, ...pinned];
+          savePinnedSanctionIds(next);
+          renderSanctionList();
+          showToast(exists ? `[${item.code}] 상단 고정을 해제했습니다.` : `[${item.code}] 항목을 상단에 고정했습니다.`);
+        } else if (action === 'copy') {
+          copyTextFallback(item.content || '');
+          showToast(`[${item.code}] 안내 멘트를 복사했습니다.`);
+        } else if (action === 'edit') {
+          editingSanctionId = id;
+          codeInput.value = item.code || '';
+          catInput.value = item.category || '';
+          titleInput.value = item.title || '';
+          contentInput.value = item.content || '';
+          formBox.classList.add('is-open');
+          codeInput.focus();
+        } else if (action === 'delete') {
+          sanctionItems = sanctionItems.filter(x => x.id !== id);
+          savePinnedSanctionIds(loadPinnedSanctionIds().filter(pid => pid !== id));
+          saveSanctionItems(sanctionItems);
+          updateSanctionCategoryOptions();
+          renderSanctionList();
+          showToast(`[${item.code}] 항목을 삭제했습니다.`);
+        }
+      });
+
+      const sFileInput = document.getElementById('sanctionExcelFileInput');
+      document.getElementById('btnUploadSanctionExcel')?.addEventListener('click', () => sFileInput?.click());
+      sFileInput?.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) { handleUploadSanctionExcel(e.target.files[0]); e.target.value = ''; }
       });
 
       records = loadRecords();
