@@ -11869,15 +11869,16 @@
       XLSX.utils.book_append_sheet(wb, wsPg, 'PG 환불 내역');
 
       // 시트 7: 방송 통계
-      const bsHeader = ['일자', '방송 수', '시청자 수', '비고'];
+      const bsHeader = ['일자', '방송 수', '시청자 수', '게스트 인원수', '게스트 비율(%)'];
       const bsRows = (broadcastStatsList || []).map(item => [
         item.date || '',
         Number(item.broadcastCount) || 0,
         Number(item.viewerCount) || 0,
-        item.note || ''
+        Number(item.guestCount) || 0,
+        Number(item.guestRatio) || 0
       ]);
       const wsBs = XLSX.utils.aoa_to_sheet([bsHeader, ...bsRows]);
-      wsBs['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 30 }];
+      wsBs['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
       XLSX.utils.book_append_sheet(wb, wsBs, '방송 통계');
 
       // 시트 8: CS 대시보드 (dashboard.html 공용 데이터 통합)
@@ -12161,20 +12162,43 @@
       if (bsSheetName) {
         const wsBs = wb.Sheets[bsSheetName];
         const rows = XLSX.utils.sheet_to_json(wsBs, { header: 1, defval: '' });
+        let headerIdx = 0;
+        let colDate = 0, colBroadcast = 1, colViewer = 2, colGuest = 3, colGuestRatio = 4;
+        for (let i = 0; i < Math.min(rows.length, 5); i++) {
+          const norm = (rows[i] || []).map(c => String(c || '').replace(/\s+/g, ''));
+          const dIdx = norm.findIndex(h => h.includes('일자') || h.includes('날짜') || h.includes('일'));
+          if (dIdx !== -1) {
+            headerIdx = i;
+            colDate = dIdx;
+            const bIdx = norm.findIndex(h => h.includes('방송'));
+            const vIdx = norm.findIndex(h => h.includes('시청') || h.includes('유저') || h.includes('방문'));
+            const gIdx = norm.findIndex(h => h.includes('게스트') && !h.includes('비율') && !h.includes('%'));
+            const grIdx = norm.findIndex(h => h.includes('게스트비율') || (h.includes('게스트') && (h.includes('비율') || h.includes('%'))));
+            if (bIdx !== -1) colBroadcast = bIdx;
+            if (vIdx !== -1) colViewer = vIdx;
+            if (gIdx !== -1) colGuest = gIdx;
+            if (grIdx !== -1) colGuestRatio = grIdx;
+            break;
+          }
+        }
         const importedBs = [];
-        for (let r = 1; r < rows.length; r++) {
+        for (let r = headerIdx + 1; r < rows.length; r++) {
           const row = rows[r];
           if (!Array.isArray(row)) continue;
-          const rawDate = normalizeChargeCellDate(row[0]);
+          const rawDate = normalizeChargeCellDate(row[colDate]);
           const dateMatch = rawDate.match(/(\d{4}-\d{2}-\d{2})/);
           if (!dateMatch) continue;
+          const vCnt = parseFormattedNumber(row[colViewer]);
+          const gCnt = parseFormattedNumber(row[colGuest]);
+          const rawRatio = parseFloat(String(row[colGuestRatio] ?? '').replace(/[^\d.-]/g, ''));
+          const gRatio = !isNaN(rawRatio) ? rawRatio : (vCnt > 0 ? Number(((gCnt / vCnt) * 100).toFixed(1)) : 0);
           importedBs.push({
             id: `bs-shared-${r}`,
             date: dateMatch[1],
-            broadcastCount: parseFormattedNumber(row[1]),
-            viewerCount: parseFormattedNumber(row[2]),
-            giftMetric: parseFormattedNumber(row[3]),
-            note: String(row[4] ?? '').trim()
+            broadcastCount: parseFormattedNumber(row[colBroadcast]),
+            viewerCount: vCnt,
+            guestCount: gCnt,
+            guestRatio: gRatio
           });
         }
         if (importedBs.length > 0) {
