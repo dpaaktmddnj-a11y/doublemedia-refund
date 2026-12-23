@@ -1510,7 +1510,9 @@
 
     function updateMonthOptions() {
       if (!els.monthSelect) return;
-      const cur = els.monthSelect.value || 'ALL';
+      const cur = els.monthSelect.value;
+      const now = new Date();
+      const todayYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const yearMap = new Map();
       (records || []).forEach(r => {
         const ed = getEffectiveDate(r);
@@ -1521,7 +1523,6 @@
         }
       });
       if (yearMap.size === 0) {
-        const now = new Date();
         const y = String(now.getFullYear());
         yearMap.set(y, new Set([String(now.getMonth() + 1).padStart(2, '0')]));
       }
@@ -1533,7 +1534,13 @@
       }).join('');
       els.monthSelect.innerHTML = html;
       const validValues = Array.from(els.monthSelect.options).map(o => o.value);
-      els.monthSelect.value = validValues.includes(cur) ? cur : `ALL:${sortedYears[0]}`;
+      if (cur && validValues.includes(cur)) {
+        els.monthSelect.value = cur;
+      } else if (validValues.includes(todayYm)) {
+        els.monthSelect.value = todayYm;
+      } else {
+        els.monthSelect.value = `ALL:${sortedYears[0]}`;
+      }
       CustomSelectManager.sync(els.monthSelect);
     }
 
@@ -1593,16 +1600,18 @@
         container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13.5px;">데이터가 없습니다.</div>';
         return;
       }
+      const totalVal = entries.reduce((sum, [, c]) => sum + c, 0) || 1;
       const maxVal = entries[0][1] || 1;
       const isResponder = container === els.responderChart;
       const visible = (isResponder && !showAllResponders && entries.length > limit) ? entries.slice(0, limit) : entries;
       let html = visible.map(([label, cnt]) => {
         const pct = Math.max(2, Math.round((cnt / maxVal) * 100));
+        const sharePct = ((cnt / totalVal) * 100).toFixed(1);
         return `
           <div class="bar-row">
             <div class="bar-meta">
               <span>${escapeHtml(label)}</span>
-              <span class="tabular" style="color:var(--muted);">${formatNumber(cnt)}건</span>
+              <span class="tabular" style="color:var(--muted);">${formatNumber(cnt)}건 (${sharePct}%)</span>
             </div>
             <div class="bar-track"><div class="bar-fill ${colorCls}" style="width:${pct}%;"></div></div>
           </div>
@@ -1755,39 +1764,100 @@
           }));
           const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
           const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
-          const xLabels = pts.map((p, i) => (pts.length > 16 && i % 2 !== 0 && i !== pts.length - 1) ? '' : `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${escapeHtml(p.label)}</text>`).join('');
+          const xLabels = pts.map((p, idx) => {
+            if (!isYearMode && pts.length > 16 && idx % 2 !== 0 && idx !== pts.length - 1) return '';
+            return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${escapeHtml(p.label)}</text>`;
+          }).join('');
           const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#0096ff" stroke-width="2" />`).join('');
-          svg.innerHTML = `<defs><linearGradient id="dashAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0096ff" stop-opacity="0.22"/><stop offset="100%" stop-color="#0096ff" stop-opacity="0.01"/></linearGradient></defs>${yGrid}<path d="${areaPath}" fill="url(#dashAreaGrad)"/><path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${xLabels}${dots}`;
+          svg.innerHTML = `
+            <defs>
+              <linearGradient id="dashAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0096ff" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            ${yGrid}
+            <path d="${areaPath}" fill="url(#dashAreaGrad)" />
+            <path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            ${xLabels}
+            <line id="dashGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
+            ${dots}
+            <g id="dashActiveMarker" opacity="0">
+              <circle id="dashActiveHalo" cx="0" cy="0" r="9" fill="#0096ff" fill-opacity="0.18" />
+              <circle id="dashActiveRing" cx="0" cy="0" r="5" fill="#0096ff" stroke="#ffffff" stroke-width="2.2" />
+            </g>
+          `;
+          const guideLine = svg.querySelector('#dashGuideLine');
+          const activeMarker = svg.querySelector('#dashActiveMarker');
+          const activeHalo = svg.querySelector('#dashActiveHalo');
+          const activeRing = svg.querySelector('#dashActiveRing');
           svg.onmousemove = (e) => {
             const rect = svg.getBoundingClientRect();
             const relX = ((e.clientX - rect.left) / rect.width) * W;
-            let closest = pts[0], minDist = Math.abs(relX - closest.x);
+            let closest = pts[0];
+            let minDist = Math.abs(relX - closest.x);
             for (let i = 1; i < pts.length; i++) {
               const d = Math.abs(relX - pts[i].x);
               if (d < minDist) { minDist = d; closest = pts[i]; }
             }
+            guideLine.setAttribute('x1', closest.x.toFixed(1));
+            guideLine.setAttribute('x2', closest.x.toFixed(1));
+            guideLine.setAttribute('opacity', '1');
+            activeHalo.setAttribute('cx', closest.x.toFixed(1));
+            activeHalo.setAttribute('cy', closest.y.toFixed(1));
+            activeRing.setAttribute('cx', closest.x.toFixed(1));
+            activeRing.setAttribute('cy', closest.y.toFixed(1));
+            activeMarker.setAttribute('opacity', '1');
             const rPct = closest.total > 0 ? ((closest.replied / closest.total) * 100).toFixed(1) : '0.0';
-            tooltip.innerHTML = `<div class="chart-tooltip-date">${closest.date}</div><div style="font-weight:800;">문의 ${formatNumber(closest.total)}건 (답변율 ${rPct}%)</div>`;
+            tooltip.innerHTML = `<div class="chart-tooltip-date">${escapeHtml(closest.date)}</div><div style="font-weight:800;font-size:14px;">문의 ${formatNumber(closest.total)}건</div><div style="font-size:12px;color:#cbd5e1;">답변 ${formatNumber(closest.replied)}건 · 미답변 ${formatNumber(closest.total - closest.replied)}건 (${rPct}%)</div>`;
             tooltip.classList.add('show');
-            tooltip.style.left = `${Math.max(85, Math.min(container.clientWidth - 85, (closest.x / W) * rect.width + container.scrollLeft))}px`;
-            tooltip.style.top = `${Math.max(12, (closest.y / H) * rect.height - 10)}px`;
+            const pxX = (closest.x / W) * rect.width + container.scrollLeft;
+            const pxY = (closest.y / H) * rect.height;
+            tooltip.style.left = `${Math.max(90, Math.min(container.clientWidth - 90, pxX))}px`;
+            tooltip.style.top = `${Math.max(12, pxY - 10)}px`;
           };
-          svg.onmouseleave = () => tooltip.classList.remove('show');
+          svg.onmouseleave = () => {
+            guideLine.setAttribute('opacity', '0');
+            activeMarker.setAttribute('opacity', '0');
+            tooltip.classList.remove('show');
+          };
         }
       }
-
-      // 일자별 상세 테이블
+      // 일자별 / 월별 상세 테이블
       if (els.detailTableBody) {
-        const sortedDays = Array.from(dayMap.values()).sort((a, b) => b.date.localeCompare(a.date));
-        if (sortedDays.length === 0) {
+        const detailTitleEl = els.detailTableBody.closest('.card')?.querySelector('.card-title');
+        if (detailTitleEl) {
+          detailTitleEl.textContent = isYearMode ? `${targetYear}년 월별 업무 집계 상세` : '일자별 업무 집계 상세';
+        }
+        let tableRows = [];
+        if (isYearMode) {
+          const ymMap = new Map();
+          dayMap.forEach(d => {
+            const ym = d.date.slice(0, 7);
+            const b = ymMap.get(ym) || { date: ym, label: `${Number(ym.slice(5, 7))}월`, total: 0, replied: 0, resp: new Map(), dev: new Map(), cat: new Map() };
+            b.total += d.total;
+            b.replied += d.replied;
+            d.resp.forEach((v, k) => b.resp.set(k, (b.resp.get(k) || 0) + v));
+            d.dev.forEach((v, k) => b.dev.set(k, (b.dev.get(k) || 0) + v));
+            d.cat.forEach((v, k) => b.cat.set(k, (b.cat.get(k) || 0) + v));
+            ymMap.set(ym, b);
+          });
+          tableRows = Array.from(ymMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+        } else {
+          tableRows = Array.from(dayMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        if (tableRows.length === 0) {
           els.detailTableBody.innerHTML = '<tr><td colspan="8" style="padding:36px;color:var(--muted);">집계된 문의 내역이 없습니다.</td></tr>';
         } else {
-          els.detailTableBody.innerHTML = sortedDays.map(d => {
+          els.detailTableBody.innerHTML = tableRows.map(d => {
             const rPct = d.total > 0 ? ((d.replied / d.total) * 100).toFixed(1) : '0.0';
-            const selCls = selectedDetailDate === d.date ? 'is-selected-row' : '';
+            const selCls = !isYearMode && selectedDetailDate === d.date ? 'is-selected-row' : '';
+            const rowAttr = isYearMode ? '' : `data-select-date="${escapeHtml(d.date)}"`;
+            const displayDate = isYearMode ? `${d.date.slice(0, 4)}년 ${Number(d.date.slice(5, 7))}월` : d.date;
             return `
-              <tr class="is-clickable-row ${selCls}" data-select-date="${escapeHtml(d.date)}">
-                <td style="font-weight:700;">${escapeHtml(d.date)}</td>
+              <tr class="${isYearMode ? '' : 'is-clickable-row'} ${selCls}" ${rowAttr}>
+                <td style="font-weight:700;">${escapeHtml(displayDate)}</td>
                 <td class="tabular">${formatNumber(d.total)}건</td>
                 <td class="tabular">${formatNumber(d.replied)}건</td>
                 <td class="tabular">${formatNumber(d.total - d.replied)}건</td>
