@@ -260,7 +260,7 @@
       transition: background-color 0.12s, color 0.12s, border-color 0.12s;
     }
     .cc-page-btn:hover:not(:disabled) { background-color: var(--canvas); color: var(--ink); }
-    .cc-page-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
+    .cc-page-btn.active { background-color: var(--accent); color: var(--white); border-color: var(--accent); }
     .cc-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* 백업 모달 */
@@ -516,7 +516,7 @@
       gap: 7px; border: 1px solid transparent; white-space: nowrap;
       transition: background-color 0.15s, border-color 0.15s;
     }
-    .btn-primary { background-color: var(--accent); color: #fff; }
+    .btn-primary { background-color: var(--accent); color: var(--white); }
     .btn-primary:hover { background-color: var(--accent-strong); }
     .btn-secondary { background-color: var(--white); color: var(--ink); border-color: var(--line); }
     .btn-secondary:hover { background-color: var(--canvas); }
@@ -541,7 +541,16 @@
     .icon-toggle-btn:hover { background-color: var(--canvas); color: var(--ink); }
     .icon-toggle-btn.is-active {
       background-color: var(--accent);
-      color: #ffffff;
+      color: var(--white);
+    }
+    .icon-toggle-btn.is-active:hover {
+      background-color: var(--accent-strong);
+      color: var(--white);
+    }
+    .icon-toggle-btn.is-active:hover {
+      background-color: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: var(--white);
     }
     .icon-toggle-btn.is-active:hover {
       background-color: var(--accent-strong);
@@ -645,7 +654,7 @@
     .selected-date-chip {
       display: inline-flex; align-items: center; gap: 6px;
       height: 40px; padding: 0 14px; border-radius: 10px;
-      background-color: var(--accent); color: #ffffff;
+      background-color: var(--accent); color: var(--white);
       border: 1px solid var(--accent);
       font-size: 13.5px; font-weight: 700;
       transition: background-color 0.15s, border-color 0.15s;
@@ -655,7 +664,7 @@
       border-color: var(--accent-strong);
     }
     .selected-date-chip button {
-      border: none; background: transparent; color: #ffffff;
+      border: none; background: transparent; color: var(--white);
       font-size: 16px; font-weight: 700; cursor: pointer; line-height: 1; padding: 0 2px;
       opacity: 0.9; transition: opacity 0.15s;
     }
