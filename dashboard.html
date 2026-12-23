@@ -1511,21 +1511,29 @@
     function updateMonthOptions() {
       if (!els.monthSelect) return;
       const cur = els.monthSelect.value || 'ALL';
-      const ymSet = new Set();
+      const yearMap = new Map();
       (records || []).forEach(r => {
         const ed = getEffectiveDate(r);
-        if (ed && ed.length >= 7) ymSet.add(ed.slice(0, 7));
+        if (ed && ed.length >= 7) {
+          const [y, m] = ed.slice(0, 7).split('-');
+          if (!yearMap.has(y)) yearMap.set(y, new Set());
+          yearMap.get(y).add(m);
+        }
       });
-      if (ymSet.size === 0) {
+      if (yearMap.size === 0) {
         const now = new Date();
-        ymSet.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+        const y = String(now.getFullYear());
+        yearMap.set(y, new Set([String(now.getMonth() + 1).padStart(2, '0')]));
       }
-      const sorted = Array.from(ymSet).sort((a, b) => b.localeCompare(a));
-      els.monthSelect.innerHTML = sorted.map(ym => {
-        const [y, m] = ym.split('-');
-        return `<option value="${ym}">${y}년 ${Number(m)}월</option>`;
+      const sortedYears = Array.from(yearMap.keys()).sort((a, b) => b.localeCompare(a));
+      const html = sortedYears.map(y => {
+        const months = Array.from(yearMap.get(y)).sort((a, b) => b.localeCompare(a));
+        const monthOpts = months.map(m => `<option value="${y}-${m}">${y}년 ${Number(m)}월</option>`).join('');
+        return `<option value="ALL:${y}">${y}년 전체 월</option>${monthOpts}`;
       }).join('');
-      els.monthSelect.value = sorted.includes(cur) ? cur : sorted[0];
+      els.monthSelect.innerHTML = html;
+      const validValues = Array.from(els.monthSelect.options).map(o => o.value);
+      els.monthSelect.value = validValues.includes(cur) ? cur : `ALL:${sortedYears[0]}`;
       CustomSelectManager.sync(els.monthSelect);
     }
 
@@ -1615,9 +1623,13 @@
 
     function renderDashboard() {
       const targetYm = els.monthSelect ? els.monthSelect.value : '';
+      const isYearMode = targetYm.startsWith('ALL:');
+      const targetYear = isYearMode ? targetYm.slice(4) : '';
       const monthRows = (records || []).filter(r => {
         const ed = getEffectiveDate(r);
-        return targetYm ? (ed && ed.startsWith(targetYm)) : true;
+        if (!targetYm) return true;
+        if (isYearMode) return ed && ed.startsWith(`${targetYear}-`);
+        return ed && ed.startsWith(targetYm);
       });
       const activeRows = selectedDetailDate
         ? monthRows.filter(r => getEffectiveDate(r) === selectedDetailDate)
@@ -1669,7 +1681,11 @@
         catMap.set(ct, (catMap.get(ct) || 0) + 1);
       });
 
-      if (els.statTotalLabel) els.statTotalLabel.textContent = selectedDetailDate ? `${selectedDetailDate} 문의 개수` : '월 전체 문의 개수';
+      if (els.statTotalLabel) {
+        els.statTotalLabel.textContent = selectedDetailDate
+          ? `${selectedDetailDate} 문의 개수`
+          : (isYearMode ? `${targetYear}년 전체 문의 개수` : '월 전체 문의 개수');
+      }
       if (els.statTotalCount) els.statTotalCount.textContent = `${formatNumber(total)}건`;
       if (els.statTotalSub) els.statTotalSub.textContent = `집계 일수 ${selectedDetailDate ? (total > 0 ? 1 : 0) : dayMap.size}일`;
       if (els.statReplyRate) els.statReplyRate.textContent = `${rate}%`;
@@ -1688,11 +1704,32 @@
       const tooltip = els.chartTooltip;
       const container = els.chartContainer;
       if (svg && tooltip && container) {
-        const series = Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+        const series = [];
+        if (isYearMode) {
+          const ymBucket = new Map();
+          dayMap.forEach(d => {
+            const ym = d.date.slice(0, 7);
+            const cur = ymBucket.get(ym) || { date: ym, label: `${Number(ym.slice(5, 7))}월`, total: 0, replied: 0 };
+            cur.total += d.total;
+            cur.replied += d.replied;
+            ymBucket.set(ym, cur);
+          });
+          for (let m = 1; m <= 12; m++) {
+            const ym = `${targetYear}-${String(m).padStart(2, '0')}`;
+            series.push(ymBucket.get(ym) || { date: ym, label: `${m}월`, total: 0, replied: 0 });
+          }
+        } else {
+          Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date)).forEach(d => {
+            series.push({ ...d, label: `${Number(d.date.slice(8, 10))}일` });
+          });
+        }
         const W = Math.max(880, Math.round(container.clientWidth || 880));
         const H = 270;
         svg.style.width = '100%';
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        if (els.lineChartTitle) {
+          els.lineChartTitle.textContent = isYearMode ? `${targetYear}년 월별 문의량 추이` : '일자별 문의량 추이';
+        }
         if (series.length === 0) {
           svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="#7a8492" font-weight="600">표시할 대시보드 데이터가 없습니다. 하단에서 엑셀을 업로드하거나 공용 데이터를 동기화해 주세요.</text>`;
           svg.onmousemove = null;
@@ -1718,7 +1755,7 @@
           }));
           const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
           const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
-          const xLabels = pts.map((p, i) => (pts.length > 16 && i % 2 !== 0 && i !== pts.length - 1) ? '' : `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${Number(p.date.slice(8, 10))}일</text>`).join('');
+          const xLabels = pts.map((p, i) => (pts.length > 16 && i % 2 !== 0 && i !== pts.length - 1) ? '' : `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${escapeHtml(p.label)}</text>`).join('');
           const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#0096ff" stroke-width="2" />`).join('');
           svg.innerHTML = `<defs><linearGradient id="dashAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0096ff" stop-opacity="0.22"/><stop offset="100%" stop-color="#0096ff" stop-opacity="0.01"/></linearGradient></defs>${yGrid}<path d="${areaPath}" fill="url(#dashAreaGrad)"/><path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${xLabels}${dots}`;
           svg.onmousemove = (e) => {
