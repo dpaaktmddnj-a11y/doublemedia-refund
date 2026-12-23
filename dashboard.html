@@ -1103,7 +1103,7 @@
             <p class="card-subtitle">접수일 최신순 최대 100건까지 표시됩니다. 통합 파일(doublemedia_dashboard_data.xlsx)에 함께 저장·복원됩니다.</p>
           </div>
           <div class="filter-group">
-            <input type="text" id="appealSearchInput" class="sanction-search-input" style="min-width: 220px;" placeholder="접수일, 신청자, 제재 사유, 처리결과 검색...">
+            <input type="text" id="appealSearchInput" class="sanction-search-input" style="min-width: 220px;" placeholder="이의 신청 관련 검색">
           </div>
         </div>
         <div class="table-wrap">
@@ -1216,6 +1216,7 @@
     const APPEAL_STORAGE_KEY = 'doublemedia_cs_appeal_records_v1';
     const APPEAL_HEADERS_KEY = 'doublemedia_cs_appeal_headers_v1';
     const CHECKLIST_STORAGE_KEY = 'doublemedia_cs_checklist_v1';
+    const DASH_ACTIVE_TAB_KEY = 'doublemedia_dash_active_tab_v1';
     const THEME_KEY = 'doublemedia_ui_theme_v1';
     const SHARED_DASHBOARD_EXCEL = './doublemedia_dashboard_data.xlsx';
     const SESSION_SYNC_KEY = 'doublemedia_dash_synced_session_v1';
@@ -2697,18 +2698,22 @@
       });
 
       const tabBtns = Array.from(document.querySelectorAll('.dash-tab-btn'));
-      function switchDashboardTab(targetId) {
+      function switchDashboardTab(targetId, persist = true) {
+        const validTarget = document.getElementById(targetId) ? targetId : 'panelDashboard';
         tabBtns.forEach(btn => {
-          const isActive = btn.dataset.tab === targetId;
+          const isActive = btn.dataset.tab === validTarget;
           btn.classList.toggle('is-active', isActive);
           btn.setAttribute('aria-selected', String(isActive));
         });
         document.querySelectorAll('.tab-panel').forEach(p => {
-          p.classList.toggle('is-active', p.id === targetId);
+          p.classList.toggle('is-active', p.id === validTarget);
         });
-        if (targetId === 'panelDashboard') renderDashboard();
-        if (targetId === 'panelAppeal') renderAppealDashboard();
-        if (targetId === 'panelChecklist') renderChecklist();
+        if (persist) {
+          try { sessionStorage.setItem(DASH_ACTIVE_TAB_KEY, validTarget); } catch (e) {}
+        }
+        if (validTarget === 'panelDashboard') renderDashboard();
+        if (validTarget === 'panelAppeal') renderAppealDashboard();
+        if (validTarget === 'panelChecklist') renderChecklist();
       }
       tabBtns.forEach(btn => {
         btn.addEventListener('click', () => switchDashboardTab(btn.dataset.tab));
@@ -2750,6 +2755,14 @@
       updateAppealMonthOptions();
       renderAppealDashboard();
       renderChecklist();
+
+      // 새로고침(F5) 시 마지막으로 선택했던 대시보드 탭 복원
+      try {
+        const savedTab = sessionStorage.getItem(DASH_ACTIVE_TAB_KEY);
+        if (savedTab && document.getElementById(savedTab)) {
+          switchDashboardTab(savedTab, false);
+        }
+      } catch (e) {}
 
       // 체크리스트 이벤트
       const newChkInput = document.getElementById('newChecklistInput');
