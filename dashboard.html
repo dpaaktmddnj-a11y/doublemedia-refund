@@ -217,7 +217,28 @@
     .hl-badge-navy { background: linear-gradient(transparent 32%, #e0e7ff 32% 92%, transparent 92%); color: #1e3a8a; }
     .hl-badge-red { background: linear-gradient(transparent 32%, #fee2e2 32% 92%, transparent 92%); color: #991b1b; }
     .hl-badge-stone { background: linear-gradient(transparent 32%, #e7e5e4 32% 92%, transparent 92%); color: #44403c; }
-    html[data-theme="dark"] .hl-badge { opacity: 0.92; }
+
+    /* 다크 모드 형광펜 배지 (고객센터 어드민 기준 통일) */
+    html[data-theme="dark"] .hl-badge-blue { background: linear-gradient(transparent 32%, rgba(56, 168, 255, 0.25) 32% 92%, transparent 92%); color: #79c0ff; }
+    html[data-theme="dark"] .hl-badge-green,
+    html[data-theme="dark"] .hl-badge-emerald { background: linear-gradient(transparent 32%, rgba(63, 185, 80, 0.24) 32% 92%, transparent 92%); color: #7ee787; }
+    html[data-theme="dark"] .hl-badge-orange { background: linear-gradient(transparent 32%, rgba(240, 136, 62, 0.24) 32% 92%, transparent 92%); color: #ffa657; }
+    html[data-theme="dark"] .hl-badge-yellow,
+    html[data-theme="dark"] .hl-badge-amber { background: linear-gradient(transparent 32%, rgba(210, 153, 34, 0.28) 32% 92%, transparent 92%); color: #e3b341; }
+    html[data-theme="dark"] .hl-badge-coral,
+    html[data-theme="dark"] .hl-badge-red,
+    html[data-theme="dark"] .hl-badge-rose { background: linear-gradient(transparent 32%, rgba(248, 81, 73, 0.24) 32% 92%, transparent 92%); color: #ffa198; }
+    html[data-theme="dark"] .hl-badge-purple,
+    html[data-theme="dark"] .hl-badge-violet { background: linear-gradient(transparent 32%, rgba(163, 113, 247, 0.24) 32% 92%, transparent 92%); color: #d2a8ff; }
+    html[data-theme="dark"] .hl-badge-teal,
+    html[data-theme="dark"] .hl-badge-cyan { background: linear-gradient(transparent 32%, rgba(45, 212, 191, 0.22) 32% 92%, transparent 92%); color: #56d4dd; }
+    html[data-theme="dark"] .hl-badge-pink,
+    html[data-theme="dark"] .hl-badge-fuchsia { background: linear-gradient(transparent 32%, rgba(244, 114, 182, 0.24) 32% 92%, transparent 92%); color: #f778ba; }
+    html[data-theme="dark"] .hl-badge-indigo,
+    html[data-theme="dark"] .hl-badge-navy { background: linear-gradient(transparent 32%, rgba(129, 140, 248, 0.24) 32% 92%, transparent 92%); color: #a5b4fc; }
+    html[data-theme="dark"] .hl-badge-lime { background: linear-gradient(transparent 32%, rgba(163, 230, 53, 0.22) 32% 92%, transparent 92%); color: #a3e635; }
+    html[data-theme="dark"] .hl-badge-sky { background: linear-gradient(transparent 32%, rgba(56, 189, 248, 0.24) 32% 92%, transparent 92%); color: #7dd3fc; }
+    html[data-theme="dark"] .hl-badge-stone { background: linear-gradient(transparent 32%, rgba(173, 186, 199, 0.18) 32% 92%, transparent 92%); color: #adbac7; }
 
     .btn-pin-sanction {
       height: 32px;
@@ -300,7 +321,6 @@
     .sanction-title {
       font-size: 15px;
       font-weight: 800;
-      color: var(--ink);
       line-height: 1.5;
     }
     .sanction-body {
