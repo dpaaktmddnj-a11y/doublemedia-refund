@@ -2250,7 +2250,7 @@
     function getAppealResultBadgeClass(val) {
       const s = String(val || '').replace(/\s+/g, '');
       if (s.includes('해지불가')) return 'hl-badge-red';
-      if (s.includes('정지변경')) return 'hl-badge-blue';
+      if (s.includes('정지변경') || s.includes('정지로변경') || (s.includes('정지') && s.includes('변경'))) return 'hl-badge-blue';
       if (s.includes('정지해지')) return 'hl-badge-green';
       if (s.includes('보류')) return 'hl-badge-yellow';
       return 'hl-badge-stone';
