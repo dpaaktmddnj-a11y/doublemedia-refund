@@ -723,6 +723,7 @@
         <nav class="dash-tabs" role="tablist" aria-label="대시보드 메뉴">
           <button type="button" class="dash-tab-btn is-active" id="tabBtnDashboard" data-tab="panelDashboard" role="tab" aria-selected="true">고객센터 대시보드</button>
           <button type="button" class="dash-tab-btn" id="tabBtnSanction" data-tab="panelSanction" role="tab" aria-selected="false">제재 코드</button>
+          <button type="button" class="dash-tab-btn" id="tabBtnAppeal" data-tab="panelAppeal" role="tab" aria-selected="false">이의 신청</button>
         </nav>
       </div>
 
@@ -933,7 +934,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
           <div>
             <div style="font-size: 14px; font-weight: 800; color: var(--ink);">제재코드 엑셀 업로드</div>
-            <div style="font-size: 12px; color: var(--muted);">'제재 안내멘트 모음.xlsx' 파일을 올리면 검색 목록과 통합 공용 파일(doublemedia_dashboard_data.xlsx)에 반영돼요.</div>
+            <div class="field-help" style="font-size: 12px; color: var(--muted);">'제재 안내멘트 모음.xlsx' 파일을 올리면 검색 목록과 통합 공용 파일(doublemedia_dashboard_data.xlsx)에 반영돼요.</div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <select id="sanctionImportModeSelect" class="select" aria-label="제재코드 엑셀 업로드 반영 방식">
@@ -942,6 +943,97 @@
             </select>
             <input type="file" id="sanctionExcelFileInput" accept=".xlsx,.xls,.csv" style="display: none;">
             <button type="button" class="btn btn-primary" id="btnUploadSanctionExcel" style="height: 38px; font-size: 13px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              엑셀 업로드 (.xlsx)
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 이의 신청 대시보드 탭 -->
+    <div id="panelAppeal" class="tab-panel">
+      <!-- 상단 KPI 요약 카드 3종 -->
+      <section class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label" id="appealStatTotalLabel">총 접수 건수</div>
+          <div class="stat-value accent" id="appealStatTotalCount">0건</div>
+          <div class="stat-sub" id="appealStatTotalSub">집계 기간 내 전체 이의 신청 건수</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">해지불가 (비율)</div>
+          <div class="stat-value" id="appealStatRejectRate" style="color: var(--coral);">0.0%</div>
+          <div class="stat-sub" id="appealStatRejectSub">해지불가 0건 · 그 외 0건</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">최다 처리 결과 / 주요 구분</div>
+          <div class="stat-value" id="appealStatTopSummary">-</div>
+          <div class="stat-sub" id="appealStatTopSub">엑셀 업로드 시 자동 집계됩니다</div>
+        </div>
+      </section>
+
+      <!-- 월간 접수 건수 꺾은선 그래프 -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="appealLineChartTitle">월간 이의 신청 접수 추이</h2>
+            <p class="card-subtitle">접수일(B열) 기준으로 전체 월별 총 접수 건수와 해지불가 건수·비율을 확인할 수 있어요.</p>
+          </div>
+          <div class="filter-group">
+            <select id="appealMonthSelect" class="select" aria-label="이의 신청 조회 연도 선택"></select>
+            <button type="button" class="btn btn-primary" id="btnExportAllFromAppeal">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              엑셀 다운로드 (.xlsx)
+            </button>
+          </div>
+        </div>
+        <div class="chart-container" id="appealChartContainer">
+          <svg id="appealLineChartSvg" class="chart-svg" viewBox="0 0 880 270" role="img" aria-label="이의 신청 접수 추이 꺾은선 그래프"></svg>
+          <div id="appealChartTooltip" class="chart-tooltip"></div>
+        </div>
+      </section>
+
+      <!-- 이의 신청 상세 내역 테이블 (B, C, D, G, H, L열) -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">이의 신청 상세 내역 (<span id="appealTableCountBadge">0</span>건)</h2>
+            <p class="card-subtitle">고정 열 매핑: 접수일 · 구분 · 신청자 · 사유 · 처리내용 · 처리결과 (N열 제외)</p>
+          </div>
+          <div class="filter-group">
+            <input type="text" id="appealSearchInput" class="sanction-search-input" style="min-width: 240px; font-family: inherit;" placeholder="키워드 검색...">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table style="font-family: inherit;">
+            <thead id="appealTableHead">
+              <tr>
+                <th>접수일</th>
+                <th>구분</th>
+                <th>신청자</th>
+                <th>사유</th>
+                <th>처리내용</th>
+                <th>처리결과</th>
+              </tr>
+            </thead>
+            <tbody id="appealTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 하단 이의 신청 엑셀 업로드 영역 -->
+        <div style="height: 1px; background-color: var(--line); margin: 20px 0 16px;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 14px; font-weight: 800; color: var(--ink);">이의 신청 내역 엑셀 업로드</div>
+            <div style="font-size: 12px; color: var(--muted);">'통합 문서1.xlsx' 등 접수일(B)·구분(C)·신청자(D)·사유(G)·처리내용(H)·처리결과(L) 열이 포함된 엑셀 파일을 올리면 자동 반영돼요.</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <select id="appealImportModeSelect" class="select" aria-label="이의 신청 엑셀 업로드 반영 방식">
+              <option value="replace">기존 내역 덮어쓰기</option>
+              <option value="append">기존 내역에 추가하기</option>
+            </select>
+            <input type="file" id="appealExcelFileInput" accept=".xlsx,.xls,.csv" style="display: none;">
+            <button type="button" class="btn btn-primary" id="btnUploadAppealExcel" style="height: 38px; font-size: 13px;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
               엑셀 업로드 (.xlsx)
             </button>
@@ -987,6 +1079,8 @@
     const STORAGE_KEY = 'doublemedia_cs_dashboard_records_v1';
     const SANCTION_STORAGE_KEY = 'doublemedia_cs_sanction_codes_v1';
     const SANCTION_PINNED_KEY = 'doublemedia_cs_sanction_pinned_v1';
+    const APPEAL_STORAGE_KEY = 'doublemedia_cs_appeal_records_v1';
+    const APPEAL_HEADERS_KEY = 'doublemedia_cs_appeal_headers_v1';
     const THEME_KEY = 'doublemedia_ui_theme_v1';
     const SHARED_DASHBOARD_EXCEL = './doublemedia_dashboard_data.xlsx';
     const SESSION_SYNC_KEY = 'doublemedia_dash_synced_session_v1';
@@ -994,6 +1088,8 @@
 
     let records = [];
     let sanctionItems = [];
+    let appealRecords = [];
+    let appealHeaders = ['접수일', '구분', '신청자', '사유', '처리내용', '처리결과'];
     let sanctionPage = 1;
     let editingSanctionId = null;
     let showAllResponders = false;
@@ -1747,6 +1843,17 @@
       wsSanction['!cols'] = [{ wch: 12 }, { wch: 16 }, { wch: 30 }, { wch: 70 }];
       XLSX.utils.book_append_sheet(wb, wsSanction, '제재코드');
 
+      // 3) 이의신청 시트 (B, C, D, G, H, L열 · N열 제외)
+      const aHeader = (appealHeaders && appealHeaders.length === 6)
+        ? appealHeaders
+        : ['접수일', '구분', '신청자', '사유', '처리내용', '처리결과'];
+      const aRows = (appealRecords || []).map(a => [
+        a.colB || '', a.colC || '', a.colD || '', a.colG || '', a.colH || '', a.colL || ''
+      ]);
+      const wsAppeal = XLSX.utils.aoa_to_sheet([aHeader, ...aRows]);
+      wsAppeal['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 22 }, { wch: 22 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsAppeal, '이의신청');
+
       const fileName = 'doublemedia_dashboard_data.xlsx';
       XLSX.writeFile(wb, fileName);
       showToast(`통합 파일(${fileName}) 다운로드를 시작했어요.`);
@@ -2075,7 +2182,427 @@
             renderSanctionList();
           }
         }
+
+        // 3) 이의신청 시트 로드
+        const appealSheetName = wb.SheetNames.find(n => n.includes('이의') || n.includes('신청'));
+        if (appealSheetName && appealSheetName !== dashSheetName && appealSheetName !== sanctionSheetName) {
+          const wsA = wb.Sheets[appealSheetName];
+          const aRows = XLSX.utils.sheet_to_json(wsA, { header: 1, defval: '', raw: true });
+          const parsedA = parseAppealRows(aRows, true);
+          if (parsedA.records.length > 0) {
+            appealRecords = parsedA.records;
+            appealHeaders = parsedA.headers;
+            saveAppealRecords(appealRecords, appealHeaders);
+            updateAppealMonthOptions();
+            renderAppealDashboard();
+          }
+        }
       } catch (e) {}
+    }
+
+    /* 이의 신청 (B, C, D, G, H, L, N열) 저장·파싱·렌더링 */
+    function loadAppealRecords() {
+      try {
+        const raw = localStorage.getItem(APPEAL_STORAGE_KEY);
+        const hRaw = localStorage.getItem(APPEAL_HEADERS_KEY);
+        if (hRaw) {
+          const ph = JSON.parse(hRaw);
+          if (Array.isArray(ph) && ph.length === 7) appealHeaders = ph;
+        }
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    /* 이의 신청 (B, C, D, G, H, L열 · N열 제외) 저장·파싱·렌더링 */
+    function loadAppealRecords() {
+      try {
+        const raw = localStorage.getItem(APPEAL_STORAGE_KEY);
+        const hRaw = localStorage.getItem(APPEAL_HEADERS_KEY);
+        if (hRaw) {
+          const ph = JSON.parse(hRaw);
+          if (Array.isArray(ph) && ph.length === 6) appealHeaders = ph;
+        }
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    function saveAppealRecords(list, headers) {
+      try {
+        localStorage.setItem(APPEAL_STORAGE_KEY, JSON.stringify(list));
+        if (Array.isArray(headers) && headers.length === 6) {
+          localStorage.setItem(APPEAL_HEADERS_KEY, JSON.stringify(headers));
+        }
+      } catch (e) {}
+    }
+    function extractAppealDate(item) {
+      // 꺾은선 그래프 및 기간 집계는 접수일(B열) 기준 고정
+      const raw = item.colB;
+      const dt = normalizeDateTime(raw);
+      if (dt && dt.date) return dt.date;
+      const s = String(raw ?? '').trim();
+      // 공백 포함 날짜 (예: 2026. 12. 23 / 2026-12-23 / 2026/12/23)
+      const fullSpaced = s.match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
+      if (fullSpaced) {
+        return `${fullSpaced[1]}-${String(fullSpaced[2]).padStart(2, '0')}-${String(fullSpaced[3]).padStart(2, '0')}`;
+      }
+      // YY.MM.DD / YY-MM-DD / YY/MM/DD 형식 대응 (예: 26.12.23 -> 2026-12-23)
+      const shortMatch = s.match(/^(\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
+      if (shortMatch) {
+        return `20${shortMatch[1]}-${String(shortMatch[2]).padStart(2, '0')}-${String(shortMatch[3]).padStart(2, '0')}`;
+      }
+      // MM/DD 또는 MM.DD 형식 대응 (연도 생략 시 현재 연도 보정)
+      const mdMatch = s.match(/^(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
+      if (mdMatch) {
+        const y = new Date().getFullYear();
+        return `${y}-${String(mdMatch[1]).padStart(2, '0')}-${String(mdMatch[2]).padStart(2, '0')}`;
+      }
+      return '';
+    }
+    function getAppealResultHighlightClass(val) {
+      const s = String(val ?? '').replace(/\s+/g, '');
+      if (!s) return '';
+      if (s.includes('해지불가')) return 'hl-badge-red';
+      if (s.includes('정지변경')) return 'hl-badge-blue';
+      if (s.includes('정지해지')) return 'hl-badge-green';
+      if (s.includes('보류')) return 'hl-badge-yellow';
+      return 'hl-badge-stone';
+    }
+    function getAppealPeriodHighlightClass(val) {
+      const s = String(val ?? '').replace(/\s+/g, '');
+      if (!s) return '';
+      if (s.includes('영구')) return 'hl-badge-red';
+      return 'hl-badge-blue';
+    }
+    function formatAppealDateWithDow(item) {
+      const d = extractAppealDate(item);
+      if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+        return { text: item.colB || '', style: '' };
+      }
+      const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const dow = dowNames[new Date(`${d}T00:00:00`).getDay()] || '';
+      const style = dow === '일' ? 'color:var(--coral);' : (dow === '토' ? 'color:var(--accent-text);' : '');
+      return { text: `${d} (${dow})`, style };
+    }
+    function formatAppealCell(val) {
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return normalizeDateTime(val)?.date || '';
+      }
+      if (typeof val === 'number' && val > 25000 && val < 90000) {
+        return normalizeDateTime(val)?.date || String(val);
+      }
+      return String(val ?? '').trim();
+    }
+    function parseAppealRows(rows, isCompactShared = false) {
+      const fallbackLabels = ['접수일', '구분', '신청자', '사유', '처리내용', '처리결과'];
+      if (!Array.isArray(rows) || rows.length < 2) {
+        return { headers: fallbackLabels, records: [] };
+      }
+      const headerRow = Array.isArray(rows[0]) ? rows[0] : [];
+      const is6ColShared = isCompactShared || (headerRow.length > 0 && headerRow.length <= 7);
+      // 원본 엑셀 열 인덱스: B=1, C=2, D=3, G=6, H=7, L=11 (N열 제외)
+      let idxs = is6ColShared ? [0, 1, 2, 3, 4, 5] : [1, 2, 3, 6, 7, 11];
+      // 헤더 행에 '접수일'이 명시되어 있으면 해당 열을 colB(접수일)로 확실히 매핑
+      const receiptIdx = headerRow.findIndex(h => String(h ?? '').replace(/\s+/g, '').includes('접수일'));
+      if (receiptIdx !== -1 && receiptIdx !== idxs[0]) {
+        idxs = [receiptIdx, ...idxs.slice(1)];
+      }
+      const headers = idxs.map((colIdx, i) => String(headerRow[colIdx] ?? '').trim() || fallbackLabels[i]);
+
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!Array.isArray(r)) continue;
+        const vals = idxs.map(colIdx => formatAppealCell(r[colIdx]));
+        if (vals.every(v => v === '')) continue;
+        out.push({
+          colB: vals[0],
+          colC: vals[1],
+          colD: vals[2],
+          colG: vals[3],
+          colH: vals[4],
+          colL: vals[5]
+        });
+      }
+      return { headers, records: out };
+    }
+    function isAppealRejectItem(item) {
+      const joined = `${item.colB} ${item.colC} ${item.colD} ${item.colG} ${item.colH} ${item.colL}`.replace(/\s+/g, '');
+      return joined.includes('해지불가');
+    }
+    function updateAppealMonthOptions() {
+      const sel = document.getElementById('appealMonthSelect');
+      if (!sel) return;
+      const cur = sel.value || '';
+      const yearSet = new Set();
+      appealRecords.forEach(item => {
+        const d = extractAppealDate(item);
+        if (d && d.length >= 4) yearSet.add(d.slice(0, 4));
+      });
+      if (yearSet.size === 0) yearSet.add(String(new Date().getFullYear()));
+      const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+
+      // 전체 연도 + 연도별 전체 월 선택
+      sel.innerHTML = `<option value="ALL">전체 기간 (월별)</option>` +
+        sortedYears.map(y => `<option value="ALL:${y}">${y}년 전체 월</option>`).join('');
+      const valid = new Set(Array.from(sel.options).map(o => o.value));
+      sel.value = (cur && valid.has(cur)) ? cur : (sortedYears.length === 1 ? `ALL:${sortedYears[0]}` : 'ALL');
+      CustomSelectManager.sync(sel);
+    }
+    function renderAppealLineChart(series, isYearlyMode = true) {
+      const svg = document.getElementById('appealLineChartSvg');
+      const tooltip = document.getElementById('appealChartTooltip');
+      const container = document.getElementById('appealChartContainer');
+      if (!svg || !tooltip || !container) return;
+      tooltip.classList.remove('show');
+      svg.onmousemove = null;
+      svg.onmouseleave = null;
+
+      const W = Math.max(880, Math.round(container.clientWidth || 880));
+      const H = 270;
+      svg.style.width = '100%';
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const padL = 52, padR = 32, padT = 26, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      if (!series || series.length === 0) {
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="#7a8492" font-weight="600">표시할 이의 신청 데이터가 없습니다.</text>`;
+        return;
+      }
+
+      const rawMax = Math.max(10, ...series.map(s => s.total));
+      const stepUnit = rawMax <= 20 ? 5 : rawMax <= 50 ? 10 : Math.ceil(rawMax / 50) * 10;
+      const stepCount = Math.max(2, Math.ceil(rawMax / stepUnit));
+      const maxVal = stepCount * stepUnit;
+
+      const yGridHtml = [];
+      for (let i = 0; i <= stepCount; i++) {
+        const y = padT + plotH - (i / stepCount) * plotH;
+        yGridHtml.push(`
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e6e9ee" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
+          <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#7a8492" font-weight="600">${formatNumber(i * stepUnit)}건</text>
+        `);
+      }
+
+      const n = series.length;
+      const points = series.map((s, idx) => ({
+        ...s,
+        x: n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW,
+        y: padT + plotH - (s.total / maxVal) * plotH
+      }));
+      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+      const xLabels = points.map((p, i) => {
+        if (!isYearlyMode && points.length > 16 && i % 2 !== 0 && i !== points.length - 1) return '';
+        const lbl = isYearlyMode ? `${Number(p.key.slice(5, 7))}월` : p.key.slice(5);
+        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${lbl}</text>`;
+      }).join('');
+      const dots = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="#0096ff" stroke-width="2" />`).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="appealAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${yGridHtml.join('')}
+        <path d="${areaPath}" fill="url(#appealAreaGrad)" />
+        <path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        ${xLabels}
+        <line id="appealGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
+        ${dots}
+        <g id="appealActiveMarker" opacity="0">
+          <circle id="appealActiveHalo" cx="0" cy="0" r="9" fill="#0096ff" fill-opacity="0.18" />
+          <circle id="appealActiveRing" cx="0" cy="0" r="5" fill="#0096ff" stroke="#ffffff" stroke-width="2.2" />
+        </g>
+      `;
+
+      const guideLine = svg.querySelector('#appealGuideLine');
+      const activeMarker = svg.querySelector('#appealActiveMarker');
+      const activeHalo = svg.querySelector('#appealActiveHalo');
+      const activeRing = svg.querySelector('#appealActiveRing');
+
+      svg.onmousemove = (e) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * W;
+        let closest = points[0];
+        let minDist = Math.abs(relX - closest.x);
+        for (let i = 1; i < points.length; i++) {
+          const d = Math.abs(relX - points[i].x);
+          if (d < minDist) { minDist = d; closest = points[i]; }
+        }
+        guideLine.setAttribute('x1', closest.x.toFixed(1));
+        guideLine.setAttribute('x2', closest.x.toFixed(1));
+        guideLine.setAttribute('opacity', '1');
+        activeHalo.setAttribute('cx', closest.x.toFixed(1));
+        activeHalo.setAttribute('cy', closest.y.toFixed(1));
+        activeRing.setAttribute('cx', closest.x.toFixed(1));
+        activeRing.setAttribute('cy', closest.y.toFixed(1));
+        activeMarker.setAttribute('opacity', '1');
+
+        const rejRate = closest.total > 0 ? ((closest.reject / closest.total) * 100).toFixed(1) : '0.0';
+        const tipTitle = isYearlyMode ? `${closest.key.slice(0, 4)}년 ${Number(closest.key.slice(5, 7))}월` : closest.key;
+        tooltip.innerHTML = `
+          <div class="chart-tooltip-date">${tipTitle}</div>
+          <div style="font-weight:800;font-size:14px;">총 접수 ${formatNumber(closest.total)}건</div>
+          <div style="font-size:12px;color:#cbd5e1;">해지불가 ${formatNumber(closest.reject)}건 (${rejRate}%)</div>
+        `;
+        tooltip.classList.add('show');
+
+        const pxX = (closest.x / W) * rect.width + container.scrollLeft;
+        const pxY = (closest.y / H) * rect.height;
+        const tipW = tooltip.offsetWidth || 180;
+        let leftPos = pxX;
+        leftPos = Math.max(tipW / 2 + 10, Math.min(container.clientWidth - tipW / 2 - 10, leftPos));
+        tooltip.style.transform = pxY - 84 < 8 ? 'translate(-50%, 12px)' : 'translate(-50%, -100%)';
+        tooltip.style.top = pxY - 84 < 8 ? `${pxY}px` : `${pxY - 10}px`;
+        tooltip.style.left = `${leftPos}px`;
+      };
+      svg.onmouseleave = () => {
+        guideLine.setAttribute('opacity', '0');
+        activeMarker.setAttribute('opacity', '0');
+        tooltip.classList.remove('show');
+      };
+    }
+    function renderAppealDashboard() {
+      const sel = document.getElementById('appealMonthSelect');
+      const searchEl = document.getElementById('appealSearchInput');
+      const headEl = document.getElementById('appealTableHead');
+      const bodyEl = document.getElementById('appealTableBody');
+      if (!bodyEl) return;
+
+      const selVal = sel ? sel.value || 'ALL' : 'ALL';
+      const isSpecificYear = selVal.startsWith('ALL:');
+      const targetYear = isSpecificYear ? selVal.slice(4) : '';
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+      const periodFiltered = !isSpecificYear
+        ? appealRecords
+        : appealRecords.filter(item => {
+            const d = extractAppealDate(item);
+            return !d || d.startsWith(`${targetYear}-`);
+          });
+
+      const rejectCount = periodFiltered.filter(isAppealRejectItem).length;
+      const totalCount = periodFiltered.length;
+      const rejectRate = totalCount > 0 ? ((rejectCount / totalCount) * 100).toFixed(1) : '0.0';
+
+      const resultMap = new Map();
+      const groupMap = new Map();
+      if (isSpecificYear) {
+        // 선택 연도의 1월~12월을 기본 슬롯으로 미리 생성
+        for (let m = 1; m <= 12; m++) {
+          const mk = `${targetYear}-${String(m).padStart(2, '0')}`;
+          groupMap.set(mk, { key: mk, total: 0, reject: 0 });
+        }
+      }
+      periodFiltered.forEach(item => {
+        const resKey = (item.colL || item.colH || '').trim();
+        if (resKey) resultMap.set(resKey, (resultMap.get(resKey) || 0) + 1);
+        const d = extractAppealDate(item);
+        if (!d) return;
+        if (isSpecificYear && !d.startsWith(`${targetYear}-`)) return;
+        const bucketKey = d.slice(0, 7);
+        if (!groupMap.has(bucketKey)) groupMap.set(bucketKey, { key: bucketKey, total: 0, reject: 0 });
+        const b = groupMap.get(bucketKey);
+        b.total += 1;
+        if (isAppealRejectItem(item)) b.reject += 1;
+      });
+
+      document.getElementById('appealStatTotalCount').textContent = `${formatNumber(totalCount)}건`;
+      document.getElementById('appealStatTotalSub').textContent = isSpecificYear
+        ? `${targetYear}년 전체 접수 건수 (접수일 B열 기준)`
+        : '전체 기간 접수 건수 (접수일 B열 기준)';
+      document.getElementById('appealStatRejectRate').textContent = `${rejectRate}%`;
+      document.getElementById('appealStatRejectSub').textContent = `해지불가 ${formatNumber(rejectCount)}건 · 그 외 ${formatNumber(totalCount - rejectCount)}건`;
+      const topResult = getTopKey(resultMap);
+      document.getElementById('appealStatTopSummary').textContent = topResult;
+      document.getElementById('appealStatTopSub').textContent = totalCount > 0 ? `전체 ${resultMap.size}개 유형 집계됨` : '엑셀 업로드 시 자동 집계됩니다';
+
+      const series = Array.from(groupMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+      const titleEl = document.getElementById('appealLineChartTitle');
+      if (titleEl) {
+        titleEl.textContent = isSpecificYear
+          ? `${targetYear}년 월간 이의 신청 접수 추이`
+          : '전체 기간 월간 이의 신청 접수 추이';
+      }
+      renderAppealLineChart(series, true);
+
+      if (headEl) {
+        headEl.innerHTML = `<tr>${appealHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+      }
+      const tableFiltered = !q ? periodFiltered : periodFiltered.filter(item =>
+        `${item.colB} ${item.colC} ${item.colD} ${item.colG} ${item.colH} ${item.colL}`.toLowerCase().includes(q)
+      );
+      // 접수일(B열) 기준 최신순 정렬 후 최대 100건 표기 (12월 최신 건이 최상단에 보이도록 보장)
+      const sortedTable = [...tableFiltered].sort((a, b) => {
+        const da = extractAppealDate(a) || a.colB || '';
+        const db = extractAppealDate(b) || b.colB || '';
+        return db.localeCompare(da);
+      });
+      const countBadge = document.getElementById('appealTableCountBadge');
+      if (countBadge) countBadge.textContent = formatNumber(sortedTable.length);
+
+      const periodColIdx = appealHeaders.findIndex(h => String(h ?? '').replace(/\s+/g, '').includes('기간'));
+      const reasonColIdx = appealHeaders.findIndex(h => String(h ?? '').replace(/\s+/g, '').includes('사유'));
+      const keys = ['colB', 'colC', 'colD', 'colG', 'colH', 'colL'];
+
+      bodyEl.innerHTML = sortedTable.slice(0, 100).map(item => {
+        const dateInfo = formatAppealDateWithDow(item);
+        const cellsHtml = keys.map((k, idx) => {
+          const val = item[k] || '';
+          if (idx === 0) {
+            return `<td style="font-weight:700;${dateInfo.style}">${escapeHtml(dateInfo.text)}</td>`;
+          }
+          if (idx === periodColIdx && val) {
+            const pCls = getAppealPeriodHighlightClass(val);
+            return `<td><span class="hl-badge ${pCls}">${escapeHtml(val)}</span></td>`;
+          }
+          if (idx === reasonColIdx) {
+            return `<td style="font-weight:700;">${escapeHtml(val)}</td>`;
+          }
+          if (idx === 5 && val) {
+            const resCls = getAppealResultHighlightClass(val);
+            return `<td><span class="hl-badge ${resCls}">${escapeHtml(val)}</span></td>`;
+          }
+          return `<td>${escapeHtml(val)}</td>`;
+        }).join('');
+        return `<tr>${cellsHtml}</tr>`;
+      }).join('');
+    }
+    function handleUploadAppealExcel(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
+          const sheetName = wb.SheetNames.find(n => n.includes('이의') || n.includes('신청')) || wb.SheetNames[0];
+          const ws = wb.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+          const parsed = parseAppealRows(rows, false);
+          if (parsed.records.length === 0) {
+            showToast('유효한 이의 신청 데이터 행을 찾지 못했습니다.');
+            return;
+          }
+          const mode = document.getElementById('appealImportModeSelect')?.value || 'replace';
+          appealRecords = mode === 'replace' ? parsed.records : [...parsed.records, ...appealRecords];
+          appealHeaders = parsed.headers;
+          saveAppealRecords(appealRecords, appealHeaders);
+          updateAppealMonthOptions();
+          renderAppealDashboard();
+          showToast(`이의 신청 ${formatNumber(parsed.records.length)}건을 반영했습니다.`);
+        } catch (err) {
+          console.error(err);
+          showToast('이의 신청 엑셀 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function init() {
@@ -2123,6 +2650,7 @@
           p.classList.toggle('is-active', p.id === targetId);
         });
         if (targetId === 'panelDashboard') renderDashboard();
+        if (targetId === 'panelAppeal') renderAppealDashboard();
       }
       tabBtns.forEach(btn => {
         btn.addEventListener('click', () => switchDashboardTab(btn.dataset.tab));
@@ -2144,17 +2672,34 @@
 
       records = loadRecords();
       sanctionItems = loadSanctionItems();
+      appealRecords = loadAppealRecords();
       CustomSelectManager.enhance(els.monthSelect);
       if (els.importModeSelect) CustomSelectManager.enhance(els.importModeSelect);
       const sCatSel = document.getElementById('sanctionCategoryFilter');
       const sModeSel = document.getElementById('sanctionImportModeSelect');
+      const aMonthSel = document.getElementById('appealMonthSelect');
+      const aModeSel = document.getElementById('appealImportModeSelect');
       if (sCatSel) CustomSelectManager.enhance(sCatSel);
       if (sModeSel) CustomSelectManager.enhance(sModeSel);
+      if (aMonthSel) CustomSelectManager.enhance(aMonthSel);
+      if (aModeSel) CustomSelectManager.enhance(aModeSel);
 
       updateMonthOptions();
       renderDashboard();
       updateSanctionCategoryOptions();
       renderSanctionList();
+      updateAppealMonthOptions();
+      renderAppealDashboard();
+
+      // 이의 신청 이벤트
+      document.getElementById('appealMonthSelect')?.addEventListener('change', renderAppealDashboard);
+      document.getElementById('appealSearchInput')?.addEventListener('input', renderAppealDashboard);
+      document.getElementById('btnExportAllFromAppeal')?.addEventListener('click', exportExcel);
+      const aFileInput = document.getElementById('appealExcelFileInput');
+      document.getElementById('btnUploadAppealExcel')?.addEventListener('click', () => aFileInput?.click());
+      aFileInput?.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) { handleUploadAppealExcel(e.target.files[0]); e.target.value = ''; }
+      });
 
       // 제재코드 이벤트
       document.getElementById('btnExportAllDashboard')?.addEventListener('click', exportExcel);
