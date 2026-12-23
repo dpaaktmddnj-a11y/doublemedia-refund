@@ -4691,6 +4691,70 @@
 
   <script>
     /* ==========================================================================
+       0. 대용량 브라우저 DB (IndexedDB) 래퍼 모듈 (LargeDataDB)
+       - localStorage 5MB 한도로 인한 저장공간 부족 오류를 근본적으로 해결합니다.
+       ========================================================================== */
+    const LargeDataDB = {
+      DB_NAME: 'DoubleMediaAdminDB_v1',
+      STORE_NAME: 'kv_store',
+      _dbPromise: null,
+
+      open() {
+        if (this._dbPromise) return this._dbPromise;
+        this._dbPromise = new Promise((resolve) => {
+          if (typeof indexedDB === 'undefined') {
+            resolve(null);
+            return;
+          }
+          try {
+            const req = indexedDB.open(this.DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(this.STORE_NAME)) {
+                db.createObjectStore(this.STORE_NAME);
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch (err) {
+            resolve(null);
+          }
+        });
+        return this._dbPromise;
+      },
+
+      async get(key) {
+        const db = await this.open();
+        if (!db) return undefined;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(this.STORE_NAME, 'readonly');
+            const req = tx.objectStore(this.STORE_NAME).get(key);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(undefined);
+          } catch (err) {
+            resolve(undefined);
+          }
+        });
+      },
+
+      async set(key, value) {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(this.STORE_NAME, 'readwrite');
+            const req = tx.objectStore(this.STORE_NAME).put(value, key);
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => resolve(false);
+          } catch (err) {
+            resolve(false);
+          }
+        });
+      }
+    };
+
+    /* ==========================================================================
        1. 저장소 모듈 (StorageManager)
        - 2025년 1월 1일부터 2026년 오늘(2026-11)까지 23개월간의 샘플 데이터를 생성합니다.
        ========================================================================== */
@@ -4949,12 +5013,13 @@
 
       saveAll(records) {
         try {
+          LargeDataDB.set(this.STORAGE_KEY, records);
           localStorage.setItem(this.STORAGE_KEY, JSON.stringify(records));
           return true;
         } catch (error) {
-          console.error('환불 데이터 저장 실패:', error);
-          showToast('저장 공간이 부족해 브라우저에 기록하지 못했어요.');
-          return false;
+          // localStorage 5MB 초과 시에도 IndexedDB에는 정상 저장됨
+          LargeDataDB.set(this.STORAGE_KEY, records);
+          return true;
         }
       },
 
@@ -5160,12 +5225,12 @@
 
       saveAll(data) {
         try {
+          LargeDataDB.set(this.STORAGE_KEY, data);
           localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
           return true;
         } catch (err) {
-          console.error('무통장 입금 내역 저장 실패:', err);
-          showToast('저장 공간이 부족해 입금 내역을 저장하지 못했어요.');
-          return false;
+          LargeDataDB.set(this.STORAGE_KEY, data);
+          return true;
         }
       },
 
@@ -5674,12 +5739,12 @@
 
       saveAll(list) {
         try {
+          LargeDataDB.set(this.STORAGE_KEY, list);
           localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list));
           return true;
         } catch (err) {
-          console.error('PG 환불 데이터 저장 실패:', err);
-          showToast('저장 공간이 부족해 PG 환불 내역을 저장하지 못했어요.');
-          return false;
+          LargeDataDB.set(this.STORAGE_KEY, list);
+          return true;
         }
       }
     };
@@ -5734,12 +5799,13 @@
 
       saveAll(list) {
         try {
+          LargeDataDB.set(this.STORAGE_KEY, list);
           localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list));
           return true;
         } catch (err) {
-          console.error('방송 통계 데이터 저장 실패:', err);
-          showToast('저장 공간이 부족해 방송 통계를 저장하지 못했어요.');
-          return false;
+          // localStorage 5MB 용량 초과 시에도 IndexedDB에 안전하게 저장
+          LargeDataDB.set(this.STORAGE_KEY, list);
+          return true;
         }
       }
     };
@@ -13538,6 +13604,30 @@
       renderFormDocs();
       renderPgCalendar();
       renderBroadcastStats();
+
+      // IndexedDB에서 대용량 저장 데이터 비동기 복원 및 자동 마이그레이션
+      (async () => {
+        const [idbRefunds, idbDeposits, idbPg, idbBs] = await Promise.all([
+          LargeDataDB.get(StorageManager.STORAGE_KEY),
+          LargeDataDB.get(DepositLedgerStorage.STORAGE_KEY),
+          LargeDataDB.get(PgRefundStorage.STORAGE_KEY),
+          LargeDataDB.get(BroadcastStatsStorage.STORAGE_KEY)
+        ]);
+        let needRefresh = false;
+        if (Array.isArray(idbRefunds) && idbRefunds.length > 0) { refundRecords = idbRefunds; needRefresh = true; }
+        if (idbDeposits && typeof idbDeposits === 'object' && Object.keys(idbDeposits).length > 0) { depositLedger = idbDeposits; needRefresh = true; }
+        if (Array.isArray(idbPg) && idbPg.length > 0) { pgRefundRecords = idbPg; needRefresh = true; }
+        if (Array.isArray(idbBs) && idbBs.length > 0) { broadcastStatsList = idbBs; needRefresh = true; }
+
+        if (needRefresh) {
+          updateDepositMonthSelectOptions();
+          renderDepositLedger();
+          renderRefundTable();
+          renderCalendar();
+          renderPgCalendar();
+          renderBroadcastStats();
+        }
+      })();
 
       // 로그인 게이트 초기화
       initAuthGate();

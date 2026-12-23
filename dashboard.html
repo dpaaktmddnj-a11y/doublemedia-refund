@@ -1226,6 +1226,57 @@
     const SESSION_SYNC_KEY = 'doublemedia_dash_synced_session_v1';
     const SANCTION_PAGE_SIZE = 20;
 
+    /* 대용량 데이터 전용 IndexedDB 저장소 (localStorage 5MB 용량 한도 우회) */
+    const LargeDashDB = {
+      DB_NAME: 'doublemedia_dash_large_db_v1',
+      STORE_NAME: 'kv',
+      open() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB not supported'));
+            return;
+          }
+          const req = indexedDB.open(this.DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.STORE_NAME)) {
+              db.createObjectStore(this.STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async set(key, value) {
+        try {
+          const db = await this.open();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(this.STORE_NAME, 'readwrite');
+            tx.objectStore(this.STORE_NAME).put(value, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          console.warn('IndexedDB 저장 실패:', err);
+          return false;
+        }
+      },
+      async get(key) {
+        try {
+          const db = await this.open();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(this.STORE_NAME, 'readonly');
+            const req = tx.objectStore(this.STORE_NAME).get(key);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (err) {
+          console.warn('IndexedDB 조회 실패:', err);
+          return undefined;
+        }
+      }
+    };
+
     let records = [];
     let sanctionItems = [];
     let appealRecords = [];
@@ -1407,6 +1458,7 @@
     }
     function saveRecords(list) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      LargeDashDB.set(STORAGE_KEY, list);
     }
 
     function getTopKey(map) {
@@ -1779,6 +1831,7 @@
     }
     function saveSanctionItems(list) {
       try { localStorage.setItem(SANCTION_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      LargeDashDB.set(SANCTION_STORAGE_KEY, list);
     }
     function loadPinnedSanctionIds() {
       try {
@@ -2050,6 +2103,8 @@
         localStorage.setItem(APPEAL_STORAGE_KEY, JSON.stringify(list));
         localStorage.setItem(APPEAL_HEADERS_KEY, JSON.stringify(appealHeaders));
       } catch (e) {}
+      LargeDashDB.set(APPEAL_STORAGE_KEY, list);
+      LargeDashDB.set(APPEAL_HEADERS_KEY, appealHeaders);
     }
 
     function extractAppealDate(item) {
@@ -2792,6 +2847,40 @@
 
       // GitHub 저장소에 doublemedia_dashboard_data.xlsx가 있으면 자동 로드하여 전 기기 동기화
       loadSharedDashboardWorkbook();
+
+      // IndexedDB 대용량 저장소에서 최신 데이터 비동기 복원 (localStorage 5MB 한도 초과 대비)
+      (async () => {
+        const [idbRecords, idbSanctions, idbAppeals, idbAppealHeaders] = await Promise.all([
+          LargeDashDB.get(STORAGE_KEY),
+          LargeDashDB.get(SANCTION_STORAGE_KEY),
+          LargeDashDB.get(APPEAL_STORAGE_KEY),
+          LargeDashDB.get(APPEAL_HEADERS_KEY)
+        ]);
+        let needRender = false;
+        if (Array.isArray(idbRecords) && idbRecords.length > 0 && records.length === 0) {
+          records = idbRecords;
+          needRender = true;
+        }
+        if (Array.isArray(idbSanctions) && idbSanctions.length > 0 && sanctionItems.length === 0) {
+          sanctionItems = idbSanctions;
+          needRender = true;
+        }
+        if (Array.isArray(idbAppeals) && idbAppeals.length > 0 && appealRecords.length === 0) {
+          appealRecords = idbAppeals;
+          needRender = true;
+        }
+        if (Array.isArray(idbAppealHeaders) && idbAppealHeaders.length === 6) {
+          appealHeaders = idbAppealHeaders;
+        }
+        if (needRender) {
+          updateMonthOptions();
+          renderDashboard();
+          updateSanctionCategoryOptions();
+          renderSanctionList();
+          updateAppealMonthOptions();
+          renderAppealDashboard();
+        }
+      })();
 
       // 어드민에서 돌아오거나 뒤로 가기(bfcache)로 복귀 시 최신 localStorage 데이터 재렌더링
       window.addEventListener('pageshow', (e) => {
