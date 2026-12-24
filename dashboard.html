@@ -1122,6 +1122,12 @@
           </table>
         </div>
 
+        <!-- 페이지네이션 (100건 단위) -->
+        <div id="appealPaginationBar" class="cc-pagination" style="display: none;">
+          <span class="field-help" id="appealPageRangeInfo" style="font-size: 13px; color: var(--muted);"></span>
+          <div id="appealPageButtons" class="cc-page-buttons"></div>
+        </div>
+
         <!-- 하단 이의 신청 엑셀 업로드 영역 -->
         <div style="height: 1px; background-color: var(--line); margin: 20px 0 16px;"></div>
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
@@ -1221,6 +1227,7 @@
     const SHARED_DASHBOARD_EXCEL = './doublemedia_dashboard_data.xlsx';
     const SESSION_SYNC_KEY = 'doublemedia_dash_synced_session_v1';
     const SANCTION_PAGE_SIZE = 20;
+    const APPEAL_PAGE_SIZE = 100;
 
     /* 대용량 데이터 전용 IndexedDB 저장소 (localStorage 5MB 용량 한도 우회) */
     const LargeDashDB = {
@@ -1279,6 +1286,7 @@
     let appealHeaders = ['접수일', '구분', '신청자', '사유', '처리내용', '처리결과'];
     let checklistItems = [];
     let sanctionPage = 1;
+    let appealPage = 1;
     let editingSanctionId = null;
     let showAllResponders = false;
     let useWorkWindow = true;
@@ -2359,8 +2367,18 @@
         tooltip.classList.add('show');
         const pxX = (closest.x / W) * rect.width + container.scrollLeft;
         const pxY = (closest.y / H) * rect.height;
-        tooltip.style.left = `${Math.max(90, Math.min(container.clientWidth - 90, pxX))}px`;
-        tooltip.style.top = `${Math.max(12, pxY - 10)}px`;
+        const tipW = tooltip.offsetWidth || 180;
+        const tipH = tooltip.offsetHeight || 68;
+        const minLeft = tipW / 2 + 12;
+        const maxLeft = Math.max(minLeft, container.clientWidth - tipW / 2 - 12);
+        tooltip.style.left = `${Math.max(minLeft, Math.min(maxLeft, pxX))}px`;
+        if (pxY - tipH - 14 < 8) {
+          tooltip.style.transform = 'translate(-50%, 14px)';
+          tooltip.style.top = `${pxY}px`;
+        } else {
+          tooltip.style.transform = 'translate(-50%, -100%)';
+          tooltip.style.top = `${pxY - 12}px`;
+        }
       };
       svg.onmouseleave = () => {
         guideLine.setAttribute('opacity', '0');
@@ -2372,17 +2390,24 @@
     function updateAppealMonthOptions() {
       const sel = document.getElementById('appealMonthSelect');
       if (!sel) return;
-      const cur = sel.value || 'ALL';
-      const yearSet = new Set();
+      const cur = sel.value;
+      const currentYear = String(new Date().getFullYear());
+      const yearSet = new Set([currentYear]);
       (appealRecords || []).forEach(r => {
         const d = extractAppealDate(r);
         if (d) yearSet.add(d.slice(0, 4));
       });
-      if (yearSet.size === 0) yearSet.add(String(new Date().getFullYear()));
       const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
       sel.innerHTML = '<option value="ALL">전체 연도</option>' +
         sortedYears.map(y => `<option value="ALL:${y}">${y}년 전체 월</option>`).join('');
-      sel.value = Array.from(sel.options).some(o => o.value === cur) ? cur : 'ALL';
+      const validValues = Array.from(sel.options).map(o => o.value);
+      if (cur && validValues.includes(cur)) {
+        sel.value = cur;
+      } else if (validValues.includes(`ALL:${currentYear}`)) {
+        sel.value = `ALL:${currentYear}`;
+      } else {
+        sel.value = 'ALL';
+      }
       CustomSelectManager.sync(sel);
     }
 
@@ -2456,12 +2481,23 @@
           .some(v => String(v || '').toLowerCase().includes(query));
       }).sort((a, b) => extractAppealDate(b).localeCompare(extractAppealDate(a)));
 
-      const visible = sorted.slice(0, 100);
-      if (badge) badge.textContent = `${formatNumber(visible.length)}건`;
-      if (visible.length === 0) {
+      const pagBar = document.getElementById('appealPaginationBar');
+      const pageInfo = document.getElementById('appealPageRangeInfo');
+      const pageBtns = document.getElementById('appealPageButtons');
+      const totalItems = sorted.length;
+      if (badge) badge.textContent = `${formatNumber(totalItems)}건`;
+      if (totalItems === 0) {
+        if (pagBar) pagBar.style.display = 'none';
         tbody.innerHTML = '<tr><td colspan="6" style="padding:36px;color:var(--muted);">표시할 이의 신청 내역이 없습니다.</td></tr>';
         return;
       }
+
+      const totalPages = Math.max(1, Math.ceil(totalItems / APPEAL_PAGE_SIZE));
+      if (appealPage > totalPages) appealPage = totalPages;
+      if (appealPage < 1) appealPage = 1;
+      const startIdx = (appealPage - 1) * APPEAL_PAGE_SIZE;
+      const endIdx = Math.min(startIdx + APPEAL_PAGE_SIZE, totalItems);
+      const visible = sorted.slice(startIdx, endIdx);
 
       const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
       const reasonColIdx = appealHeaders.findIndex(h => String(h).includes('사유'));
@@ -2487,84 +2523,20 @@
           return `<td>${escapeHtml(v || '')}</td>`;
         }).join('')}</tr>`;
       }).join('');
-    }
 
-    function handleUploadAppealExcel(file) {
-      if (!file || typeof XLSX === 'undefined') return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-          if (!Array.isArray(rows) || rows.length < 2) {
-            showToast('유효한 이의 신청 데이터 행을 찾지 못했습니다.');
-            return;
+      if (pagBar && pageInfo && pageBtns) {
+        if (totalItems > APPEAL_PAGE_SIZE) {
+          pagBar.style.display = 'flex';
+          pageInfo.textContent = `전체 ${formatNumber(totalItems)}건 중 ${formatNumber(startIdx + 1)} ~ ${formatNumber(endIdx)}건 표시 (${appealPage} / ${totalPages}페이지)`;
+          let html = `<button type="button" class="cc-page-btn" data-appeal-page="${appealPage - 1}" ${appealPage <= 1 ? 'disabled' : ''}>이전</button>`;
+          for (let p = 1; p <= totalPages; p++) {
+            html += `<button type="button" class="cc-page-btn ${p === appealPage ? 'active' : ''}" data-appeal-page="${p}">${p}</button>`;
           }
-          const hRow = rows[0] || [];
-          const isSixCol = hRow.length <= 7;
-          const idxMap = isSixCol ? [0, 1, 2, 3, 4, 5] : [1, 2, 3, 6, 7, 11];
-          appealHeaders = idxMap.map((ci, pos) => String(hRow[ci] ?? '').trim() || ['접수일', '구분', '신청자', '사유', '처리내용', '처리결과'][pos]);
-
-          const imported = [];
-          for (let i = 1; i < rows.length; i++) {
-            const r = rows[i];
-            if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
-            imported.push({
-              colB: r[idxMap[0]] ?? '',
-              colC: String(r[idxMap[1]] ?? '').trim(),
-              colD: String(r[idxMap[2]] ?? '').trim(),
-              colG: String(r[idxMap[3]] ?? '').trim(),
-              colH: String(r[idxMap[4]] ?? '').trim(),
-              colL: String(r[idxMap[5]] ?? '').trim()
-            });
-          }
-          const modeEl = document.getElementById('appealImportModeSelect');
-          const mode = modeEl ? modeEl.value : 'replace';
-          appealRecords = mode === 'replace' ? imported : [...imported, ...appealRecords];
-          saveAppealRecords(appealRecords);
-          updateAppealMonthOptions();
-          renderAppealDashboard();
-          showToast(`이의 신청 ${formatNumber(imported.length)}건을 반영했습니다.`);
-        } catch (err) {
-          console.error(err);
-          showToast('이의 신청 엑셀 파일을 읽는 중 오류가 발생했습니다.');
+          html += `<button type="button" class="cc-page-btn" data-appeal-page="${appealPage + 1}" ${appealPage >= totalPages ? 'disabled' : ''}>다음</button>`;
+          pageBtns.innerHTML = html;
+        } else {
+          pagBar.style.display = 'none';
         }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    async function loadSharedDashboardWorkbook() {
-      if (typeof XLSX === 'undefined') return false;
-      try {
-        const res = await fetch(`${SHARED_DASHBOARD_EXCEL}?v=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return false;
-        const wb = XLSX.read(new Uint8Array(await res.arrayBuffer()), { type: 'array', cellDates: true });
-        const dashSheet = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('대시보드')) || wb.SheetNames[0];
-        if (dashSheet) {
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[dashSheet], { header: 1, defval: '' });
-          const imported = parseDashboardRows(rows);
-          if (imported.length > 0) {
-            records = imported;
-            saveRecords(records);
-            updateMonthOptions();
-            renderDashboard();
-          }
-        }
-        const sanctionSheet = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('제재'));
-        if (sanctionSheet) {
-          const sRows = XLSX.utils.sheet_to_json(wb.Sheets[sanctionSheet], { header: 1, defval: '' });
-          const sImported = parseSanctionRows(sRows);
-          if (sImported.length > 0) {
-            sanctionItems = sImported;
-            saveSanctionItems(sanctionItems);
-            updateSanctionCategoryOptions();
-            renderSanctionList();
-          }
-        }
-        return true;
-      } catch (e) {
-        return false;
       }
     }
 
@@ -2661,6 +2633,134 @@
           </div>
         `;
       }).join('');
+    }
+
+    function parseAppealRows(rows) {
+      if (!Array.isArray(rows) || rows.length < 2) return [];
+      const hRow = rows[0] || [];
+      if (hRow.length >= 12) {
+        appealHeaders = [
+          String(hRow[1] ?? '접수일').trim() || '접수일',
+          String(hRow[2] ?? '구분').trim() || '구분',
+          String(hRow[3] ?? '신청자').trim() || '신청자',
+          String(hRow[6] ?? '사유').trim() || '사유',
+          String(hRow[7] ?? '처리내용').trim() || '처리내용',
+          String(hRow[11] ?? '처리결과').trim() || '처리결과'
+        ];
+      } else if (hRow.length >= 6) {
+        appealHeaders = [0, 1, 2, 3, 4, 5].map(idx => String(hRow[idx] ?? '').trim() || appealHeaders[idx]);
+      }
+      const isExported = hRow.length < 12;
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
+        if (isExported) {
+          out.push({
+            colB: String(r[0] ?? '').trim(),
+            colC: String(r[1] ?? '').trim(),
+            colD: String(r[2] ?? '').trim(),
+            colG: String(r[3] ?? '').trim(),
+            colH: String(r[4] ?? '').trim(),
+            colL: String(r[5] ?? '').trim()
+          });
+        } else {
+          out.push({
+            colB: String(r[1] ?? '').trim(),
+            colC: String(r[2] ?? '').trim(),
+            colD: String(r[3] ?? '').trim(),
+            colG: String(r[6] ?? '').trim(),
+            colH: String(r[7] ?? '').trim(),
+            colL: String(r[11] ?? '').trim()
+          });
+        }
+      }
+      return out;
+    }
+
+    function handleUploadAppealExcel(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          const imported = parseAppealRows(rows);
+          if (imported.length === 0) {
+            showToast('유효한 이의 신청 행을 찾지 못했습니다.');
+            return;
+          }
+          const modeEl = document.getElementById('appealImportModeSelect');
+          const mode = modeEl ? modeEl.value : 'replace';
+          appealRecords = mode === 'replace' ? imported : [...imported, ...appealRecords];
+          saveAppealRecords(appealRecords);
+          appealPage = 1;
+          updateAppealMonthOptions();
+          renderAppealDashboard();
+          showToast(`이의 신청 ${formatNumber(imported.length)}건을 반영했습니다.`);
+        } catch (err) {
+          console.error(err);
+          showToast('이의 신청 엑셀 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function loadSharedDashboardWorkbook() {
+      if (typeof XLSX === 'undefined') return false;
+      try {
+        const res = await fetch(`${SHARED_DASHBOARD_EXCEL}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const buf = await res.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
+        let updated = false;
+
+        const dashName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('대시보드'));
+        if (dashName) {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[dashName], { header: 1, defval: '' });
+          const parsed = parseDashboardRows(rows);
+          if (parsed.length > 0) {
+            records = parsed;
+            saveRecords(records);
+            updated = true;
+          }
+        }
+
+        const sancName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('제재'));
+        if (sancName) {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sancName], { header: 1, defval: '' });
+          const parsed = parseSanctionRows(rows, sancName);
+          if (parsed.length > 0) {
+            sanctionItems = parsed;
+            saveSanctionItems(sanctionItems);
+            updated = true;
+          }
+        }
+
+        const appealName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('이의'));
+        if (appealName) {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[appealName], { header: 1, defval: '' });
+          const parsed = parseAppealRows(rows);
+          if (parsed.length > 0) {
+            appealRecords = parsed;
+            saveAppealRecords(appealRecords);
+            updated = true;
+          }
+        }
+
+        if (updated) {
+          updateMonthOptions();
+          renderDashboard();
+          updateSanctionCategoryOptions();
+          renderSanctionList();
+          updateAppealMonthOptions();
+          renderAppealDashboard();
+        }
+        return updated;
+      } catch (err) {
+        return false;
+      }
     }
 
     function init() {
@@ -2815,8 +2915,15 @@
       });
 
       // 이의 신청 이벤트
-      document.getElementById('appealMonthSelect')?.addEventListener('change', renderAppealDashboard);
-      document.getElementById('appealSearchInput')?.addEventListener('input', renderAppealDashboard);
+      document.getElementById('appealMonthSelect')?.addEventListener('change', () => { appealPage = 1; renderAppealDashboard(); });
+      document.getElementById('appealSearchInput')?.addEventListener('input', () => { appealPage = 1; renderAppealDashboard(); });
+      document.getElementById('appealPageButtons')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-appeal-page]');
+        if (!btn || btn.disabled) return;
+        appealPage = Number(btn.dataset.appealPage) || 1;
+        renderAppealDashboard();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
       document.getElementById('btnExportAllFromAppeal')?.addEventListener('click', exportExcel);
       const aFileInput = document.getElementById('appealExcelFileInput');
       document.getElementById('btnUploadAppealExcel')?.addEventListener('click', () => aFileInput?.click());
