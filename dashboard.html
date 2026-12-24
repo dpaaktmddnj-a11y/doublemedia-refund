@@ -1462,32 +1462,6 @@
       }
     };
 
-    function getSeedData() {
-      const today = new Date();
-      const ym = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-      const responders = ['김민지', '이도현', '박서연', '최지훈', '정수빈', '강예은', '조우진', '윤하은', '장주원', '임지민', '한지호', '오수빈', '서예준', '신유진'];
-      const devices = ['PC', 'Android', 'iOS', 'Web'];
-      const categories = ['환불문의', '결제문의', '계정문의', '방송/후원', '제재문의'];
-      const out = [];
-      for (let d = 1; d <= Math.min(18, today.getDate()); d++) {
-        const dateStr = `${ym}-${String(d).padStart(2, '0')}`;
-        const cnt = 12 + ((d * 5) % 14);
-        for (let i = 0; i < cnt; i++) {
-          const h = (i * 2 + d) % 24;
-          const m = (i * 11) % 60;
-          out.push({
-            date: dateStr,
-            time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
-            answered: (i + d) % 9 === 0 ? '없음' : '있음',
-            responder: (i + d) % 9 === 0 ? '' : responders[(i + d) % responders.length],
-            device: devices[(i * 3 + d) % devices.length],
-            category: categories[(i * 2 + d) % categories.length]
-          });
-        }
-      }
-      return out;
-    }
-
     function loadRecords() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);

@@ -5044,20 +5044,33 @@
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
         } catch (error) {
-          console.error('환불 다운로드 대기 목록 로드 실패:', error);
+          console.error('환불 데이터 로드 실패:', error);
           return [];
         }
       },
 
+      syncThroughToday(existingRecords) {
+        try {
+          localStorage.setItem(this.SYNC_DATE_KEY, getTodayDateString());
+        } catch (e) {}
+        return { records: existingRecords, added: 0 };
+      },
+
       saveAll(records) {
         try {
+          LargeDataDB.set(this.STORAGE_KEY, records);
           localStorage.setItem(this.STORAGE_KEY, JSON.stringify(records));
           return true;
         } catch (error) {
-          console.error('환불 다운로드 대기 목록 저장 실패:', error);
-          showToast('저장 공간이 부족해 대기 목록을 저장하지 못했어요.');
-          return false;
+          // localStorage 5MB 초과 시에도 IndexedDB에는 정상 저장됨
+          LargeDataDB.set(this.STORAGE_KEY, records);
+          return true;
         }
+      },
+
+      resetToDemo() {
+        this.saveAll([]);
+        return [];
       }
     };
 
@@ -5180,47 +5193,20 @@
       loadAll() {
         try {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) {
-            const seed = this.getDemoSeedData();
-            this.saveAll(seed);
-            try { localStorage.setItem(this.SYNC_DATE_KEY, getYesterdayDateString()); } catch (e) {}
-            return seed;
-          }
+          if (!raw) return {};
           const parsed = JSON.parse(raw);
           return (parsed && typeof parsed === 'object') ? parsed : {};
         } catch (err) {
           console.error('무통장 입금 내역 로드 실패:', err);
-          return this.getDemoSeedData();
+          return {};
         }
       },
 
       syncThroughYesterday(existingLedger) {
-        const yesterdayStr = getYesterdayDateString();
-        const fullSeed = this.getDemoSeedData();
-        const nextLedger = { ...existingLedger };
-        let added = 0;
-
-        // 자정 경과 기준 전날(어제)까지 비어 있는 날짜의 샘플 데이터를 즉시 보충
-        Object.entries(fullSeed).forEach(([dateStr, entry]) => {
-          if (dateStr <= yesterdayStr) {
-            const cur = nextLedger[dateStr];
-            const hasAmount = cur && (Number(cur.amount) || 0) > 0;
-            const hasNotes = cur && Array.isArray(cur.notes) && cur.notes.length > 0;
-            if (!cur || (!hasAmount && !hasNotes)) {
-              nextLedger[dateStr] = entry;
-              added += 1;
-            }
-          }
-        });
-
         try {
-          localStorage.setItem(this.SYNC_DATE_KEY, yesterdayStr);
+          localStorage.setItem(this.SYNC_DATE_KEY, getYesterdayDateString());
         } catch (e) {}
-
-        if (added > 0) {
-          this.saveAll(nextLedger);
-        }
-        return { ledger: nextLedger, added };
+        return { ledger: existingLedger, added: 0 };
       },
 
       saveAll(data) {
@@ -5235,9 +5221,8 @@
       },
 
       resetToDemo() {
-        const seed = this.getDemoSeedData();
-        this.saveAll(seed);
-        return seed;
+        this.saveAll({});
+        return {};
       }
     };
 
@@ -5355,34 +5340,33 @@
       loadAll() {
         try {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) {
-            const defaults = this.getDefaultHolidays();
-            this.saveAll(defaults);
-            return defaults;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              return parsed;
+            }
           }
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : this.getDefaultHolidays();
+          return [];
         } catch (err) {
-          console.error('공휴일 설정 로드 실패:', err);
-          return this.getDefaultHolidays();
+          console.error('공지사항 로드 실패:', err);
+          return [];
         }
       },
 
       saveAll(list) {
         try {
-          const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
-          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(sorted));
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list));
           return true;
         } catch (err) {
-          console.error('공휴일 설정 저장 실패:', err);
+          console.error('공지사항 저장 실패:', err);
+          showToast('저장 공간이 부족해 공지사항을 저장하지 못했어요.');
           return false;
         }
       },
 
       reset() {
-        const defaults = this.getDefaultHolidays();
-        this.saveAll(defaults);
-        return defaults;
+        this.saveAll([]);
+        return [];
       }
     };
 
@@ -5541,16 +5525,12 @@
       loadAll() {
         try {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) {
-            const defaults = this.getDefaultTemplates();
-            this.saveAll(defaults);
-            return defaults;
-          }
+          if (!raw) return [];
           const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) && parsed.length > 0 ? parsed : this.getDefaultTemplates();
+          return Array.isArray(parsed) ? parsed : [];
         } catch (err) {
           console.error('문의 답변 예시 로드 실패:', err);
-          return this.getDefaultTemplates();
+          return [];
         }
       },
 
@@ -5566,9 +5546,8 @@
       },
 
       reset() {
-        const defaults = this.getDefaultTemplates();
-        this.saveAll(defaults);
-        return defaults;
+        this.saveAll([]);
+        return [];
       }
     };
 
@@ -5643,16 +5622,12 @@
       loadAll() {
         try {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) {
-            const defaults = this.getDefaultForms();
-            this.saveAll(defaults);
-            return defaults;
-          }
+          if (!raw) return [];
           const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) && parsed.length > 0 ? parsed : this.getDefaultForms();
+          return Array.isArray(parsed) ? parsed : [];
         } catch (err) {
           console.error('양식 모음 로드 실패:', err);
-          return this.getDefaultForms();
+          return [];
         }
       },
 
@@ -5724,16 +5699,12 @@
       loadAll() {
         try {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) {
-            const seed = this.getDemoSeedData();
-            this.saveAll(seed);
-            return seed;
-          }
+          if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
         } catch (err) {
           console.error('PG 환불 데이터 로드 실패:', err);
-          return this.getDemoSeedData();
+          return [];
         }
       },
 
@@ -5784,16 +5755,12 @@
       loadAll() {
         try {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) {
-            const seed = this.getDemoSeedData();
-            this.saveAll(seed);
-            return seed;
-          }
+          if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
         } catch (err) {
           console.error('방송 통계 데이터 로드 실패:', err);
-          return this.getDemoSeedData();
+          return [];
         }
       },
 
@@ -13597,7 +13564,6 @@
       renderPendingQueueTable();
       renderRefundTable();
       renderCalendar();
-      initSampleChargeCleanData();
       renderChargeCleanTable();
       renderNotices();
       renderCsReplies();
