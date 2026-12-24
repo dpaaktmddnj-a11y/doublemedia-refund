@@ -803,6 +803,39 @@
       transition: opacity 0.2s, transform 0.2s; z-index: 1200;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 우측 하단 '맨 위로 이동(Top)' 플로팅 버튼 (고객센터 어드민과 동일) */
+    .scroll-top-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 18px rgba(22, 27, 34, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background-color 0.15s ease, color 0.15s ease;
+      z-index: 950;
+    }
+    .scroll-top-btn.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .scroll-top-btn:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--white);
+    }
   </style>
 </head>
 <body>
@@ -1214,6 +1247,11 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 우측 하단 '맨 위로 이동(Top)' 플로팅 버튼 -->
+  <button type="button" id="btnScrollTop" class="scroll-top-btn" aria-label="맨 위로 이동" title="맨 위로 이동">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
 
   <script>
     const STORAGE_KEY = 'doublemedia_cs_dashboard_records_v1';
@@ -2401,10 +2439,11 @@
       sel.innerHTML = '<option value="ALL">전체 연도</option>' +
         sortedYears.map(y => `<option value="ALL:${y}">${y}년 전체 월</option>`).join('');
       const validValues = Array.from(sel.options).map(o => o.value);
-      if (cur && validValues.includes(cur)) {
+      const defaultYearVal = `ALL:${currentYear}`;
+      if (cur && cur !== 'ALL' && validValues.includes(cur)) {
         sel.value = cur;
-      } else if (validValues.includes(`ALL:${currentYear}`)) {
-        sel.value = `ALL:${currentYear}`;
+      } else if (validValues.includes(defaultYearVal)) {
+        sel.value = defaultYearVal;
       } else {
         sel.value = 'ALL';
       }
@@ -3148,6 +3187,45 @@
           renderDashboard();
         }
       });
+
+      // 우측 하단 '맨 위로 이동(Top)' 플로팅 버튼 동작
+      const scrollTopBtn = document.getElementById('btnScrollTop');
+      if (scrollTopBtn) {
+        const updateScrollTopVisibility = () => {
+          const curY = window.scrollY || document.documentElement.scrollTop || 0;
+          scrollTopBtn.classList.toggle('show', curY > 260);
+        };
+
+        let scrollAnimFrame = null;
+        const smoothScrollToTop = () => {
+          if (scrollAnimFrame) cancelAnimationFrame(scrollAnimFrame);
+          const startY = window.scrollY || document.documentElement.scrollTop || 0;
+          if (startY <= 0) return;
+
+          const duration = Math.min(720, Math.max(380, startY * 0.35));
+          const startTime = performance.now();
+
+          const step = (now) => {
+            const elapsed = now - startTime;
+            const progress = Math.min(1, elapsed / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            window.scrollTo(0, Math.round(startY * (1 - eased)));
+
+            if (progress < 1) {
+              scrollAnimFrame = requestAnimationFrame(step);
+            } else {
+              window.scrollTo(0, 0);
+              scrollAnimFrame = null;
+            }
+          };
+
+          scrollAnimFrame = requestAnimationFrame(step);
+        };
+
+        window.addEventListener('scroll', updateScrollTopVisibility, { passive: true });
+        scrollTopBtn.addEventListener('click', smoothScrollToTop);
+        updateScrollTopVisibility();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', init);
