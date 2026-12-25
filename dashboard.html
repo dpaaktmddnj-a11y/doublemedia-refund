@@ -3608,8 +3608,8 @@
 
       tbody.innerHTML = pageItems.map(r => `
         <tr>
-          <td>${escapeHtml(r.colA)}</td>
-          <td>${escapeHtml(r.colF)}</td>
+          <td style="font-weight: 700;">${escapeHtml(r.colA)}</td>
+          <td style="font-weight: 700;">${escapeHtml(r.colF)}</td>
           <td style="font-weight: 700;">${escapeHtml(r.colH)}</td>
           <td class="tabular" style="font-weight: 800; color: var(--accent-text);">${formatNumber(r.colJ)}개</td>
           <td style="font-weight: 600; color: var(--ink-2);">${escapeHtml(r.colR)}</td>
