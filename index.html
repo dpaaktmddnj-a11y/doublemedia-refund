@@ -7905,7 +7905,7 @@
             const displayAmt = !isNaN(numVal) && String(val ?? '').trim() !== ''
               ? `${formatNumber(numVal)}원`
               : `${escapeHtml(val)}원`;
-            return `<td class="td-amount" style="white-space: nowrap;">${displayAmt}</td>`;
+            return `<td class="td-amount" style="text-align: center; white-space: nowrap;">${displayAmt}</td>`;
           }
           return `<td style="text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
         }).join('');
