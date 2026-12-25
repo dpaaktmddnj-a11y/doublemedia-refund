@@ -6007,6 +6007,33 @@
         .replace(/'/g, '&#39;');
     }
 
+    function isHolidayDate(dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return false;
+      const customList = Array.isArray(holidayList) ? holidayList : [];
+      if (customList.some(h => h && h.date === dateStr)) return true;
+      const defaults = (typeof HolidayStorage !== 'undefined' && HolidayStorage.getDefaultHolidays)
+        ? HolidayStorage.getDefaultHolidays()
+        : [];
+      return defaults.some(h => h && h.date === dateStr);
+    }
+
+    function getDateColorStyle(dateStr, dow) {
+      if (dow === '일' || isHolidayDate(dateStr)) return 'color: var(--coral);';
+      if (dow === '토') return 'color: var(--accent-text);';
+      return '';
+    }
+
+    function formatDateWithDow(dateStr) {
+      const s = String(dateStr || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return { text: s, style: '' };
+      const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const dow = dowNames[new Date(`${s}T00:00:00`).getDay()] || '';
+      return {
+        text: dow ? `${s} (${dow})` : s,
+        style: getDateColorStyle(s, dow)
+      };
+    }
+
     function getPaymentMethodHighlightClass(method) {
       const m = String(method || '').replace(/\s+/g, '').toLowerCase();
       if (!m) return 'hl-badge-gray';
@@ -7194,10 +7221,11 @@
         const specialHtml = item.specialNote
           ? `<div style="margin-top: 4px; color: var(--accent-text); font-weight: 700; font-size: 12px;">※ ${escapeHtml(item.specialNote)}</div>`
           : '';
+        const dateFmt = formatDateWithDow(item.refundDate);
 
         return `
           <tr>
-            <td style="white-space: nowrap; font-weight: 700;">${escapeHtml(item.refundDate)}</td>
+            <td style="white-space: nowrap; font-weight: 700; ${dateFmt.style}">${escapeHtml(dateFmt.text)}</td>
             <td>
               <div style="font-weight: 700; color: var(--ink);">${escapeHtml(item.userId)}</div>
               <div style="font-size: 13px; color: var(--ink-2);">${escapeHtml(item.holderName)}</div>
@@ -9618,8 +9646,7 @@
         if (/^\d{4}-\d{2}-\d{2}$/.test(dateDisplay)) {
           const dow = dowNames[new Date(`${dateDisplay}T00:00:00`).getDay()] || '';
           dateDisplay = `${dateDisplay} (${dow})`;
-          if (dow === '일') dowStyle = 'color: var(--coral);';
-          else if (dow === '토') dowStyle = 'color: var(--accent-text);';
+          dowStyle = getDateColorStyle(r.date, dow);
         }
         const orderHtml = r.orderNo
           ? `<div style="font-size: 11.5px; color: var(--muted); margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">${escapeHtml(r.orderNo)}</div>`
@@ -9906,8 +9933,7 @@
           if (!isYearMode && /^\d{4}-\d{2}-\d{2}$/.test(row.key)) {
             const dow = dowNames[new Date(`${row.key}T00:00:00`).getDay()] || '';
             dateDisplay = `${row.key} (${dow})`;
-            if (dow === '일') dowStyle = 'color: var(--coral);';
-            else if (dow === '토') dowStyle = 'color: var(--accent-text);';
+            dowStyle = getDateColorStyle(row.key, dow);
           }
           return `
           <tr>
@@ -10675,7 +10701,7 @@
               ${amt > 0 ? `<span class="deposit-action-sep" aria-hidden="true">|</span><button type="button" class="btn-danger-ghost btn-dep-manage" data-clear-dep-date="${dateStr}">삭제</button>` : ''}
             </div>`;
 
-        const dowColor = dow === '일' ? 'color: var(--coral);' : (dow === '토' ? 'color: var(--accent-text);' : '');
+        const dowColor = getDateColorStyle(dateStr, dow);
         rowsHtml += `
           <tr style="${isFutureOrToday ? 'opacity: 0.52;' : ''}">
             <td style="text-align: center; font-weight: 700; white-space: nowrap; ${dowColor}">${dateStr} (${dow})</td>
@@ -11289,7 +11315,7 @@
         const hlClass = getPaymentMethodHighlightClass(r.paymentMethod);
         return `
           <tr>
-            <td style="white-space: nowrap; font-size: 13px; color: var(--ink-2);">${escapeHtml(r.depositDateTime)}</td>
+            <td style="white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--ink-2);">${escapeHtml(r.depositDateTime)}</td>
             <td>
               <div style="font-weight: 700;">${escapeHtml(r.userId)}</div>
               <div style="font-size: 12px; color: var(--ink-2);">${escapeHtml(r.holderName)}</div>
@@ -11532,7 +11558,7 @@
         const hlClass = getPaymentMethodHighlightClass(r.paymentMethod);
         return `
           <tr>
-            <td style="white-space: nowrap; font-size: 13px; color: var(--ink-2);">${escapeHtml(r.depositDateTime)}</td>
+            <td style="white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--ink-2);">${escapeHtml(r.depositDateTime)}</td>
             <td>
               <div style="font-weight: 700;">${escapeHtml(r.userId)}</div>
               <div style="font-size: 12px; color: var(--ink-2);">${escapeHtml(r.holderName)}</div>
