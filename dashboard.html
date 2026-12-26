@@ -1957,8 +1957,8 @@
       const extTotal = extKakao + extEmail + extCall;
       if (els.statTopSummary) {
         els.statTopSummary.textContent = extTotal > 0
-          ? `${formatNumber(extKakao)} / ${formatNumber(extEmail)} / ${formatNumber(extCall)}`
-          : '0 / 0 / 0';
+          ? `${formatNumber(extKakao)}건 / ${formatNumber(extEmail)}건 / ${formatNumber(extCall)}건`
+          : '0건 / 0건 / 0건';
       }
       if (els.statTopSub) {
         const periodTag = selectedDetailDate
