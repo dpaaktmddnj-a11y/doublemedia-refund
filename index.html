@@ -3008,6 +3008,138 @@
       color: var(--white);
     }
 
+    /* 테마 컬러 커스터마이저 팝오버 */
+    .accent-picker-wrap { position: relative; }
+    .accent-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(22, 27, 34, 0.14);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      min-width: 170px;
+    }
+    .accent-popover.open { display: flex; }
+    .accent-popover-title { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .accent-swatch-row { display: flex; align-items: center; gap: 8px; }
+    .accent-swatch-btn {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+    }
+    .accent-swatch-btn:hover { transform: scale(1.12); }
+    .accent-swatch-btn.is-active { border-color: var(--ink); transform: scale(1.12); }
+
+    /* 내 책상 위 포스트잇 (임시 메모장) 플로팅 버튼 & 패널 */
+    .sticky-fab-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 78px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 18px rgba(22, 27, 34, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      z-index: 950;
+    }
+    .sticky-fab-btn:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(22, 27, 34, 0.18);
+    }
+    .sticky-panel {
+      position: fixed;
+      right: 24px;
+      bottom: 132px;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      max-height: 420px;
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(22, 27, 34, 0.2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1050;
+    }
+    .sticky-panel.open { display: flex; }
+    .sticky-panel-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--canvas);
+    }
+    .sticky-panel-title { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .sticky-panel-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .sticky-note-card {
+      border-radius: 10px;
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid rgba(22, 27, 34, 0.08);
+    }
+    .sticky-note-card.tone-yellow { background-color: #fef9c3; color: #422006; }
+    .sticky-note-card.tone-sky { background-color: #e0f2fe; color: #0c4a6e; }
+    .sticky-note-card.tone-mint { background-color: #dcfce7; color: #14532d; }
+    .sticky-note-card.tone-pink { background-color: #fce7f3; color: #831843; }
+    html[data-theme="dark"] .sticky-note-card.tone-yellow { background-color: rgba(250, 204, 21, 0.16); color: #fef08a; border-color: rgba(250, 204, 21, 0.28); }
+    html[data-theme="dark"] .sticky-note-card.tone-sky { background-color: rgba(56, 189, 248, 0.16); color: #bae6fd; border-color: rgba(56, 189, 248, 0.28); }
+    html[data-theme="dark"] .sticky-note-card.tone-mint { background-color: rgba(74, 222, 128, 0.16); color: #bbf7d0; border-color: rgba(74, 222, 128, 0.28); }
+    html[data-theme="dark"] .sticky-note-card.tone-pink { background-color: rgba(244, 114, 182, 0.16); color: #fbcfe8; border-color: rgba(244, 114, 182, 0.28); }
+    .sticky-note-textarea {
+      width: 100%;
+      min-height: 58px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    .sticky-note-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sticky-tone-dots { display: inline-flex; gap: 5px; }
+    .sticky-tone-dot {
+      width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); cursor: pointer;
+    }
+    .sticky-del-btn {
+      border: none; background: transparent; color: inherit; opacity: 0.65;
+      font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px 4px;
+    }
+    .sticky-del-btn:hover { opacity: 1; }
+
     /* ==========================================================================
        11. 양식 모음 (GitHub 연동 파일 다운로드) 카드 스타일
        ========================================================================== */
@@ -3195,6 +3327,21 @@
               <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
               <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             </button>
+            <div class="accent-picker-wrap" id="accentPickerWrap">
+              <button type="button" class="top-gnb-icon-btn" id="btnOpenAccentPicker" aria-label="테마 포인트 컬러 변경" title="테마 포인트 컬러 변경">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+              </button>
+              <div class="accent-popover" id="accentPopover" role="menu" aria-label="포인트 컬러 선택">
+                <span class="accent-popover-title">포인트 컬러</span>
+                <div class="accent-swatch-row">
+                  <button type="button" class="accent-swatch-btn" data-accent-preset="blue" style="background:#0096ff;" title="블루 (기본)" aria-label="블루"></button>
+                  <button type="button" class="accent-swatch-btn" data-accent-preset="mint" style="background:#10b981;" title="민트" aria-label="민트"></button>
+                  <button type="button" class="accent-swatch-btn" data-accent-preset="purple" style="background:#7c3aed;" title="퍼플" aria-label="퍼플"></button>
+                  <button type="button" class="accent-swatch-btn" data-accent-preset="coral" style="background:#ef5b6a;" title="코랄" aria-label="코랄"></button>
+                  <button type="button" class="accent-swatch-btn" data-accent-preset="navy" style="background:#2563eb;" title="네이비" aria-label="네이비"></button>
+                </div>
+              </div>
+            </div>
             <button type="button" class="top-gnb-icon-btn" id="btnOpenBackupModal" aria-label="전체 데이터 백업 및 복원" title="전체 데이터 백업 및 복원">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
             </button>
@@ -4588,6 +4735,21 @@
 
   <!-- 안내 토스트 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 내 책상 위 포스트잇 (임시 메모장) 플로팅 버튼 & 패널 -->
+  <button type="button" id="btnToggleStickyNotes" class="sticky-fab-btn" aria-label="내 책상 위 포스트잇 열기" title="내 책상 위 포스트잇 (임시 메모장)">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"></path><path d="M15 3v6h6"></path></svg>
+  </button>
+  <aside id="stickyNotesPanel" class="sticky-panel" aria-label="내 책상 위 포스트잇">
+    <div class="sticky-panel-head">
+      <span class="sticky-panel-title">📝 내 책상 위 포스트잇</span>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <button type="button" class="btn btn-primary" id="btnAddStickyNote" style="height:28px; padding:0 10px; font-size:12px;">+ 메모</button>
+        <button type="button" class="top-gnb-icon-btn" id="btnCloseStickyNotes" style="width:28px; height:28px;" aria-label="닫기">×</button>
+      </div>
+    </div>
+    <div class="sticky-panel-body" id="stickyNotesBody"></div>
+  </aside>
 
   <!-- 우측 하단 '맨 위로 이동(Top)' 플로팅 버튼 -->
   <button type="button" id="btnScrollTop" class="scroll-top-btn" aria-label="맨 위로 이동" title="맨 위로 이동">
@@ -12489,6 +12651,34 @@
        11-2-C. 다크 모드 / 라이트 모드 테마 관리 (로그아웃 이후에도 유지)
        ========================================================================== */
     const THEME_STORAGE_KEY = 'doublemedia_ui_theme_v1';
+    const ACCENT_PRESET_KEY = 'doublemedia_ui_accent_preset_v1';
+    const STICKY_NOTES_KEY = 'doublemedia_desk_sticky_notes_v1';
+
+    const ACCENT_PRESETS = {
+      blue:   { accent: '#0096ff', strong: '#0072c6', text: '#0072c6', soft: '#eaf6ff', line: '#bfe3ff', dAccent: '#38a8ff', dStrong: '#1a92f5', dText: '#5cb8ff', dSoft: 'rgba(56,168,255,0.14)', dLine: 'rgba(56,168,255,0.34)' },
+      mint:   { accent: '#10b981', strong: '#059669', text: '#047857', soft: '#ecfdf5', line: '#a7f3d0', dAccent: '#34d399', dStrong: '#10b981', dText: '#6ee7b7', dSoft: 'rgba(52,211,153,0.14)', dLine: 'rgba(52,211,153,0.34)' },
+      purple: { accent: '#7c3aed', strong: '#6d28d9', text: '#6d28d9', soft: '#f5f3ff', line: '#ddd6fe', dAccent: '#a78bfa', dStrong: '#8b5cf6', dText: '#c4b5fd', dSoft: 'rgba(167,139,250,0.14)', dLine: 'rgba(167,139,250,0.34)' },
+      coral:  { accent: '#ef5b6a', strong: '#dc2626', text: '#be123c', soft: '#fff1f2', line: '#fecdd3', dAccent: '#fb7185', dStrong: '#f43f5e', dText: '#fda4af', dSoft: 'rgba(251,113,133,0.14)', dLine: 'rgba(251,113,133,0.34)' },
+      navy:   { accent: '#2563eb', strong: '#1d4ed8', text: '#1d4ed8', soft: '#eff6ff', line: '#bfdbfe', dAccent: '#60a5fa', dStrong: '#3b82f6', dText: '#93c5fd', dSoft: 'rgba(96,165,250,0.14)', dLine: 'rgba(96,165,250,0.34)' }
+    };
+
+    function applyAccentPreset(presetKey, persist = true) {
+      const key = ACCENT_PRESETS[presetKey] ? presetKey : 'blue';
+      const p = ACCENT_PRESETS[key];
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const root = document.documentElement.style;
+      root.setProperty('--accent', isDark ? p.dAccent : p.accent);
+      root.setProperty('--accent-strong', isDark ? p.dStrong : p.strong);
+      root.setProperty('--accent-text', isDark ? p.dText : p.text);
+      root.setProperty('--accent-soft', isDark ? p.dSoft : p.soft);
+      root.setProperty('--accent-line', isDark ? p.dLine : p.line);
+      document.querySelectorAll('.accent-swatch-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.accentPreset === key);
+      });
+      if (persist) {
+        try { localStorage.setItem(ACCENT_PRESET_KEY, key); } catch (e) {}
+      }
+    }
 
     function applyThemeMode(theme, persist = true) {
       const normalized = theme === 'dark' ? 'dark' : 'light';
@@ -12523,6 +12713,9 @@
           localStorage.setItem(THEME_STORAGE_KEY, normalized);
         } catch (e) {}
       }
+      try {
+        applyAccentPreset(localStorage.getItem(ACCENT_PRESET_KEY) || 'blue', false);
+      } catch (e) {}
     }
 
     function initThemeMode() {
@@ -12890,6 +13083,107 @@
         const isDark = document.documentElement.dataset.theme === 'dark';
         applyThemeMode(isDark ? 'light' : 'dark', true);
         showToast(isDark ? '라이트 모드로 전환했어요.' : '다크 모드(야간 눈 보호)로 전환했어요.');
+      });
+
+      // 테마 컬러 커스터마이저 (대시보드와 동일 키 공유)
+      const accentWrap = document.getElementById('accentPickerWrap');
+      const accentPop = document.getElementById('accentPopover');
+      document.getElementById('btnOpenAccentPicker')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        accentPop?.classList.toggle('open');
+      });
+      accentPop?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-accent-preset]');
+        if (!btn) return;
+        applyAccentPreset(btn.dataset.accentPreset, true);
+        accentPop.classList.remove('open');
+        showToast('포인트 컬러를 변경했어요.');
+      });
+      document.addEventListener('click', (e) => {
+        if (accentWrap && !accentWrap.contains(e.target)) {
+          accentPop?.classList.remove('open');
+        }
+      });
+
+      // 내 책상 위 포스트잇 (임시 메모장 · 대시보드와 동일 키 공유)
+      let stickyNotes = [];
+      try {
+        const rawNotes = localStorage.getItem(STICKY_NOTES_KEY);
+        const parsedNotes = rawNotes ? JSON.parse(rawNotes) : null;
+        stickyNotes = Array.isArray(parsedNotes) && parsedNotes.length > 0
+          ? parsedNotes
+          : [{ id: 'sn-1', tone: 'yellow', text: '' }];
+      } catch (e) {
+        stickyNotes = [{ id: 'sn-1', tone: 'yellow', text: '' }];
+      }
+      const saveStickyNotes = () => {
+        try { localStorage.setItem(STICKY_NOTES_KEY, JSON.stringify(stickyNotes)); } catch (e) {}
+      };
+      const stickyBody = document.getElementById('stickyNotesBody');
+      const renderStickyNotes = () => {
+        if (!stickyBody) return;
+        if (stickyNotes.length === 0) {
+          stickyBody.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:18px 8px;">상단 <strong>+ 메모</strong> 버튼으로 포스트잇을 추가해 보세요.</div>';
+          return;
+        }
+        stickyBody.innerHTML = stickyNotes.map(n => `
+          <div class="sticky-note-card tone-${escapeHtml(n.tone || 'yellow')}" data-sn-id="${escapeHtml(n.id)}">
+            <textarea class="sticky-note-textarea" placeholder="잠깐 적어둘 메모를 입력하세요...">${escapeHtml(n.text || '')}</textarea>
+            <div class="sticky-note-foot">
+              <div class="sticky-tone-dots">
+                <button type="button" class="sticky-tone-dot" data-sn-tone="yellow" style="background:#fef08a;" title="노랑"></button>
+                <button type="button" class="sticky-tone-dot" data-sn-tone="sky" style="background:#bae6fd;" title="하늘"></button>
+                <button type="button" class="sticky-tone-dot" data-sn-tone="mint" style="background:#bbf7d0;" title="민트"></button>
+                <button type="button" class="sticky-tone-dot" data-sn-tone="pink" style="background:#fbcfe8;" title="핑크"></button>
+              </div>
+              <button type="button" class="sticky-del-btn" data-sn-del="1">삭제</button>
+            </div>
+          </div>
+        `).join('');
+      };
+      renderStickyNotes();
+
+      const stickyPanel = document.getElementById('stickyNotesPanel');
+      document.getElementById('btnToggleStickyNotes')?.addEventListener('click', () => {
+        stickyPanel?.classList.toggle('open');
+      });
+      document.getElementById('btnCloseStickyNotes')?.addEventListener('click', () => {
+        stickyPanel?.classList.remove('open');
+      });
+      document.getElementById('btnAddStickyNote')?.addEventListener('click', () => {
+        stickyNotes.unshift({ id: `sn-${Date.now()}`, tone: 'yellow', text: '' });
+        saveStickyNotes();
+        renderStickyNotes();
+      });
+      stickyBody?.addEventListener('input', (e) => {
+        if (!e.target.classList.contains('sticky-note-textarea')) return;
+        const card = e.target.closest('[data-sn-id]');
+        if (!card) return;
+        const target = stickyNotes.find(n => n.id === card.dataset.snId);
+        if (target) {
+          target.text = e.target.value;
+          saveStickyNotes();
+        }
+      });
+      stickyBody?.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-sn-id]');
+        if (!card) return;
+        const id = card.dataset.snId;
+        const toneBtn = e.target.closest('[data-sn-tone]');
+        if (toneBtn) {
+          const target = stickyNotes.find(n => n.id === id);
+          if (target) {
+            target.tone = toneBtn.dataset.snTone;
+            saveStickyNotes();
+            renderStickyNotes();
+          }
+          return;
+        }
+        if (e.target.closest('[data-sn-del]')) {
+          stickyNotes = stickyNotes.filter(n => n.id !== id);
+          saveStickyNotes();
+          renderStickyNotes();
+        }
       });
 
       const backupModal = document.getElementById('dmBackupModal');
