@@ -1407,11 +1407,6 @@
 
           <div style="display: flex; flex-direction: column; gap: 14px;">
             <div>
-              <label for="calcHeartInput" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">잔여 하트 수량 (개)</label>
-              <input type="text" inputmode="numeric" id="calcHeartInput" class="sanction-search-input" style="width: 100%;" placeholder="예: 1,000">
-            </div>
-
-            <div>
               <label for="calcMethodSelect" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">결제수단 / 차감 기준</label>
               <select id="calcMethodSelect" class="select" style="width: 100%;" aria-label="결제수단 및 차감 기준 선택">
                 <option value="none|0|무통장 (차감 없음)">무통장 — 차감 없음 (0%)</option>
@@ -1425,6 +1420,11 @@
                 <option value="fee|0.099|컬쳐랜드상품권 수수료 9.9% 차감">컬쳐랜드상품권 — 수수료 9.9% 차감</option>
                 <option value="fee|0.11|휴대폰 소액결제 수수료 11% 차감">휴대폰 소액결제 — 수수료 11% 차감</option>
               </select>
+            </div>
+
+            <div>
+              <label for="calcHeartInput" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">잔여 하트 수량 (개)</label>
+              <input type="text" inputmode="numeric" id="calcHeartInput" class="sanction-search-input" style="width: 100%;" placeholder="예: 1,000">
             </div>
 
             <div style="background-color: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 12px; padding: 14px 16px;">
