@@ -9282,10 +9282,14 @@
         const activeDays = new Set(yearRecords.map(r => r.date)).size;
         const topMethod = getTopPgMethod(yearRecords);
 
-        els.pgCalStatAmountLabel.textContent = `${yearStr}년 연간 총 PG 환불 금액`;
+        const prevYearStr = String(Number(yearStr) - 1);
+        const prevYearRecords = pgRefundRecords.filter(r => r.date && r.date.startsWith(`${prevYearStr}-`));
+        const prevYearTotal = prevYearRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+        els.pgCalStatAmountLabel.innerHTML = `<span class="stat-label-text">${yearStr}년 연간 총 PG 환불 금액</span>${buildDeltaChipHtml(totalAmount, prevYearTotal, 'percent', '전년 대비')}`;
         els.pgCalStatAmount.textContent = `${formatNumber(totalAmount)}원`;
         els.pgCalStatAvgAmount.textContent = `건당 평균 ${formatNumber(avgAmount)}원`;
-        els.pgCalStatCountLabel.textContent = `${yearStr}년 연간 총 PG 환불 건수`;
+        els.pgCalStatCountLabel.innerHTML = `<span class="stat-label-text">${yearStr}년 연간 총 PG 환불 건수</span>${buildDeltaChipHtml(yearRecords.length, prevYearRecords.length, 'count', '전년 대비')}`;
         els.pgCalStatCount.textContent = `${formatNumber(yearRecords.length)}건`;
         els.pgCalStatActiveDays.textContent = `연간 환불 처리일 ${activeDays}일`;
         els.pgCalStatTopMethod.textContent = topMethod.name;
@@ -9351,10 +9355,14 @@
       const activeDays = new Set(monthRecords.map(r => r.date)).size;
       const topMethod = getTopPgMethod(monthRecords);
 
-      els.pgCalStatAmountLabel.textContent = `${currentPgCalMonth}월 총 PG 환불 금액`;
+      const prevYm = getPrevYmString(ymStr);
+      const prevMonthRecords = prevYm ? pgRefundRecords.filter(r => r.date && r.date.startsWith(prevYm)) : [];
+      const prevMonthTotal = prevMonthRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+      els.pgCalStatAmountLabel.innerHTML = `<span class="stat-label-text">${currentPgCalMonth}월 총 PG 환불 금액</span>${buildDeltaChipHtml(totalAmount, prevMonthTotal, 'percent', '전월 대비')}`;
       els.pgCalStatAmount.textContent = `${formatNumber(totalAmount)}원`;
       els.pgCalStatAvgAmount.textContent = `건당 평균 ${formatNumber(avgAmount)}원`;
-      els.pgCalStatCountLabel.textContent = `${currentPgCalMonth}월 총 PG 환불 건수`;
+      els.pgCalStatCountLabel.innerHTML = `<span class="stat-label-text">${currentPgCalMonth}월 총 PG 환불 건수</span>${buildDeltaChipHtml(monthRecords.length, prevMonthRecords.length, 'count', '전월 대비')}`;
       els.pgCalStatCount.textContent = `${formatNumber(monthRecords.length)}건`;
       els.pgCalStatActiveDays.textContent = `환불 처리일 ${activeDays}일`;
       els.pgCalStatTopMethod.textContent = topMethod.name;
@@ -9900,13 +9908,39 @@
       const avgBroadcast = aggregated.length > 0 ? Math.round(aggregated.reduce((s, a) => s + a.bMax, 0) / aggregated.length) : 0;
       const bestEntry = aggregated.reduce((best, cur) => (cur.vMax > (best?.vMax || 0) ? cur : best), null);
 
+      const prevPeriodPrefix = isYearMode
+        ? `${Number(targetYear) - 1}-`
+        : getPrevYmString(selectedVal);
+      const prevRaw = prevPeriodPrefix
+        ? (broadcastStatsList || []).filter(item => item.date && item.date.startsWith(prevPeriodPrefix) && (!keyword || item.date.toLowerCase().includes(keyword)))
+        : [];
+      const prevGroupMap = new Map();
+      prevRaw.forEach(item => {
+        const key = isYearMode ? item.date.slice(0, 7) : item.date;
+        const cur = prevGroupMap.get(key) || { bMax: 0, vMax: 0 };
+        const b = Number(item.broadcastCount) || 0;
+        const v = Number(item.viewerCount) || 0;
+        if (b > cur.bMax) cur.bMax = b;
+        if (v > cur.vMax) cur.vMax = v;
+        prevGroupMap.set(key, cur);
+      });
+      const prevAgg = Array.from(prevGroupMap.values());
+      const prevMaxViewer = prevAgg.length > 0 ? Math.max(...prevAgg.map(a => a.vMax)) : 0;
+      const prevAvgViewer = prevAgg.length > 0 ? Math.round(prevAgg.reduce((s, a) => s + a.vMax, 0) / prevAgg.length) : 0;
+      const prevAvgBroadcast = prevAgg.length > 0 ? Math.round(prevAgg.reduce((s, a) => s + a.bMax, 0) / prevAgg.length) : 0;
+      const bsDeltaLabel = isYearMode ? '전년 대비' : '전월 대비';
+
       if (els.bsStatCountLabel) {
-        els.bsStatCountLabel.textContent = isYearMode ? `${targetYear}년 최고 시청자 수` : '선택 월 최고 시청자 수';
+        els.bsStatCountLabel.innerHTML = `<span class="stat-label-text">${isYearMode ? `${targetYear}년 최고 시청자 수` : '선택 월 최고 시청자 수'}</span>${buildDeltaChipHtml(totalMaxViewer, prevMaxViewer, 'percent', bsDeltaLabel)}`;
       }
       if (els.bsStatTotalPrimary) els.bsStatTotalPrimary.textContent = formatNumber(totalMaxViewer);
       if (els.bsStatActiveDays) els.bsStatActiveDays.textContent = isYearMode ? `집계 월수 ${aggregated.length}개월` : `집계 일수 ${aggregated.length}일`;
+      const bsAvgLabelEl = els.bsStatAvgPrimary?.closest('.stat-card')?.querySelector('.stat-label');
+      if (bsAvgLabelEl) bsAvgLabelEl.innerHTML = `<span class="stat-label-text">일 평균 수치</span>${buildDeltaChipHtml(avgViewer, prevAvgViewer, 'percent', bsDeltaLabel)}`;
       if (els.bsStatAvgPrimary) els.bsStatAvgPrimary.textContent = formatNumber(avgViewer);
       if (els.bsStatMaxDay) els.bsStatMaxDay.textContent = bestEntry ? `최고 기록 ${bestEntry.key}` : '최고 기록일 -';
+      const bsSecLabelEl = els.bsStatTotalSecondary?.closest('.stat-card')?.querySelector('.stat-label');
+      if (bsSecLabelEl) bsSecLabelEl.innerHTML = `<span class="stat-label-text">일 평균 방송 수</span>${buildDeltaChipHtml(avgBroadcast, prevAvgBroadcast, 'count', bsDeltaLabel)}`;
       if (els.bsStatTotalSecondary) els.bsStatTotalSecondary.textContent = `${formatNumber(avgBroadcast)}건`;
       if (els.bsChartCardTitle) {
         els.bsChartCardTitle.textContent = isYearMode
