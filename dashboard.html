@@ -1427,6 +1427,28 @@
     const SANCTION_PAGE_SIZE = 20;
     const APPEAL_PAGE_SIZE = 100;
 
+    const HOLIDAY_STORAGE_KEY = 'doublemedia_refund_holidays_v1';
+    const DEFAULT_HOLIDAYS_2026 = [
+      '2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18',
+      '2026-03-01', '2026-03-02', '2026-05-05', '2026-05-24',
+      '2026-05-25', '2026-06-03', '2026-06-06', '2026-08-15',
+      '2026-08-17', '2026-09-24', '2026-09-25', '2026-09-26',
+      '2026-10-03', '2026-10-05', '2026-10-09', '2026-12-25'
+    ];
+
+    function isHolidayDate(dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return false;
+      if (DEFAULT_HOLIDAYS_2026.includes(dateStr)) return true;
+      try {
+        const raw = localStorage.getItem(HOLIDAY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.some(h => h && h.date === dateStr)) return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     /* 대용량 데이터 전용 IndexedDB 저장소 (localStorage 5MB 용량 한도 우회) */
     const LargeDashDB = {
       DB_NAME: 'doublemedia_dash_large_db_v1',
@@ -2138,7 +2160,7 @@
             } else {
               const dow = dowNames[new Date(`${d.date}T00:00:00`).getDay()] || '';
               displayDate = dow ? `${d.date} (${dow})` : d.date;
-              if (dow === '일') dowStyle = 'color: var(--coral);';
+              if (dow === '일' || isHolidayDate(d.date)) dowStyle = 'color: var(--coral);';
               else if (dow === '토') dowStyle = 'color: var(--accent-text);';
             }
             return `
