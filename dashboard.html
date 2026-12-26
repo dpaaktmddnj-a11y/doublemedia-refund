@@ -1943,17 +1943,28 @@
       if (els.statReplySub) els.statReplySub.textContent = `답변 있음 ${formatNumber(replied)}건 · 없음 ${formatNumber(unreplied)}건`;
       const topR = getTopKey(respMap);
       const topD = getTopKey(devMap);
-      const extKakao = externalChannelRecords.reduce((s, r) => s + (Number(r.kakao) || 0), 0);
-      const extEmail = externalChannelRecords.reduce((s, r) => s + (Number(r.email) || 0), 0);
-      const extCall = externalChannelRecords.reduce((s, r) => s + (Number(r.call) || 0), 0);
+      const filteredExtRows = (externalChannelRecords || []).filter(r => {
+        const d = String(r.date || '').trim();
+        if (!d) return false;
+        if (selectedDetailDate) return d === selectedDetailDate;
+        if (isYearMode) return d.startsWith(`${targetYear}-`);
+        if (targetYm) return d.startsWith(targetYm);
+        return true;
+      });
+      const extKakao = filteredExtRows.reduce((s, r) => s + (Number(r.kakao) || 0), 0);
+      const extEmail = filteredExtRows.reduce((s, r) => s + (Number(r.email) || 0), 0);
+      const extCall = filteredExtRows.reduce((s, r) => s + (Number(r.call) || 0), 0);
       const extTotal = extKakao + extEmail + extCall;
       if (els.statTopSummary) {
-        els.statTopSummary.textContent = extTotal > 0 ? `${formatNumber(extTotal)}건` : `${topR} / ${topD}`;
+        els.statTopSummary.textContent = extTotal > 0
+          ? `${formatNumber(extKakao)} / ${formatNumber(extEmail)} / ${formatNumber(extCall)}`
+          : '0 / 0 / 0';
       }
       if (els.statTopSub) {
-        els.statTopSub.textContent = extTotal > 0
-          ? `카카오 ${formatNumber(extKakao)} · 이메일 ${formatNumber(extEmail)} · 유선상담 ${formatNumber(extCall)}`
-          : (total > 0 ? `분류 ${catMap.size}종 · 답변자 ${respMap.size}명` : '외부 채널 현황');
+        const periodTag = selectedDetailDate
+          ? `${selectedDetailDate} 기준`
+          : (isYearMode ? `${targetYear}년 전체` : (targetYm ? `${targetYm} 기준` : '전체 기간'));
+        els.statTopSub.textContent = `카카오 / 이메일 / 유선상담 · 합계 ${formatNumber(extTotal)}건 (${periodTag})`;
       }
 
       renderBarList(els.responderChart, respMap, '', 12);
