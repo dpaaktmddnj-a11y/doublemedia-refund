@@ -1884,16 +1884,20 @@
         const entry = dayMap.get(dKey) || { date: dKey, total: 0, replied: 0, resp: new Map(), dev: new Map(), cat: new Map() };
         entry.total += 1;
         if (r.answered === '있음') entry.replied += 1;
-        const respName = formatResponderName(r.responder) || '미지정';
+        const respName = formatResponderName(r.responder);
         const devName = String(r.device || '기타').trim() || '기타';
         const catName = String(r.category || '미분류').trim() || '미분류';
-        entry.resp.set(respName, (entry.resp.get(respName) || 0) + 1);
+        if (respName && respName !== '미지정') {
+          entry.resp.set(respName, (entry.resp.get(respName) || 0) + 1);
+        }
         entry.dev.set(devName, (entry.dev.get(devName) || 0) + 1);
         entry.cat.set(catName, (entry.cat.get(catName) || 0) + 1);
         dayMap.set(dKey, entry);
 
         if (!selectedDetailDate || dKey === selectedDetailDate) {
-          respMap.set(respName, (respMap.get(respName) || 0) + 1);
+          if (respName && respName !== '미지정') {
+            respMap.set(respName, (respMap.get(respName) || 0) + 1);
+          }
           devMap.set(devName, (devMap.get(devName) || 0) + 1);
           catMap.set(catName, (catMap.get(catName) || 0) + 1);
         }
