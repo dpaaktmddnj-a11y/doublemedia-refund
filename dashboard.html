@@ -1964,7 +1964,7 @@
         const periodTag = selectedDetailDate
           ? `${selectedDetailDate} 기준`
           : (isYearMode ? `${targetYear}년 전체` : (targetYm ? `${targetYm} 기준` : '전체 기간'));
-        els.statTopSub.textContent = `카카오 / 이메일 / 유선상담 · 합계 ${formatNumber(extTotal)}건 (${periodTag})`;
+        els.statTopSub.textContent = `외부 채널 합계 ${formatNumber(extTotal)}건 (${periodTag})`;
       }
 
       renderBarList(els.responderChart, respMap, '', 12);
