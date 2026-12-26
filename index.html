@@ -21,6 +21,8 @@
   <style>
     html.is-authed #loginGate { display: none !important; }
     html.is-authed #appMainShell { display: block !important; }
+    html:not(.is-authed) #btnToggleStickyNotes,
+    html:not(.is-authed) #stickyNotesPanel { display: none !important; }
     /* ==========================================================================
        1. DoubleMedia AI 플레이그라운드 디자인 시스템 토큰 (:root)
        ========================================================================== */
@@ -12924,6 +12926,7 @@
           sessionStorage.removeItem(AUTH_CONFIG.SESSION_KEY);
         } catch (err) {}
         document.documentElement.classList.remove('is-authed');
+        document.getElementById('stickyNotesPanel')?.classList.remove('open');
         pwInput.value = '';
         if (errMsg) errMsg.classList.remove('show');
         mainShell.style.display = 'none';
