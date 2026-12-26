@@ -2974,57 +2974,57 @@
         const buf = await res.arrayBuffer();
         const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
         let updated = false;
-
-        const dashName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('대시보드'));
-        if (dashName) {
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[dashName], { header: 1, defval: '' });
-          const parsed = parseDashboardRows(rows);
-          if (parsed.length > 0) {
-            records = parsed;
-            saveRecords(records);
-            updated = true;
-          }
-        }
-
-        const sancName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('제재'));
-        if (sancName) {
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sancName], { header: 1, defval: '' });
-          const parsed = parseSanctionRows(rows, sancName);
-          if (parsed.length > 0) {
-            sanctionItems = parsed;
-            saveSanctionItems(sanctionItems);
-            updated = true;
-          }
-        }
-
-        const appealName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('이의'));
-        if (appealName) {
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[appealName], { header: 1, defval: '' });
-          const parsed = parseAppealRows(rows);
-          if (parsed.length > 0) {
-            appealRecords = parsed;
-            saveAppealRecords(appealRecords);
-            updated = true;
-          }
-        }
-
-        const extName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('외부채널'));
+        const extName = wb.SheetNames.find(n => {
+          const norm = n.replace(/\s+/g, '');
+          return norm.includes('외부채널') || norm.includes('외부');
+        });
         if (extName) {
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[extName], { header: 1, defval: '' });
+          const headerRow = (rows[0] || []).map(c => String(c ?? '').replace(/\s+/g, ''));
+          const colDate = headerRow.findIndex(h => h.includes('일자') || h.includes('날짜') || h.includes('일'));
+          const colKakao = headerRow.findIndex(h => h.includes('카카오'));
+          const colEmail = headerRow.findIndex(h => h.includes('이메일') || h.toLowerCase().includes('email') || h.includes('메일'));
+          const colCall = headerRow.findIndex(h => h.includes('유선') || h.includes('전화') || h.includes('콜'));
+
+          const iDate = colDate >= 0 ? colDate : 0;
+          const iKakao = colKakao >= 0 ? colKakao : 1;
+          const iEmail = colEmail >= 0 ? colEmail : 2;
+          const iCall = colCall >= 0 ? colCall : 3;
+
+          const normalizeExtDate = (raw) => {
+            if (raw instanceof Date && !isNaN(raw.getTime())) {
+              return `${raw.getFullYear()}-${String(raw.getMonth() + 1).padStart(2, '0')}-${String(raw.getDate()).padStart(2, '0')}`;
+            }
+            if (typeof raw === 'number' && raw > 25000 && raw < 90000) {
+              const dt = new Date(Math.floor(raw - 25569) * 86400 * 1000);
+              return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+            }
+            const m = String(raw ?? '').trim().match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
+            if (m) return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+            return '';
+          };
+          const toNum = (v) => {
+            const n = Number(String(v ?? '').replace(/[^\d.-]/g, ''));
+            return isNaN(n) ? 0 : n;
+          };
+
           const parsedExt = [];
           for (let i = 1; i < rows.length; i++) {
             const r = rows[i];
             if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
+            const dateStr = normalizeExtDate(r[iDate]);
+            if (!dateStr) continue;
             parsedExt.push({
-              date: String(r[0] ?? '').trim(),
-              kakao: Number(r[1]) || 0,
-              email: Number(r[2]) || 0,
-              call: Number(r[3]) || 0
+              date: dateStr,
+              kakao: toNum(r[iKakao]),
+              email: toNum(r[iEmail]),
+              call: toNum(r[iCall])
             });
           }
           if (parsedExt.length > 0) {
             externalChannelRecords = parsedExt;
             try { localStorage.setItem(EXTERNAL_CHANNEL_KEY, JSON.stringify(parsedExt)); } catch (e) {}
+            LargeDashDB.set(EXTERNAL_CHANNEL_KEY, parsedExt);
             updated = true;
           }
         }
