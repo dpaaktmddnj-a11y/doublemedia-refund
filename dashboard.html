@@ -979,9 +979,9 @@
         <div class="stat-sub" id="statReplySub">답변 있음 0건 · 없음 0건</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">최다 답변자 / 주요 기기타입</div>
-        <div class="stat-value" id="statTopSummary">-</div>
-        <div class="stat-sub" id="statTopSub">엑셀 업로드 시 자동 집계됩니다</div>
+        <div class="stat-label" id="statTopLabel">외부 채널 문의 (카카오 · 이메일 · 유선상담)</div>
+        <div class="stat-value" id="statTopSummary">0건</div>
+        <div class="stat-sub" id="statTopSub">카카오 0건 · 이메일 0건 · 유선상담 0건</div>
       </div>
     </section>
 
@@ -1414,6 +1414,7 @@
 
   <script>
     const STORAGE_KEY = 'doublemedia_cs_dashboard_records_v1';
+    const EXTERNAL_CHANNEL_KEY = 'doublemedia_cs_external_channels_v1';
     const SANCTION_STORAGE_KEY = 'doublemedia_cs_sanction_codes_v1';
     const SANCTION_PINNED_KEY = 'doublemedia_cs_sanction_pinned_v1';
     const APPEAL_STORAGE_KEY = 'doublemedia_cs_appeal_records_v1';
@@ -1478,6 +1479,7 @@
     };
 
     let records = [];
+    let externalChannelRecords = [];
     let sanctionItems = [];
     let appealRecords = [];
     let appealHeaders = ['접수일', '구분', '신청자', '사유', '처리내용', '처리결과'];
@@ -1941,8 +1943,18 @@
       if (els.statReplySub) els.statReplySub.textContent = `답변 있음 ${formatNumber(replied)}건 · 없음 ${formatNumber(unreplied)}건`;
       const topR = getTopKey(respMap);
       const topD = getTopKey(devMap);
-      if (els.statTopSummary) els.statTopSummary.textContent = `${topR} / ${topD}`;
-      if (els.statTopSub) els.statTopSub.textContent = total > 0 ? `분류 ${catMap.size}종 · 답변자 ${respMap.size}명` : '엑셀 업로드 시 자동 집계됩니다';
+      const extKakao = externalChannelRecords.reduce((s, r) => s + (Number(r.kakao) || 0), 0);
+      const extEmail = externalChannelRecords.reduce((s, r) => s + (Number(r.email) || 0), 0);
+      const extCall = externalChannelRecords.reduce((s, r) => s + (Number(r.call) || 0), 0);
+      const extTotal = extKakao + extEmail + extCall;
+      if (els.statTopSummary) {
+        els.statTopSummary.textContent = extTotal > 0 ? `${formatNumber(extTotal)}건` : `${topR} / ${topD}`;
+      }
+      if (els.statTopSub) {
+        els.statTopSub.textContent = extTotal > 0
+          ? `카카오 ${formatNumber(extKakao)} · 이메일 ${formatNumber(extEmail)} · 유선상담 ${formatNumber(extCall)}`
+          : (total > 0 ? `분류 ${catMap.size}종 · 답변자 ${respMap.size}명` : '외부 채널 현황');
+      }
 
       renderBarList(els.responderChart, respMap, '', 12);
       renderBarList(els.deviceChart, devMap, 'mint', 12);
@@ -2179,6 +2191,10 @@
       const aRows = [appealHeaders || ['접수일', '구분', '신청자', '사유', '처리내용', '처리결과']];
       (appealRecords || []).forEach(a => aRows.push([a.colB || '', a.colC || '', a.colD || '', a.colG || '', a.colH || '', a.colL || '']));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aRows), '이의신청');
+
+      const extRows = [['일자', '카카오', '이메일', '유선상담']];
+      (externalChannelRecords || []).forEach(e => extRows.push([e.date || '', Number(e.kakao) || 0, Number(e.email) || 0, Number(e.call) || 0]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(extRows), '외부채널');
 
       XLSX.writeFile(wb, 'doublemedia_dashboard_data.xlsx');
       showToast('doublemedia_dashboard_data.xlsx 다운로드를 시작했어요.');
@@ -2981,6 +2997,27 @@
           }
         }
 
+        const extName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('외부채널'));
+        if (extName) {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[extName], { header: 1, defval: '' });
+          const parsedExt = [];
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
+            parsedExt.push({
+              date: String(r[0] ?? '').trim(),
+              kakao: Number(r[1]) || 0,
+              email: Number(r[2]) || 0,
+              call: Number(r[3]) || 0
+            });
+          }
+          if (parsedExt.length > 0) {
+            externalChannelRecords = parsedExt;
+            try { localStorage.setItem(EXTERNAL_CHANNEL_KEY, JSON.stringify(parsedExt)); } catch (e) {}
+            updated = true;
+          }
+        }
+
         if (updated) {
           updateMonthOptions();
           renderDashboard();
@@ -3067,6 +3104,10 @@
       });
 
       records = loadRecords();
+      try {
+        const rawExt = localStorage.getItem(EXTERNAL_CHANNEL_KEY);
+        externalChannelRecords = rawExt ? JSON.parse(rawExt) : [];
+      } catch (e) { externalChannelRecords = []; }
       sanctionItems = loadSanctionItems();
       appealRecords = loadAppealRecords();
       checklistItems = loadChecklistItems();
