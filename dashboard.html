@@ -476,6 +476,16 @@
     .stat-delta-chip.is-up { color: var(--accent-text); }
     .stat-delta-chip.is-down { color: var(--coral); }
     .stat-delta-chip.is-flat { color: var(--muted); }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
       .container { padding: 0 16px 48px; }
     }
 
