@@ -2996,6 +2996,50 @@
         const buf = await res.arrayBuffer();
         const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
         let updated = false;
+
+        // 1. CS 대시보드 시트 파싱 및 저장
+        const dashName = wb.SheetNames.find(n => {
+          const norm = n.replace(/\s+/g, '');
+          return norm.includes('대시보드') || norm.toUpperCase().includes('CS');
+        });
+        if (dashName) {
+          const dashRows = XLSX.utils.sheet_to_json(wb.Sheets[dashName], { header: 1, defval: '' });
+          const parsedDash = parseDashboardRows(dashRows);
+          if (parsedDash.length > 0) {
+            records = parsedDash;
+            saveRecords(records);
+            updated = true;
+          }
+        }
+
+        // 2. 제재코드 시트 파싱 및 저장
+        const sanctionName = wb.SheetNames.find(n => {
+          const norm = n.replace(/\s+/g, '');
+          return norm.includes('제재') || norm.includes('코드');
+        });
+        if (sanctionName) {
+          const sanctionRows = XLSX.utils.sheet_to_json(wb.Sheets[sanctionName], { header: 1, defval: '' });
+          const parsedSanctions = parseSanctionRows(sanctionRows, sanctionName);
+          if (parsedSanctions.length > 0) {
+            sanctionItems = parsedSanctions;
+            saveSanctionItems(sanctionItems);
+            updated = true;
+          }
+        }
+
+        // 3. 이의신청 시트 파싱 및 저장
+        const appealName = wb.SheetNames.find(n => n.replace(/\s+/g, '').includes('이의'));
+        if (appealName) {
+          const appealRows = XLSX.utils.sheet_to_json(wb.Sheets[appealName], { header: 1, defval: '' });
+          const parsedAppeals = parseAppealRows(appealRows);
+          if (parsedAppeals.length > 0) {
+            appealRecords = parsedAppeals;
+            saveAppealRecords(appealRecords);
+            updated = true;
+          }
+        }
+
+        // 4. 외부채널 시트 파싱 및 저장
         const extName = wb.SheetNames.find(n => {
           const norm = n.replace(/\s+/g, '');
           return norm.includes('외부채널') || norm.includes('외부');
