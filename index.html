@@ -12663,6 +12663,32 @@
     const ACCENT_PRESET_KEY = 'doublemedia_ui_accent_preset_v1';
     const STICKY_NOTES_KEY = 'doublemedia_desk_sticky_notes_v1';
 
+    const ACCENT_PRESETS = {
+      blue:   { accent: '#0096ff', strong: '#0072c6', text: '#0072c6', soft: '#eaf6ff', line: '#bfe3ff', dAccent: '#38a8ff', dStrong: '#1a92f5', dText: '#5cb8ff', dSoft: 'rgba(56,168,255,0.14)', dLine: 'rgba(56,168,255,0.34)' },
+      mint:   { accent: '#10b981', strong: '#059669', text: '#047857', soft: '#ecfdf5', line: '#a7f3d0', dAccent: '#34d399', dStrong: '#10b981', dText: '#6ee7b7', dSoft: 'rgba(52,211,153,0.14)', dLine: 'rgba(52,211,153,0.34)' },
+      purple: { accent: '#7c3aed', strong: '#6d28d9', text: '#6d28d9', soft: '#f5f3ff', line: '#ddd6fe', dAccent: '#a78bfa', dStrong: '#8b5cf6', dText: '#c4b5fd', dSoft: 'rgba(167,139,250,0.14)', dLine: 'rgba(167,139,250,0.34)' },
+      coral:  { accent: '#ef5b6a', strong: '#dc2626', text: '#be123c', soft: '#fff1f2', line: '#fecdd3', dAccent: '#fb7185', dStrong: '#f43f5e', dText: '#fda4af', dSoft: 'rgba(251,113,133,0.14)', dLine: 'rgba(251,113,133,0.34)' },
+      navy:   { accent: '#2563eb', strong: '#1d4ed8', text: '#1d4ed8', soft: '#eff6ff', line: '#bfdbfe', dAccent: '#60a5fa', dStrong: '#3b82f6', dText: '#93c5fd', dSoft: 'rgba(96,165,250,0.14)', dLine: 'rgba(96,165,250,0.34)' }
+    };
+
+    function applyAccentPreset(presetKey, persist = true) {
+      const key = ACCENT_PRESETS[presetKey] ? presetKey : 'blue';
+      const p = ACCENT_PRESETS[key];
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const root = document.documentElement.style;
+      root.setProperty('--accent', isDark ? p.dAccent : p.accent);
+      root.setProperty('--accent-strong', isDark ? p.dStrong : p.strong);
+      root.setProperty('--accent-text', isDark ? p.dText : p.text);
+      root.setProperty('--accent-soft', isDark ? p.dSoft : p.soft);
+      root.setProperty('--accent-line', isDark ? p.dLine : p.line);
+      document.querySelectorAll('.accent-swatch-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.accentPreset === key);
+      });
+      if (persist) {
+        try { localStorage.setItem(ACCENT_PRESET_KEY, key); } catch (e) {}
+      }
+    }
+
     function applyThemeMode(theme, persist = true) {
       const normalized = theme === 'dark' ? 'dark' : 'light';
       document.documentElement.dataset.theme = normalized;
