@@ -3068,11 +3068,11 @@
     }
     .sticky-panel {
       position: fixed;
-      right: 24px;
-      bottom: 132px;
+      right: 78px;
+      bottom: 78px;
       width: 600px;
-      max-width: calc(100vw - 32px);
-      max-height: calc(100vh - 156px);
+      max-width: calc(100vw - 96px);
+      max-height: calc(100vh - 110px);
       background-color: var(--white);
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -13662,6 +13662,22 @@
         miniCalcPanel?.classList.toggle('open');
       });
       document.getElementById('btnCloseMiniCalc')?.addEventListener('click', () => miniCalcPanel?.classList.remove('open'));
+
+      // 메모 패널 · 클립보드 히스토리 · 미니 계산기 바깥 영역 클릭 시 자동 닫기
+      document.addEventListener('click', (e) => {
+        const stickyBtn = document.getElementById('btnToggleStickyNotes');
+        const clipBtn = document.getElementById('btnToggleClipHistory');
+        const calcBtn = document.getElementById('btnToggleMiniCalc');
+        if (stickyPanel?.classList.contains('open') && !stickyPanel.contains(e.target) && !stickyBtn?.contains(e.target)) {
+          stickyPanel.classList.remove('open');
+        }
+        if (clipPanel?.classList.contains('open') && !clipPanel.contains(e.target) && !clipBtn?.contains(e.target)) {
+          clipPanel.classList.remove('open');
+        }
+        if (miniCalcPanel?.classList.contains('open') && !miniCalcPanel.contains(e.target) && !calcBtn?.contains(e.target)) {
+          miniCalcPanel.classList.remove('open');
+        }
+      });
 
       let mcExpr = '';
       const mcDisplay = document.getElementById('miniCalcDisplay');
