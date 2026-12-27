@@ -910,9 +910,9 @@
       position: fixed;
       right: 24px;
       bottom: 132px;
-      width: 310px;
+      width: 600px;
       max-width: calc(100vw - 32px);
-      max-height: 420px;
+      max-height: calc(100vh - 156px);
       background-color: var(--white);
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -936,10 +936,16 @@
     .sticky-panel-body {
       padding: 12px;
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       flex: 1;
+      align-content: start;
+    }
+    @media (max-width: 640px) {
+      .sticky-panel-body {
+        grid-template-columns: 1fr;
+      }
     }
     .sticky-note-card {
       border-radius: 10px;
@@ -959,7 +965,7 @@
     html[data-theme="dark"] .sticky-note-card.tone-pink { background-color: rgba(244, 114, 182, 0.16); color: #fbcfe8; border-color: rgba(244, 114, 182, 0.28); }
     .sticky-note-textarea {
       width: 100%;
-      min-height: 58px;
+      min-height: 92px;
       border: none;
       background: transparent;
       color: inherit;
