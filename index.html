@@ -13976,7 +13976,8 @@
         const updateScrollTopVisibility = () => {
           const mainShell = document.getElementById('appMainShell');
           const isLoggedIn = mainShell && mainShell.style.display !== 'none';
-          if (isLoggedIn) {
+          const curY = window.scrollY || document.documentElement.scrollTop || 0;
+          if (isLoggedIn && curY > 40) {
             scrollTopBtn.classList.add('show');
           } else {
             scrollTopBtn.classList.remove('show');
