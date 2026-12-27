@@ -972,7 +972,8 @@
       font-family: inherit;
       font-size: 13px;
       line-height: 1.5;
-      resize: vertical;
+      resize: none;
+      overflow: hidden;
       outline: none;
     }
     .sticky-note-foot {
@@ -3474,6 +3475,11 @@
       const saveStickyNotes = () => {
         try { localStorage.setItem(STICKY_NOTES_KEY, JSON.stringify(stickyNotes)); } catch (e) {}
       };
+      const autoResizeStickyTextarea = (ta) => {
+        if (!ta) return;
+        ta.style.height = 'auto';
+        ta.style.height = `${Math.max(92, ta.scrollHeight)}px`;
+      };
       const stickyBody = document.getElementById('stickyNotesBody');
       const renderStickyNotes = () => {
         if (!stickyBody) return;
@@ -3495,12 +3501,16 @@
             </div>
           </div>
         `).join('');
+        stickyBody.querySelectorAll('.sticky-note-textarea').forEach(autoResizeStickyTextarea);
       };
       renderStickyNotes();
 
       const stickyPanel = document.getElementById('stickyNotesPanel');
       document.getElementById('btnToggleStickyNotes')?.addEventListener('click', () => {
         stickyPanel?.classList.toggle('open');
+        if (stickyPanel?.classList.contains('open')) {
+          stickyBody?.querySelectorAll('.sticky-note-textarea').forEach(autoResizeStickyTextarea);
+        }
       });
       document.getElementById('btnCloseStickyNotes')?.addEventListener('click', () => {
         stickyPanel?.classList.remove('open');
@@ -3512,6 +3522,7 @@
       });
       stickyBody?.addEventListener('input', (e) => {
         if (!e.target.classList.contains('sticky-note-textarea')) return;
+        autoResizeStickyTextarea(e.target);
         const card = e.target.closest('[data-sn-id]');
         if (!card) return;
         const target = stickyNotes.find(n => n.id === card.dataset.snId);
