@@ -4021,8 +4021,7 @@
       const scrollTopBtn = document.getElementById('btnScrollTop');
       if (scrollTopBtn) {
         const updateScrollTopVisibility = () => {
-          const curY = window.scrollY || document.documentElement.scrollTop || 0;
-          scrollTopBtn.classList.toggle('show', curY > 260);
+          scrollTopBtn.classList.add('show');
         };
 
         let scrollAnimFrame = null;
