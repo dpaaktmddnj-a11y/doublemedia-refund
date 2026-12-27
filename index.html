@@ -22,7 +22,10 @@
     html.is-authed #loginGate { display: none !important; }
     html.is-authed #appMainShell { display: block !important; }
     html:not(.is-authed) #btnToggleStickyNotes,
-    html:not(.is-authed) #stickyNotesPanel { display: none !important; }
+    html:not(.is-authed) #stickyNotesPanel,
+    html:not(.is-authed) #fabSpeedDial,
+    html:not(.is-authed) #clipHistoryPanel,
+    html:not(.is-authed) #miniCalcPanel { display: none !important; }
     /* ==========================================================================
        1. DoubleMedia AI 플레이그라운드 디자인 시스템 토큰 (:root)
        ========================================================================== */
@@ -3149,6 +3152,172 @@
     }
     .sticky-del-btn:hover { opacity: 1; }
 
+    /* 우측 하단 스피드 다이얼(+) 및 미니 툴 패널 (클립보드 히스토리 · 미니 계산기) */
+    .fab-speed-dial {
+      position: fixed;
+      right: 24px;
+      bottom: 132px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 10px;
+      z-index: 955;
+    }
+    .fab-tool-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 18px rgba(22, 27, 34, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease, visibility 0.18s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .fab-tool-btn:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+    .fab-main-plus svg {
+      transition: transform 0.2s ease;
+    }
+    .fab-speed-dial:hover .fab-main-plus svg,
+    .fab-speed-dial.is-open .fab-main-plus svg {
+      transform: rotate(45deg);
+    }
+    .fab-sub-items {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    }
+    .fab-speed-dial:hover .fab-sub-items,
+    .fab-speed-dial.is-open .fab-sub-items {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .mini-tool-panel {
+      position: fixed;
+      right: 78px;
+      bottom: 132px;
+      width: 340px;
+      max-width: calc(100vw - 96px);
+      max-height: calc(100vh - 160px);
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(22, 27, 34, 0.2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1060;
+    }
+    .mini-tool-panel.open { display: flex; }
+    .mini-tool-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--canvas);
+    }
+    .mini-tool-title { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .mini-tool-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .clip-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background-color: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .clip-item:hover {
+      border-color: var(--accent-line);
+      background-color: var(--accent-soft);
+    }
+    .clip-item-text {
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .clip-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .mini-calc-display {
+      width: 100%;
+      background-color: var(--canvas);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: right;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      min-height: 48px;
+      word-break: break-all;
+    }
+    .mini-calc-sub {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+      min-height: 18px;
+    }
+    .mini-calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .mini-calc-btn {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background-color: var(--white);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .mini-calc-btn:hover { background-color: var(--canvas); }
+    .mini-calc-btn.is-op { color: var(--accent-text); background-color: var(--accent-soft); border-color: var(--accent-line); }
+    .mini-calc-btn.is-eq { background-color: var(--accent); border-color: var(--accent); color: var(--white); }
+    .mini-calc-btn.is-eq:hover { background-color: var(--accent-strong); }
+    .mini-calc-btn.is-quick { font-size: 11.5px; height: 32px; color: var(--ink-2); background-color: var(--canvas); }
+
     /* ==========================================================================
        11. 양식 모음 (GitHub 연동 파일 다운로드) 카드 스타일
        ========================================================================== */
@@ -4744,6 +4913,73 @@
 
   <!-- 안내 토스트 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 우측 하단 도구(+) 스피드 다이얼 (마우스 호버 시 클립보드 히스토리 · 미니 계산기 표시) -->
+  <div id="fabSpeedDial" class="fab-speed-dial" aria-label="빠른 도구 메뉴">
+    <button type="button" id="btnFabPlus" class="fab-tool-btn fab-main-plus" aria-label="빠른 도구 열기" title="빠른 도구 (마우스를 올려 보세요)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+    <div class="fab-sub-items">
+      <button type="button" id="btnToggleClipHistory" class="fab-tool-btn" aria-label="최근 복사한 문구" title="최근 복사한 문구 (클립보드 히스토리)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+      </button>
+      <button type="button" id="btnToggleMiniCalc" class="fab-tool-btn" aria-label="미니 팝업 계산기" title="미니 팝업 계산기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="16" y1="14" x2="16" y2="14.01"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 클립보드 히스토리 패널 -->
+  <aside id="clipHistoryPanel" class="mini-tool-panel" aria-label="최근 복사한 문구">
+    <div class="mini-tool-head">
+      <span class="mini-tool-title">📋 최근 복사한 문구</span>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <button type="button" class="btn btn-secondary" id="btnClearClipHistory" style="height:26px; padding:0 8px; font-size:11.5px;">비우기</button>
+        <button type="button" class="top-gnb-icon-btn" id="btnCloseClipHistory" style="width:28px; height:28px;" aria-label="닫기">×</button>
+      </div>
+    </div>
+    <div class="mini-tool-body" id="clipHistoryBody"></div>
+  </aside>
+
+  <!-- 미니 팝업 계산기 패널 -->
+  <aside id="miniCalcPanel" class="mini-tool-panel" aria-label="미니 팝업 계산기">
+    <div class="mini-tool-head">
+      <span class="mini-tool-title">🧮 미니 팝업 계산기</span>
+      <button type="button" class="top-gnb-icon-btn" id="btnCloseMiniCalc" style="width:28px; height:28px;" aria-label="닫기">×</button>
+    </div>
+    <div class="mini-tool-body">
+      <div>
+        <div id="miniCalcSub" class="mini-calc-sub"></div>
+        <div id="miniCalcDisplay" class="mini-calc-display">0</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <button type="button" class="mini-calc-btn is-quick" data-mc-quick="110">× 110원 (결제)</button>
+        <button type="button" class="mini-calc-btn is-quick" id="btnMcGoRefundCalc" title="대시보드의 하트 / 결제수단 수수료 계산기로 이동">하트 / 수수료 계산</button>
+      </div>
+      <div class="mini-calc-grid">
+        <button type="button" class="mini-calc-btn is-op" data-mc-val="C">C</button>
+        <button type="button" class="mini-calc-btn is-op" data-mc-val="DEL">⌫</button>
+        <button type="button" class="mini-calc-btn is-op" data-mc-val="%">%</button>
+        <button type="button" class="mini-calc-btn is-op" data-mc-val="/">÷</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="7">7</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="8">8</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="9">9</button>
+        <button type="button" class="mini-calc-btn is-op" data-mc-val="*">×</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="4">4</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="5">5</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="6">6</button>
+        <button type="button" class="mini-calc-btn is-op" data-mc-val="-">−</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="1">1</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="2">2</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="3">3</button>
+        <button type="button" class="mini-calc-btn is-op" data-mc-val="+">+</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="00">00</button>
+        <button type="button" class="mini-calc-btn" data-mc-val="0">0</button>
+        <button type="button" class="mini-calc-btn" data-mc-val=".">.</button>
+        <button type="button" class="mini-calc-btn is-eq" data-mc-val="=">=</button>
+      </div>
+    </div>
+  </aside>
 
   <!-- 내 책상 위 포스트잇 (임시 메모장) 플로팅 버튼 & 패널 -->
   <button type="button" id="btnToggleStickyNotes" class="sticky-fab-btn" aria-label="내 책상 위 포스트잇 열기" title="내 책상 위 포스트잇 (임시 메모장)">
@@ -7635,6 +7871,7 @@
       ta.select();
       try {
         document.execCommand('copy');
+        if (typeof recordClipHistory === 'function') recordClipHistory(replyText, `${item.holderName} 환불 답변`);
         showToast(`${item.holderName}(${item.userId}) 님 고객 응대 답변 양식을 클립보드에 복사했어요.`);
       } catch (err) {
         showToast('클립보드 복사에 실패했어요.');
@@ -9087,6 +9324,7 @@
       ta.select();
       try {
         document.execCommand('copy');
+        if (typeof recordClipHistory === 'function') recordClipHistory(resolvedText, target.title || '답변 예시');
         showToast(`'${target.title}' 답변 문구를 클립보드에 복사했어요.`);
       } catch (err) {
         showToast('클립보드 복사에 실패했어요.');
@@ -12934,6 +13172,8 @@
         } catch (err) {}
         document.documentElement.classList.remove('is-authed');
         document.getElementById('stickyNotesPanel')?.classList.remove('open');
+        document.getElementById('clipHistoryPanel')?.classList.remove('open');
+        document.getElementById('miniCalcPanel')?.classList.remove('open');
         pwInput.value = '';
         if (errMsg) errMsg.classList.remove('show');
         mainShell.style.display = 'none';
@@ -13203,6 +13443,169 @@
           stickyNotes = stickyNotes.filter(n => n.id !== id);
           saveStickyNotes();
           renderStickyNotes();
+        }
+      });
+
+      // 클립보드 히스토리 & 미니 팝업 계산기 (+ 스피드 다이얼)
+      const CLIP_HISTORY_KEY = 'doublemedia_clip_history_v1';
+      let clipHistory = [];
+      try {
+        const rawClip = localStorage.getItem(CLIP_HISTORY_KEY);
+        const parsedClip = rawClip ? JSON.parse(rawClip) : [];
+        clipHistory = Array.isArray(parsedClip) ? parsedClip : [];
+      } catch (e) { clipHistory = []; }
+
+      const renderClipHistory = () => {
+        const body = document.getElementById('clipHistoryBody');
+        if (!body) return;
+        if (clipHistory.length === 0) {
+          body.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:18px 8px;">복사한 문구가 아직 없어요.<br>답변이나 멘트를 복사하면 자동 기록됩니다.</div>';
+          return;
+        }
+        body.innerHTML = clipHistory.map(item => `
+          <div class="clip-item" data-clip-id="${escapeHtml(item.id)}" title="클릭하면 다시 복사돼요">
+            <div class="clip-item-text">${escapeHtml(item.text)}</div>
+            <div class="clip-item-meta">
+              <span>${escapeHtml(item.label || '복사됨')}</span>
+              <span>${escapeHtml(item.time || '')}</span>
+            </div>
+          </div>
+        `).join('');
+      };
+      window.recordClipHistory = (text, label = '복사됨') => {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        const now = new Date();
+        const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        clipHistory = [{ id: `ch-${Date.now()}`, text: clean, label, time }, ...clipHistory.filter(i => i.text !== clean)].slice(0, 8);
+        try { localStorage.setItem(CLIP_HISTORY_KEY, JSON.stringify(clipHistory)); } catch (e) {}
+        renderClipHistory();
+      };
+      renderClipHistory();
+
+      const clipPanel = document.getElementById('clipHistoryPanel');
+      const miniCalcPanel = document.getElementById('miniCalcPanel');
+      const speedDial = document.getElementById('fabSpeedDial');
+      document.getElementById('btnFabPlus')?.addEventListener('click', () => {
+        speedDial?.classList.toggle('is-open');
+      });
+      document.getElementById('btnToggleClipHistory')?.addEventListener('click', () => {
+        miniCalcPanel?.classList.remove('open');
+        clipPanel?.classList.toggle('open');
+        if (clipPanel?.classList.contains('open')) renderClipHistory();
+      });
+      document.getElementById('btnCloseClipHistory')?.addEventListener('click', () => clipPanel?.classList.remove('open'));
+      document.getElementById('btnClearClipHistory')?.addEventListener('click', () => {
+        clipHistory = [];
+        try { localStorage.setItem(CLIP_HISTORY_KEY, '[]'); } catch (e) {}
+        renderClipHistory();
+        showToast('복사 기록을 모두 비웠어요.');
+      });
+      document.getElementById('clipHistoryBody')?.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-clip-id]');
+        if (!card) return;
+        const found = clipHistory.find(i => i.id === card.dataset.clipId);
+        if (!found) return;
+        const ta = document.createElement('textarea');
+        ta.value = found.text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        showToast('선택한 문구를 다시 복사했어요.');
+      });
+
+      document.getElementById('btnToggleMiniCalc')?.addEventListener('click', () => {
+        clipPanel?.classList.remove('open');
+        miniCalcPanel?.classList.toggle('open');
+      });
+      document.getElementById('btnCloseMiniCalc')?.addEventListener('click', () => miniCalcPanel?.classList.remove('open'));
+
+      let mcExpr = '';
+      const mcDisplay = document.getElementById('miniCalcDisplay');
+      const mcSub = document.getElementById('miniCalcSub');
+      const formatMcExpr = (expr) => {
+        if (!expr) return '0';
+        return String(expr).replace(/\d+(\.\d+)?/g, (numStr) => {
+          const [intPart, decPart] = numStr.split('.');
+          const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+          return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+        });
+      };
+      const updateMcView = (subText = '') => {
+        if (mcSub) mcSub.textContent = subText;
+        if (mcDisplay) mcDisplay.textContent = formatMcExpr(mcExpr);
+      };
+      const evalMcExpr = (exprStr) => {
+        try {
+          const safe = String(exprStr || '').replace(/[^0-9+\-*/.%() ]/g, '');
+          if (!safe) return 0;
+          const res = Function(`"use strict"; return (${safe});`)();
+          return isFinite(res) ? Math.round(res * 100) / 100 : 0;
+        } catch (err) {
+          return 0;
+        }
+      };
+      const handleMcInput = (v) => {
+        if (v === 'C') {
+          mcExpr = '';
+          updateMcView('');
+        } else if (v === 'DEL') {
+          mcExpr = mcExpr.slice(0, -1);
+          updateMcView('');
+        } else if (v === '=') {
+          const res = evalMcExpr(mcExpr);
+          const prev = `${formatMcExpr(mcExpr)} =`;
+          mcExpr = String(res);
+          updateMcView(prev);
+        } else {
+          mcExpr += v;
+          updateMcView('');
+        }
+      };
+      miniCalcPanel?.addEventListener('click', (e) => {
+        if (e.target.closest('#btnMcGoRefundCalc')) {
+          try { sessionStorage.setItem('doublemedia_dash_active_tab_v1', 'panelCalculator'); } catch (err) {}
+          window.location.href = './dashboard.html';
+          return;
+        }
+        const quickBtn = e.target.closest('[data-mc-quick]');
+        if (quickBtn) {
+          const unit = Number(quickBtn.dataset.mcQuick) || 110;
+          const base = evalMcExpr(mcExpr || '0');
+          const result = Math.round(base * unit);
+          const prev = `${formatNumber(base)}개 × ${unit}원`;
+          mcExpr = String(result);
+          updateMcView(prev);
+          if (mcDisplay) mcDisplay.textContent = `${formatNumber(result)}원`;
+          return;
+        }
+        const btn = e.target.closest('[data-mc-val]');
+        if (!btn) return;
+        handleMcInput(btn.dataset.mcVal);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (!miniCalcPanel?.classList.contains('open')) return;
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (/^[0-9+\-*/%.]$/.test(e.key)) {
+          e.preventDefault();
+          handleMcInput(e.key);
+        } else if (e.key === 'Enter' || e.key === '=') {
+          e.preventDefault();
+          handleMcInput('=');
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleMcInput('DEL');
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          if (mcExpr) {
+            handleMcInput('C');
+          } else {
+            miniCalcPanel.classList.remove('open');
+          }
         }
       });
 
