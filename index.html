@@ -3162,6 +3162,8 @@
       align-items: center;
       gap: 10px;
       z-index: 955;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
     .fab-tool-btn {
       width: 44px;
@@ -3175,6 +3177,9 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      will-change: transform;
       transition: transform 0.18s ease, opacity 0.18s ease, visibility 0.18s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .fab-tool-btn:hover {
@@ -3185,6 +3190,8 @@
     }
     .fab-main-plus svg {
       transition: transform 0.2s ease;
+      shape-rendering: geometricPrecision;
+      backface-visibility: hidden;
     }
     .fab-speed-dial:hover .fab-main-plus svg,
     .fab-speed-dial.is-open .fab-main-plus svg {
