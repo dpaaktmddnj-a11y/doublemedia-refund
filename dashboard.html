@@ -3017,9 +3017,9 @@
                 <td class="tabular" style="font-weight: 700; color: var(--accent-text);">${formatNumber(d.replied)}건</td>
                 <td class="tabular" style="font-weight: 700; color: var(--coral);">${formatNumber(d.total - d.replied)}건</td>
                 <td><span class="rate-pill">${rPct}%</span></td>
-                <td>${escapeHtml(getTopKey(d.resp))}</td>
-                <td>${escapeHtml(getTopKey(d.dev))}</td>
-                <td>${escapeHtml(getTopKey(d.cat))}</td>
+                <td style="font-weight: 700;">${escapeHtml(getTopKey(d.resp))}</td>
+                <td style="font-weight: 700;">${escapeHtml(getTopKey(d.dev))}</td>
+                <td style="font-weight: 700;">${escapeHtml(getTopKey(d.cat))}</td>
               </tr>
             `;
           }).join('');
@@ -5389,7 +5389,7 @@
 
       if (paymentViewMode === 'pivot') {
         if (pagBar) pagBar.style.display = 'none';
-        thead.innerHTML = '<tr><th style="font-weight:800;color:var(--ink);">순위</th><th style="font-weight:800;color:var(--ink);">결제 수단</th><th style="font-weight:800;color:var(--ink);">결제 건수</th><th style="font-weight:800;color:var(--ink);">결제 금액 합계</th><th style="font-weight:800;color:var(--ink);">하트 충전 합계</th><th style="font-weight:800;color:var(--ink);">하트 사용 합계</th></tr>';
+        thead.innerHTML = '<tr><th>순위</th><th>결제 수단</th><th>결제 건수</th><th>결제 금액 합계</th><th>하트 충전 합계</th><th>하트 사용 합계</th></tr>';
         const filtered = paymentPivotRows.filter(p => !query || p.method.toLowerCase().includes(query));
         if (filtered.length === 0) {
           tbody.innerHTML = '<tr><td colspan="6" style="padding:36px;color:var(--muted);">표시할 결제 수단 피벗 데이터가 없습니다.</td></tr>';
@@ -5408,7 +5408,7 @@
         return;
       }
 
-      thead.innerHTML = `<tr>${paymentHeaders.map(h => `<th style="font-weight:800;color:var(--ink);">${escapeHtml(h)}</th>`).join('')}</tr>`;
+      thead.innerHTML = `<tr>${paymentHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
       const filtered = paymentRawRows.filter(cells => {
         if (!query) return true;
         return cells.some(c => String(c ?? '').toLowerCase().includes(query));
@@ -5649,7 +5649,7 @@
       document.getElementById('exStatTotalHearts').textContent = `${formatNumber(totalHearts)}개`;
       if (dlBtn) dlBtn.disabled = exchangeCleanRows.length === 0;
 
-      thead.innerHTML = `<tr>${exchangeCleanHeaders.map(h => `<th style="font-weight: 800; color: var(--ink);">${escapeHtml(h)}</th>`).join('')}</tr>`;
+      thead.innerHTML = `<tr>${exchangeCleanHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
 
       const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
       const filtered = exchangeCleanRows.filter(cells => {
