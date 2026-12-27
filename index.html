@@ -8466,17 +8466,17 @@
       els.chargeCleanTableBody.innerHTML = pageRows.map(cells => {
         const tds = cells.map((val, cIdx) => {
           if (cIdx === 0) {
-            return `<td style="text-align: center; font-weight: 800; color: var(--accent-text); white-space: nowrap;">${escapeHtml(val)}</td>`;
+            return `<td style="text-align: center; font-weight: 700; color: var(--ink); white-space: nowrap;">${escapeHtml(val)}</td>`;
           }
           if (cIdx === 1) {
             const memoStr = String(val ?? '').trim();
             if (!memoStr) {
-              return `<td class="cc-memo-cell" style="text-align: center; color: var(--muted);">-</td>`;
+              return `<td class="cc-memo-cell" style="text-align: center; font-weight: 700; color: var(--muted);">-</td>`;
             }
             const isManual = isManualApprovalMemo(memoStr);
             const stateCls = isManual ? 'is-manual' : 'is-auto';
             return `
-              <td class="cc-memo-cell">
+              <td class="cc-memo-cell" style="font-weight: 700;">
                 <div class="cc-memo-marquee ${stateCls}" title="${escapeHtml(memoStr)}">
                   <span class="cc-memo-track">${escapeHtml(memoStr)}</span>
                 </div>
@@ -8488,9 +8488,9 @@
             const displayAmt = !isNaN(numVal) && String(val ?? '').trim() !== ''
               ? `${formatNumber(numVal)}원`
               : `${escapeHtml(val)}원`;
-            return `<td class="td-amount" style="text-align: center; white-space: nowrap;">${displayAmt}</td>`;
+            return `<td class="td-amount" style="text-align: center; font-weight: 700; color: var(--accent-text); white-space: nowrap;">${displayAmt}</td>`;
           }
-          return `<td style="text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
+          return `<td style="text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
         }).join('');
 
         return `<tr>${tds}</tr>`;
