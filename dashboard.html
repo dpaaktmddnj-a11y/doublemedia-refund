@@ -99,6 +99,28 @@
       gap: 10px;
       margin-left: 2px;
     }
+    @media (max-width: 1180px) {
+      .top-gnb-brand {
+        display: contents;
+      }
+      .top-gnb-brand > .top-gnb-divider:last-of-type {
+        display: none;
+      }
+      .dash-tabs {
+        order: 3;
+        width: 100%;
+        flex: 1 0 100%;
+        margin-left: 0;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .dash-tabs::-webkit-scrollbar {
+        display: none;
+      }
+    }
     .dash-tab-btn {
       height: 36px;
       padding: 0 4px;
