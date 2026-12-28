@@ -10193,25 +10193,25 @@
       `).join('');
 
       const dotsHtml = activePoints.map(p => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#0096ff" stroke-width="2.2" />
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--white)" stroke="var(--accent)" stroke-width="2.2" />
       `).join('');
 
       svg.innerHTML = `
         <defs>
           <linearGradient id="pgRefYearAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.24" />
-            <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
+            <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.24;" />
+            <stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0.01;" />
           </linearGradient>
         </defs>
         ${yGridHtml.join('')}
         ${areaPath ? `<path d="${areaPath}" fill="url(#pgRefYearAreaGrad)" />` : ''}
-        ${linePath ? `<path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        ${linePath ? `<path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />` : ''}
         ${xLabelsHtml}
-        <line id="pgRefYearGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
+        <line id="pgRefYearGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
         ${dotsHtml}
         <g id="pgRefYearActiveMarker" opacity="0">
-          <circle id="pgRefYearActiveHalo" cx="0" cy="0" r="10" fill="#0096ff" fill-opacity="0.18" />
-          <circle id="pgRefYearActiveRing" cx="0" cy="0" r="5.5" fill="#0096ff" stroke="#ffffff" stroke-width="2.5" />
+          <circle id="pgRefYearActiveHalo" cx="0" cy="0" r="10" fill="var(--accent)" fill-opacity="0.18" />
+          <circle id="pgRefYearActiveRing" cx="0" cy="0" r="5.5" fill="var(--accent)" stroke="var(--white)" stroke-width="2.5" />
         </g>
       `;
 
@@ -10746,25 +10746,25 @@
       }).join('');
 
       const dotsHtml = points.map(p => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#0096ff" stroke-width="2" />
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--white)" stroke="var(--accent)" stroke-width="2" />
       `).join('');
 
       svg.innerHTML = `
         <defs>
           <linearGradient id="bsAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.22" />
-            <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
+            <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.22;" />
+            <stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0.01;" />
           </linearGradient>
         </defs>
         ${yGridHtml.join('')}
         <path d="${areaPath}" fill="url(#bsAreaGrad)" />
-        <path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
         ${xLabelsHtml}
-        <line id="bsGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
+        <line id="bsGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
         ${dotsHtml}
         <g id="bsActiveMarker" opacity="0">
-          <circle id="bsActiveHalo" cx="0" cy="0" r="9" fill="#0096ff" fill-opacity="0.18" />
-          <circle id="bsActiveRing" cx="0" cy="0" r="5" fill="#0096ff" stroke="#ffffff" stroke-width="2.2" />
+          <circle id="bsActiveHalo" cx="0" cy="0" r="9" fill="var(--accent)" fill-opacity="0.18" />
+          <circle id="bsActiveRing" cx="0" cy="0" r="5" fill="var(--accent)" stroke="var(--white)" stroke-width="2.2" />
         </g>
       `;
 
@@ -11535,25 +11535,25 @@
       }).join('');
 
       const dotsHtml = activePoints.map(p => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="#0096ff" stroke-width="2" />
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="var(--white)" stroke="var(--accent)" stroke-width="2" />
       `).join('');
 
       svg.innerHTML = `
         <defs>
           <linearGradient id="depAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.22" />
-            <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
+            <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.22;" />
+            <stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0.01;" />
           </linearGradient>
         </defs>
         ${yGridHtml.join('')}
         ${areaPath ? `<path d="${areaPath}" fill="url(#depAreaGrad)" />` : ''}
-        ${linePath ? `<path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        ${linePath ? `<path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
         ${xLabelsHtml}
-        <line id="depGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
+        <line id="depGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
         ${dotsHtml}
         <g id="depActiveMarker" opacity="0">
-          <circle id="depActiveHalo" cx="0" cy="0" r="9" fill="#0096ff" fill-opacity="0.18" />
-          <circle id="depActiveRing" cx="0" cy="0" r="5" fill="#0096ff" stroke="#ffffff" stroke-width="2.2" />
+          <circle id="depActiveHalo" cx="0" cy="0" r="9" fill="var(--accent)" fill-opacity="0.18" />
+          <circle id="depActiveRing" cx="0" cy="0" r="5" fill="var(--accent)" stroke="var(--white)" stroke-width="2.2" />
         </g>
       `;
 
@@ -12147,25 +12147,25 @@
       `).join('');
 
       const dotsHtml = activePoints.map(p => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#0096ff" stroke-width="2.2" />
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--white)" stroke="var(--accent)" stroke-width="2.2" />
       `).join('');
 
       svg.innerHTML = `
         <defs>
           <linearGradient id="refYearAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0096ff" stop-opacity="0.24" />
-            <stop offset="100%" stop-color="#0096ff" stop-opacity="0.01" />
+            <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.24;" />
+            <stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0.01;" />
           </linearGradient>
         </defs>
         ${yGridHtml.join('')}
         ${areaPath ? `<path d="${areaPath}" fill="url(#refYearAreaGrad)" />` : ''}
-        ${linePath ? `<path d="${linePath}" fill="none" stroke="#0096ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        ${linePath ? `<path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />` : ''}
         ${xLabelsHtml}
-        <line id="refYearGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0096ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
+        <line id="refYearGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
         ${dotsHtml}
         <g id="refYearActiveMarker" opacity="0">
-          <circle id="refYearActiveHalo" cx="0" cy="0" r="10" fill="#0096ff" fill-opacity="0.18" />
-          <circle id="refYearActiveRing" cx="0" cy="0" r="5.5" fill="#0096ff" stroke="#ffffff" stroke-width="2.5" />
+          <circle id="refYearActiveHalo" cx="0" cy="0" r="10" fill="var(--accent)" fill-opacity="0.18" />
+          <circle id="refYearActiveRing" cx="0" cy="0" r="5.5" fill="var(--accent)" stroke="var(--white)" stroke-width="2.5" />
         </g>
       `;
 
