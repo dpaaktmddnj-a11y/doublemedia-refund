@@ -25,7 +25,9 @@
     html:not(.is-authed) #stickyNotesPanel,
     html:not(.is-authed) #fabSpeedDial,
     html:not(.is-authed) #clipHistoryPanel,
-    html:not(.is-authed) #miniCalcPanel { display: none !important; }
+    html:not(.is-authed) #miniCalcPanel,
+    html:not(.is-authed) #btnToggleQuickNav,
+    html:not(.is-authed) #quickNavPanel { display: none !important; }
     /* ==========================================================================
        1. DoubleMedia AI 플레이그라운드 디자인 시스템 토큰 (:root)
        ========================================================================== */
@@ -3152,11 +3154,111 @@
     }
     .sticky-del-btn:hover { opacity: 1; }
 
+    /* 좌측 하단 빠른 메뉴 이동 사이드바 버튼 & 패널 (어드민 9 + 대시보드 8 = 17개 항목) */
+    .quick-nav-fab-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 132px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 18px rgba(22, 27, 34, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      z-index: 955;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+    .quick-nav-fab-btn:hover,
+    .quick-nav-fab-btn.is-open {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(22, 27, 34, 0.18);
+    }
+    .quick-nav-panel {
+      position: fixed;
+      right: 78px;
+      bottom: 132px;
+      width: 430px;
+      max-width: calc(100vw - 96px);
+      max-height: calc(100vh - 160px);
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(22, 27, 34, 0.2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1060;
+    }
+    .quick-nav-panel.open { display: flex; }
+    .quick-nav-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--canvas);
+    }
+    .quick-nav-title { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .quick-nav-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+    @media (max-width: 520px) {
+      .quick-nav-body { grid-template-columns: 1fr; }
+    }
+    .quick-nav-col { display: flex; flex-direction: column; gap: 4px; }
+    .quick-nav-col-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 2px 8px 4px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 2px;
+    }
+    .quick-nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.12s, color 0.12s;
+    }
+    .quick-nav-item:hover { background-color: var(--canvas); color: var(--accent-text); }
+    .quick-nav-item.is-current {
+      background-color: var(--accent);
+      color: var(--white);
+      font-weight: 800;
+    }
+    .quick-nav-item.is-current:hover {
+      background-color: var(--accent-strong);
+      color: var(--white);
+    }
     /* 우측 하단 스피드 다이얼(+) 및 미니 툴 패널 (클립보드 히스토리 · 미니 계산기) */
     .fab-speed-dial {
       position: fixed;
       right: 24px;
-      bottom: 132px;
+      bottom: 186px;
       display: flex;
       flex-direction: column-reverse;
       align-items: center;
@@ -3177,21 +3279,18 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transform: translateZ(0);
-      backface-visibility: hidden;
-      will-change: transform;
-      transition: transform 0.18s ease, opacity 0.18s ease, visibility 0.18s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: transform 0.18s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .fab-tool-btn:hover {
       background-color: var(--accent);
       border-color: var(--accent);
       color: var(--white);
       transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(22, 27, 34, 0.18);
     }
     .fab-main-plus svg {
-      transition: transform 0.2s ease;
       shape-rendering: geometricPrecision;
-      backface-visibility: hidden;
+      transition: transform 0.2s ease;
     }
     .fab-speed-dial:hover .fab-main-plus svg,
     .fab-speed-dial.is-open .fab-main-plus svg {
@@ -3204,24 +3303,22 @@
       gap: 10px;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(10px) scale(0.92);
-      pointer-events: none;
+      transform: translateY(8px);
       transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
     }
     .fab-speed-dial:hover .fab-sub-items,
     .fab-speed-dial.is-open .fab-sub-items {
       opacity: 1;
       visibility: visible;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
+      transform: translateY(0);
     }
     .mini-tool-panel {
       position: fixed;
       right: 78px;
-      bottom: 132px;
+      bottom: 186px;
       width: 340px;
       max-width: calc(100vw - 96px);
-      max-height: calc(100vh - 160px);
+      max-height: calc(100vh - 210px);
       background-color: var(--white);
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -3247,7 +3344,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     /* 클립보드 히스토리 패널 (가로·세로 약 2배 확대 및 가독성 개선) */
     #clipHistoryPanel {
@@ -5147,6 +5244,42 @@
   <button type="button" id="btnScrollTop" class="scroll-top-btn" aria-label="맨 위로 이동" title="맨 위로 이동">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
   </button>
+
+  <!-- 좌측 하단 빠른 이동 사이드바 버튼 & 패널 (어드민 9 + 대시보드 8 = 17개 항목) -->
+  <button type="button" id="btnToggleQuickNav" class="quick-nav-fab-btn" aria-label="빠른 메뉴 이동 열기" title="빠른 메뉴 이동">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+  </button>
+  <aside id="quickNavPanel" class="quick-nav-panel" aria-label="빠른 메뉴 이동">
+    <div class="quick-nav-head">
+      <span class="quick-nav-title">빠른 메뉴 이동</span>
+      <button type="button" class="top-gnb-icon-btn" id="btnCloseQuickNav" style="width:28px; height:28px;" aria-label="닫기">×</button>
+    </div>
+    <div class="quick-nav-body">
+      <div class="quick-nav-col">
+        <div class="quick-nav-col-title">고객센터 어드민</div>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-cs-reply">문의 답변 예시</button>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-pg-calendar">PG 환불 달력</button>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-deposit">무통장 입금 내역</button>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-entry">무통장 환불 접수</button>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-calendar">무통장 정산 달력</button>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-charge-clean">무통장 충전 정리</button>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-broadcast-stats">방송 통계</button>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-notice">공지사항</button>
+        <button type="button" class="quick-nav-item" data-qn-page="admin" data-qn-tab="tab-forms">양식 모음</button>
+      </div>
+      <div class="quick-nav-col">
+        <div class="quick-nav-col-title">고객센터 대시보드</div>
+        <button type="button" class="quick-nav-item" data-qn-page="dashboard" data-qn-tab="panelDashboard">고객센터 대시보드</button>
+        <button type="button" class="quick-nav-item" data-qn-page="dashboard" data-qn-tab="panelSanction">제재 코드</button>
+        <button type="button" class="quick-nav-item" data-qn-page="dashboard" data-qn-tab="panelAppeal">이의 신청</button>
+        <button type="button" class="quick-nav-item" data-qn-page="dashboard" data-qn-tab="panelChecklist">체크리스트</button>
+        <button type="button" class="quick-nav-item" data-qn-page="dashboard" data-qn-tab="panelSponsorClean">후원 내역 정리</button>
+        <button type="button" class="quick-nav-item" data-qn-page="dashboard" data-qn-tab="panelPaymentClean">결제 내역 정리</button>
+        <button type="button" class="quick-nav-item" data-qn-page="dashboard" data-qn-tab="panelExchangeClean">환전 내역 정리</button>
+        <button type="button" class="quick-nav-item" data-qn-page="dashboard" data-qn-tab="panelCalculator">통합 계산기</button>
+      </div>
+    </div>
+  </aside>
 
   <!-- 일괄 삭제 확인 모달 팝업 -->
   <div id="dmConfirmModal" class="dm-modal-backdrop" style="z-index: 1200;" role="dialog" aria-modal="true" aria-labelledby="dmConfirmTitle">
@@ -13553,6 +13686,49 @@
           stickyBody?.querySelectorAll('.sticky-note-textarea').forEach(autoResizeStickyTextarea);
         }
       });
+
+      // 좌측 하단 빠른 메뉴 이동 사이드바 (17개 항목 통합)
+      const quickNavBtn = document.getElementById('btnToggleQuickNav');
+      const quickNavPanel = document.getElementById('quickNavPanel');
+      const syncQuickNavActive = () => {
+        if (!quickNavPanel) return;
+        const activeId = document.querySelector('.tab-panel.active')?.id || '';
+        quickNavPanel.querySelectorAll('.quick-nav-item').forEach(btn => {
+          btn.classList.toggle('is-current', btn.dataset.qnPage === 'admin' && btn.dataset.qnTab === activeId);
+        });
+      };
+      quickNavBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        syncQuickNavActive();
+        const willOpen = !quickNavPanel?.classList.contains('open');
+        quickNavPanel?.classList.toggle('open', willOpen);
+        quickNavBtn.classList.toggle('is-open', willOpen);
+      });
+      document.getElementById('btnCloseQuickNav')?.addEventListener('click', () => {
+        quickNavPanel?.classList.remove('open');
+        quickNavBtn?.classList.remove('is-open');
+      });
+      quickNavPanel?.addEventListener('click', (e) => {
+        const item = e.target.closest('.quick-nav-item');
+        if (!item) return;
+        const targetPage = item.dataset.qnPage;
+        const targetTab = item.dataset.qnTab;
+        if (targetPage === 'admin') {
+          switchTab(targetTab);
+          syncQuickNavActive();
+          quickNavPanel.classList.remove('open');
+          quickNavBtn?.classList.remove('is-open');
+        } else {
+          try { sessionStorage.setItem('doublemedia_dash_active_tab_v1', targetTab); } catch (err) {}
+          window.location.href = './dashboard.html';
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (quickNavPanel?.classList.contains('open') && !quickNavPanel.contains(e.target) && !quickNavBtn?.contains(e.target)) {
+          quickNavPanel.classList.remove('open');
+          quickNavBtn?.classList.remove('is-open');
+        }
+      });
       document.getElementById('btnCloseStickyNotes')?.addEventListener('click', () => {
         stickyPanel?.classList.remove('open');
       });
@@ -13578,6 +13754,7 @@
         const id = card.dataset.snId;
         const toneBtn = e.target.closest('[data-sn-tone]');
         if (toneBtn) {
+          e.stopPropagation();
           const target = stickyNotes.find(n => n.id === id);
           if (target) {
             target.tone = toneBtn.dataset.snTone;
@@ -13587,6 +13764,7 @@
           return;
         }
         if (e.target.closest('[data-sn-del]')) {
+          e.stopPropagation();
           stickyNotes = stickyNotes.filter(n => n.id !== id);
           saveStickyNotes();
           renderStickyNotes();
