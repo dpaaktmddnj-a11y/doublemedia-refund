@@ -81,7 +81,7 @@
     }
 
     html[data-theme="dark"] .reply-template-card.is-pinned {
-      background-color: rgba(56, 168, 255, 0.08);
+      background-color: var(--accent-soft);
     }
 
     html[data-theme="dark"] .reply-template-card.is-pinned .reply-card-body {
@@ -765,6 +765,8 @@
       top: calc(100% + 6px);
       left: 0;
       min-width: 100%;
+      width: max-content;
+      max-width: min(320px, 85vw);
       max-height: 260px;
       overflow-y: auto;
       background-color: var(--white);
@@ -813,6 +815,7 @@
       gap: 8px;
       cursor: pointer;
       text-align: left;
+      white-space: nowrap;
     }
 
     .dm-select-option:hover {
@@ -827,6 +830,7 @@
 
     .dm-select-check {
       opacity: 0;
+      color: var(--accent-text);
       flex-shrink: 0;
     }
 
@@ -863,38 +867,39 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
+    .dm-date-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .dm-date-popover {
       position: fixed;
-      width: 620px;
-      max-width: calc(100vw - 24px);
+      z-index: 1250;
       background-color: var(--white);
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 20px;
+      padding: 18px 20px 14px;
       box-shadow: 0 18px 42px rgba(22, 27, 34, 0.18);
-      z-index: 1080;
       display: none;
+      width: 620px;
+      max-width: calc(100vw - 24px);
     }
 
     .dm-date-popover.open {
       display: block;
-      animation: dpFadeIn 0.16s ease-out;
+      animation: dpFadeIn 0.14s ease-out;
     }
 
     .dp-months-wrap {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
     }
 
     @media (max-width: 640px) {
-      .dm-date-popover {
-        width: 340px;
-        padding: 16px;
-      }
       .dp-months-wrap {
         grid-template-columns: 1fr;
-        gap: 16px;
       }
       .dp-month-pane.secondary-pane {
         display: none;
@@ -905,34 +910,30 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-      height: 32px;
+      margin-bottom: 10px;
     }
 
     .dp-month-title {
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--ink);
-      text-align: center;
-      flex: 1;
     }
 
     .dp-nav-btn {
       width: 30px;
       height: 30px;
-      border: none;
+      border: 1px solid var(--line);
       border-radius: 8px;
-      background: transparent;
+      background: var(--white);
       color: var(--ink-2);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.12s, color 0.12s;
     }
 
     .dp-nav-btn:hover {
-      background-color: var(--canvas);
+      background: var(--canvas);
       color: var(--ink);
     }
 
@@ -948,39 +949,34 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .dp-weekdays span:first-child {
-      color: var(--coral);
+      margin-bottom: 6px;
     }
 
     .dp-days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      row-gap: 4px;
-      column-gap: 2px;
+      gap: 4px;
     }
 
     .dp-day-btn {
       position: relative;
-      height: 38px;
+      height: 36px;
       border: none;
+      border-radius: 9px;
       background: transparent;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
       color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.12s, color 0.12s;
+      gap: 1px;
     }
 
-    .dp-day-btn:hover:not(.empty):not(.is-today) {
+    .dp-day-btn:hover:not(.empty) {
       background-color: var(--canvas);
     }
 
@@ -989,28 +985,26 @@
       pointer-events: none;
     }
 
-    .dp-day-btn.is-future {
-      color: #c5cbd3;
-    }
-
     .dp-day-btn.is-today {
-      background-color: var(--ink);
-      color: var(--white);
-      font-weight: 800;
-    }
-
-    .dp-day-btn.is-selected:not(.is-today) {
       background-color: var(--accent-soft);
       color: var(--accent-text);
       font-weight: 800;
-      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+
+    .dp-day-btn.is-selected {
+      background-color: var(--accent) !important;
+      color: var(--white) !important;
+      font-weight: 800;
+    }
+
+    .dp-day-btn.is-future {
+      color: var(--muted);
     }
 
     .dp-dot {
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      margin-top: 2px;
     }
 
     .dp-dot.saved {
@@ -1021,32 +1015,23 @@
       background-color: var(--accent);
     }
 
-    .dp-day-btn.is-today .dp-dot {
-      background-color: var(--white);
-    }
-
     .dp-footer {
-      margin-top: 14px;
-      padding-top: 12px;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 8px;
       font-size: 12px;
       color: var(--muted);
-    }
-
-    .dp-footer-selected strong {
-      color: var(--ink);
-      font-weight: 800;
+      flex-wrap: wrap;
     }
 
     .dp-legend {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .dp-legend-item {
@@ -1061,19 +1046,96 @@
       border-radius: 50%;
     }
 
-    .cal-day-num.is-today-circle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background-color: var(--ink);
-      color: var(--white) !important;
-      font-weight: 800;
+    .calc-box {
+      margin-top: 16px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+      border-radius: 14px;
+      padding: 16px 18px;
     }
 
-    /* 연간 12개월 월간 요약 그리드 (2026년 전체 월 전용) */
+    .calc-box.theme-test {
+      background-color: #fefce8;
+      border-color: #fde68a;
+    }
+
+    .calc-box.theme-rejected {
+      background-color: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .calc-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .calc-box-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .calc-result-banner {
+      margin-top: 12px;
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .calc-formula-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .calc-amount-display {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
+    .manual-deduct-box {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--accent-line);
+    }
+
+    .section-divider {
+      height: 1px;
+      background-color: var(--line);
+      margin: 18px 0;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .form-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
     .year-calendar-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1083,20 +1145,20 @@
       overflow: hidden;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       .year-calendar-grid {
         grid-template-columns: repeat(3, 1fr);
       }
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 600px) {
       .year-calendar-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
     .year-month-cell {
-      min-height: 112px;
+      min-height: 108px;
       padding: 12px;
       background-color: var(--white);
       border-right: 1px solid var(--line);
@@ -1105,7 +1167,6 @@
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      transition: background-color 0.15s;
     }
 
     .year-month-cell:hover {
@@ -1115,155 +1176,20 @@
     .year-month-cell.selected {
       outline: 2px solid var(--accent);
       outline-offset: -2px;
-      background-color: rgba(0, 150, 255, 0.02);
+      background-color: var(--accent-soft);
     }
 
     .year-month-label {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--ink);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
     .year-month-label.is-current-month {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background-color: var(--ink);
+      background-color: var(--accent);
       color: var(--white);
-      font-size: 13px;
-    }
-
-    /* 보너스/수수료 수기 입력 패널 */
-    .manual-deduct-box {
-      margin-top: 12px;
-      padding: 12px;
-      background-color: var(--white);
-      border: 1px dashed var(--accent-line);
-      border-radius: 10px;
-      display: none;
-    }
-
-    /* 자동 계산 보조 패널 */
-    .calc-box {
-      background-color: var(--accent-soft);
-      border: 1px solid var(--accent-line);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 16px 0;
-    }
-
-    .calc-box-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .calc-box-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--accent-text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .calc-result-banner {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--accent-line);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 14px;
-    }
-
-    .calc-formula-text {
-      color: var(--ink-2);
-      font-size: 13px;
-    }
-
-    .calc-amount-display {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--accent-text);
-    }
-
-    /* 특이사항 유형별 입력 박스 색상 테마 (하단 내역 표기와 동일하게 매칭) */
-    .calc-box.theme-test {
-      background-color: #fffbeb;
-      border-color: #fde68a;
-    }
-
-    .calc-box.theme-test .calc-box-title {
-      color: #b45309;
-    }
-
-    .calc-box.theme-test .calc-result-banner {
-      border-top-color: #fde68a;
-    }
-
-    .calc-box.theme-test .input:focus {
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 3px #fef3c7;
-    }
-
-    .calc-box.theme-rejected {
-      background-color: rgba(239, 91, 106, 0.06);
-      border-color: rgba(239, 91, 106, 0.28);
-    }
-
-    .calc-box.theme-rejected .calc-box-title {
-      color: var(--coral);
-    }
-
-    .calc-box.theme-rejected .calc-result-banner {
-      border-top-color: rgba(239, 91, 106, 0.25);
-    }
-
-    .calc-box.theme-rejected .input:focus {
-      border-color: var(--coral);
-      box-shadow: 0 0 0 3px rgba(239, 91, 106, 0.14);
-    }
-
-    .section-divider {
-      height: 1px;
-      background-color: var(--line);
-      margin: 24px 0;
-    }
-
-    .form-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 24px;
-      flex-wrap: wrap;
-    }
-
-    .form-actions-right {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    /* ==========================================================================
-       5. 상태 배지 및 테이블 스타일
-       ========================================================================== */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
     }
 
     .badge-blue {
@@ -2343,7 +2269,7 @@
        ========================================================================== */
     .reply-template-list {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       align-items: stretch;
     }
@@ -2355,6 +2281,7 @@
     }
 
     .reply-template-card {
+      min-width: 0;
       border: 1px solid var(--line);
       border-radius: 12px;
       background-color: var(--white);
@@ -2371,8 +2298,8 @@
 
     .reply-template-card.is-pinned {
       border-color: var(--accent-line);
-      background-color: #f8fcff;
-      box-shadow: 0 2px 8px rgba(0, 150, 255, 0.06);
+      background-color: var(--accent-soft);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     .reply-template-card.is-pinned .reply-card-body {
@@ -2445,7 +2372,8 @@
       line-height: 1.68;
       color: #0d1117;
       white-space: pre-line;
-      word-break: keep-all;
+      word-break: break-word;
+      overflow-wrap: anywhere;
       cursor: pointer;
       transition: background-color 0.15s, border-color 0.15s;
     }
