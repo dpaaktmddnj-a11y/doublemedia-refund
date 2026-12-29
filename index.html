@@ -5,14 +5,13 @@
   <link rel="icon" type="image/png" href="./favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>고객센터 어드민 — DoubleMedia AI 플레이그라운드</title>
+  <!-- Pretendard Variable 공식 CDN -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- SheetJS (xlsx 생성용) 버전 고정 CDN -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
+    /* 새로고침 시 로그인 창이 잠깐 스쳐 지나가는 현상(FOUC) 방지 */
     try {
-      const savedTheme = localStorage.getItem('doublemedia_ui_theme_v1');
-      if (savedTheme === 'dark' || savedTheme === 'light') {
-        document.documentElement.dataset.theme = savedTheme;
-      }
       const savedRole = sessionStorage.getItem('doublemedia_auth_role_v1');
       if (savedRole === 'admin' || savedRole === 'cs') {
         document.documentElement.classList.add('is-authed');
@@ -2756,88 +2755,65 @@
        10. 관리자 로그인 게이트 화면 스타일
        ========================================================================== */
     .login-gate {
-      height: 100vh;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0;
-      background-color: var(--white);
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* 왼쪽에서 황금비(약 61.8%) 지점까지 시원하게 확장되는 완만한 곡선 배경 */
-    .login-gate::before {
-      content: '';
-      position: absolute;
-      width: 2800px;
-      height: 2800px;
-      border-radius: 50%;
-      background-color: var(--accent);
-      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.18));
-      top: 50%;
-      right: 38.2%;
-      transform: translateY(-50%);
-      pointer-events: none;
-      z-index: 0;
-      transition: background-color 0.2s ease;
-    }
-
-    html[data-theme="dark"] .login-gate::before {
-      background-color: #161b22;
-      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.2));
-      border-right: 1px solid var(--line);
+      padding: 24px 16px;
+      background-color: var(--canvas);
     }
 
     .login-card {
-      position: relative;
-      z-index: 1;
       width: 100%;
-      max-width: 100%;
-      height: 100%;
-      min-height: 100vh;
-      background-color: transparent;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
+      max-width: 880px;
+      min-height: 544px; /* 황금비 적용 (880px / 1.618 ≈ 544px) */
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(22, 27, 34, 0.08);
       display: grid;
-      grid-template-columns: 1.618fr 1fr; /* 황금비 분할: 왼쪽 원형 영역 / 오른쪽 흰색 로그인 영역 */
+      grid-template-columns: 1fr 1fr;
       overflow: hidden;
     }
 
     .login-form-side {
-      padding: 44px 48px;
+      padding: 44px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background-color: var(--white);
+    }
+
+    .login-brand-side {
+      padding: 44px 72px 44px 40px;
+      background-color: var(--accent);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.18));
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background-color: transparent;
-    }
-
-    .login-form-side > * {
-      width: 100%;
-      max-width: 400px;
-    }
-
-    .login-brand-side {
-      padding: 36px 36px 36px 56px;
-      background-color: transparent;
-      background-image: none;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      text-align: left;
+      text-align: center;
       gap: 20px;
       position: relative;
       overflow: visible;
+      transition: background-color 0.2s ease;
     }
 
+    /* 중앙 라운드 아치 경계선 (시안 4) */
     .login-divider-svg {
-      display: none;
+      position: absolute;
+      top: 0;
+      right: -2px;
+      width: 58px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .login-divider-svg path {
+      fill: var(--white);
+      transition: fill 0.2s ease;
     }
 
     .login-brand-side .login-logo-img {
@@ -2913,47 +2889,24 @@
     }
 
     html[data-theme="dark"] .login-brand-side {
-      background-color: transparent;
-      background-image: none;
-      border-right: none;
+      background-color: #161b22;
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.2));
+      border-right: 1px solid var(--line);
     }
 
     .login-footer-help {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 100%;
-      font-size: 12px;
+      width: fit-content;
+      max-width: 880px;
+      font-size: 12.5px;
       color: var(--muted);
       line-height: 1.5;
-      margin-top: 20px;
+      margin-top: 16px;
       text-align: center;
-      background: transparent;
-      padding: 0;
-      border-radius: 0;
-      backdrop-filter: none;
-      border: none;
-    }
-
-    html[data-theme="dark"] .login-footer-help {
-      background: transparent;
-      border: none;
-    }
-
-    .login-brand-header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .login-logo-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 18px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(230, 233, 238, 0.8);
     }
 
     html[data-theme="dark"] .login-footer-help {
@@ -3016,25 +2969,14 @@
     }
 
     @media (max-width: 768px) {
-      .login-gate::before {
-        width: 900px;
-        height: 900px;
-        top: auto;
-        right: auto;
-        bottom: 68%;
-        left: 50%;
-        transform: translateX(-50%);
-      }
       .login-card {
         grid-template-columns: 1fr;
         max-width: 440px;
         min-height: auto;
-        background-color: var(--white);
       }
       .login-brand-side {
         order: -1;
         padding: 32px 24px;
-        background-color: var(--accent);
       }
       .login-divider-svg {
         display: none;
@@ -3047,7 +2989,6 @@
         text-align: center;
       }
       html[data-theme="dark"] .login-brand-side {
-        background-color: #161b22;
         border-right: none;
         border-bottom: 1px solid var(--line);
       }
@@ -3883,13 +3824,13 @@
   <!-- 관리자 로그인 게이트 화면 -->
   <div id="loginGate" class="login-gate">
     <div class="login-card">
-      <div class="login-brand-side">
+      <div class="login-brand-side" aria-hidden="true">
         <img
           id="loginBrandLogoImg"
           src="./logo-white.png"
           alt="DoubleMedia"
           class="login-logo-img"
-          onerror="if (!this.dataset.step) { this.dataset.step='1'; this.src='./logo-white.png'; }"
+          onerror="if (!this.dataset.step) { this.dataset.step='1'; this.src = './logo-white.png'; }"
         >
         <svg class="login-divider-svg" viewBox="0 0 58 544" preserveAspectRatio="none" aria-hidden="true">
           <path d="M58,0 L58,544 L0,544 Q58,272 0,0 Z"></path>
@@ -3924,12 +3865,12 @@
             로그인
           </button>
         </form>
-
-        <p class="login-footer-help">
-          로그인이 불가할 시 고객센터로 도움을 요청하세요 · 고객센터 전화번호 : 1668-1682
-        </p>
       </div>
     </div>
+
+    <p class="login-footer-help">
+      로그인이 불가할 시 고객센터로 도움을 요청하세요 · 고객센터 전화번호 : 1668-1682
+    </p>
   </div>
 
   <div id="appMainShell" style="display: none;">
