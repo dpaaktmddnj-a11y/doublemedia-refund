@@ -3918,6 +3918,49 @@
       .fab-speed-dial,
       .mini-tool-panel { bottom: 132px; }
     }
+
+    /* 상단바(GNB) 시안 4: 포인트 컬러 강조 바 + 큰 타이틀 & 서브 요약 */
+    .gnb-c4-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .gnb-c4-bar {
+      width: 5px;
+      height: 30px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .gnb-c4-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .gnb-c4-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gnb-c4-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 640px) {
+      .gnb-c4-sub { display: none; }
+      .gnb-c4-title { font-size: 15.5px; }
+    }
   </style>
 </head>
 <body>
@@ -4032,9 +4075,13 @@
               onerror="if (!this.dataset.step) { this.dataset.step='1'; this.src = document.documentElement.dataset.theme === 'dark' ? './logo-white.png' : './logo-dark.png'; }"
             >
             <span class="top-gnb-divider" aria-hidden="true"></span>
-            <span class="top-gnb-service">고객센터 어드민</span>
-            <span class="top-gnb-divider" aria-hidden="true"></span>
-            <span class="top-gnb-service">AI Playground</span>
+            <div class="gnb-c4-left">
+              <span class="gnb-c4-bar" aria-hidden="true"></span>
+              <div class="gnb-c4-text">
+                <div class="gnb-c4-title" id="gnbActiveTitle">무통장 입금 내역</div>
+                <div class="gnb-c4-sub">DoubleMedia AI Playground · 고객센터 통합 어드민</div>
+              </div>
+            </div>
             <span class="top-gnb-divider" aria-hidden="true"></span>
           </div>
 
@@ -13741,6 +13788,10 @@
       els.tabPanels.forEach(panel => {
         panel.classList.toggle('active', panel.id === targetTabId);
       });
+      const gnbTitleEl = document.getElementById('gnbActiveTitle');
+      if (gnbTitleEl && targetBtn) {
+        gnbTitleEl.textContent = targetBtn.textContent.trim();
+      }
       try {
         sessionStorage.setItem(AUTH_CONFIG.ACTIVE_TAB_KEY, targetTabId);
       } catch (e) {}
