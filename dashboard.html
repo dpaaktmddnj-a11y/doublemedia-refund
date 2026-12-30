@@ -909,6 +909,80 @@
     .accent-swatch-btn:hover { transform: scale(1.12); }
     .accent-swatch-btn.is-active { border-color: var(--ink); transform: scale(1.12); }
 
+    /* 상단바 사용 가이드 팝오버 (어드민과 동일 구조) */
+    .guide-picker-wrap { position: relative; }
+    .guide-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 560px;
+      max-width: calc(100vw - 32px);
+      background-color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 16px 36px rgba(22, 27, 34, 0.16);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 200;
+    }
+    .guide-popover.open { display: flex; }
+    .guide-popover-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .guide-title-bar {
+      width: 4px;
+      height: 16px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .guide-popover-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .guide-popover-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .guide-popover-list li {
+        align-items: flex-start;
+        white-space: normal;
+      }
+    }
+    .guide-num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html[data-theme="dark"] .guide-num {
+      color: #0d1117;
+    }
+
     /* 내 책상 위 포스트잇 (임시 메모장) 플로팅 버튼 & 패널 */
     .sticky-fab-btn {
       position: fixed;
@@ -944,8 +1018,8 @@
       max-height: calc(100vh - 110px);
       background-color: var(--white);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: 0 16px 36px rgba(22, 27, 34, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 18px 44px rgba(22, 27, 34, 0.16);
       display: none;
       flex-direction: column;
       overflow: hidden;
@@ -953,21 +1027,28 @@
     }
     .sticky-panel.open { display: flex; }
     .sticky-panel-head {
-      padding: 12px 14px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background-color: var(--canvas);
+      background-color: var(--white);
     }
-    .sticky-panel-title { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .sticky-panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
     .sticky-panel-body {
-      padding: 12px;
+      padding: 16px 20px;
       overflow-y: auto;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 12px;
       flex: 1;
       align-content: start;
     }
@@ -1205,7 +1286,14 @@
       gap: 8px;
       background-color: var(--canvas);
     }
-    .mini-tool-title { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .mini-tool-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
     .mini-tool-body {
       padding: 12px;
       overflow-y: auto;
@@ -1757,6 +1845,25 @@
         <button type="button" class="top-gnb-icon-btn" id="btnOpenDashBackupModal" aria-label="전체 데이터 백업 및 복원" title="전체 데이터 백업 및 복원">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
         </button>
+        <div class="guide-picker-wrap" id="guidePickerWrap">
+          <button type="button" class="top-gnb-icon-btn" id="btnOpenGuidePopover" aria-label="고객센터 어드민 사용 가이드" title="고객센터 어드민 사용 가이드">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          </button>
+          <div class="guide-popover" id="guidePopover" role="region" aria-label="고객센터 어드민 사용 가이드">
+            <div class="guide-popover-title">
+              <span class="guide-title-bar" aria-hidden="true"></span>
+              <span>고객센터 어드민 사용 가이드</span>
+            </div>
+            <ul class="guide-popover-list">
+              <li><span class="guide-num">1</span><span>답변은 수정도 가능하나 브라우저 종료시 사라짐 : 답변 수정 요청 시 반영 예정</span></li>
+              <li><span class="guide-num">2</span><span>"정리" 항목은 정해진 양식만 가능 (인수인계 예정) : 무통장 충전, 후원 내역, 결제 내역, 환전 내역</span></li>
+              <li><span class="guide-num">3</span><span>메인 로고를 누르면 사이드바를 접어 화면을 더 넓게 사용 가능함</span></li>
+              <li><span class="guide-num">4</span><span>다크모드 / 테마 포인트 컬러 개별 설정 가능 : 기본색은 "슬레이트"</span></li>
+              <li><span class="guide-num">5</span><span>오른쪽 하단의 메모 기능 / 계산기 / 클립보드 사용 : 메모는 브라우저 종료하여도 남음</span></li>
+              <li><span class="guide-num">6</span><span>추후 필요한 사항은 지속적으로 업데이트 예정</span></li>
+            </ul>
+          </div>
+        </div>
         <button
           type="button"
           class="icon-toggle-btn is-active"
@@ -2482,6 +2589,37 @@
     </div>
   </div>
 
+  <!-- 고객센터 어드민 사용 가이드 모달 -->
+  <div id="dmDashGuideModal" class="dm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dmDashGuideTitle">
+    <div class="dm-modal-card" style="max-width: 520px;">
+      <h3 class="dm-modal-title" id="dmDashGuideTitle">[고객센터 어드민 사용 가이드]</h3>
+      <p class="dm-modal-desc">업무에 자주 쓰이는 기능과 참고 사항을 한눈에 정리했어요.</p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+          <strong style="color: var(--accent-text);">[1]</strong> 답변은 고정 가능. 수정도 가능하나 브라우저 종료시 사라짐 : 답변 수정 요청 시 반영 예정
+        </div>
+        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+          <strong style="color: var(--accent-text);">[2]</strong> "정리" 항목은 정해진 양식만 가능 (인수인계 예정) : 무통장 충전, 후원 내역, 결제 내역, 환전 내역
+        </div>
+        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+          <strong style="color: var(--accent-text);">[3]</strong> 메인 로고를 누르면 사이드바를 접어 화면을 더 넓게 사용 가능함
+        </div>
+        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+          <strong style="color: var(--accent-text);">[4]</strong> 다크모드 / 테마 포인트 컬러 개별 설정 가능 : 기본색은 "슬레이트"
+        </div>
+        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+          <strong style="color: var(--accent-text);">[5]</strong> 오른쪽 하단의 메모 기능 / 계산기 / 클립보드 : 메모는 브라우저 종료하여도 남음
+        </div>
+        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+          <strong style="color: var(--accent-text);">[6]</strong> 추후 필요한 사항은 지속적으로 업데이트 예정
+        </div>
+      </div>
+      <div class="dm-modal-actions">
+        <button type="button" class="btn btn-primary" id="btnCloseDashGuideModal">확인</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- 우측 하단 도구(+) 스피드 다이얼 (마우스 호버 시 클립보드 히스토리 · 미니 계산기 표시) -->
@@ -2502,7 +2640,7 @@
   <!-- 클립보드 히스토리 패널 -->
   <aside id="clipHistoryPanel" class="mini-tool-panel" aria-label="최근 복사한 문구">
     <div class="mini-tool-head">
-      <span class="mini-tool-title">📋 최근 복사한 문구</span>
+      <span class="mini-tool-title"><span class="guide-title-bar" aria-hidden="true"></span><span>최근 복사한 문구</span></span>
       <div style="display:flex; align-items:center; gap:4px;">
         <button type="button" class="btn btn-secondary btn-sm" id="btnClearClipHistory" style="height:26px; padding:0 8px; font-size:11.5px;">비우기</button>
         <button type="button" class="top-gnb-icon-btn" id="btnCloseClipHistory" style="width:28px; height:28px;" aria-label="닫기">×</button>
@@ -2514,7 +2652,7 @@
   <!-- 미니 팝업 계산기 패널 -->
   <aside id="miniCalcPanel" class="mini-tool-panel" aria-label="미니 팝업 계산기">
     <div class="mini-tool-head">
-      <span class="mini-tool-title">🧮 미니 팝업 계산기</span>
+      <span class="mini-tool-title"><span class="guide-title-bar" aria-hidden="true"></span><span>미니 팝업 계산기</span></span>
       <button type="button" class="top-gnb-icon-btn" id="btnCloseMiniCalc" style="width:28px; height:28px;" aria-label="닫기">×</button>
     </div>
     <div class="mini-tool-body">
@@ -2557,7 +2695,7 @@
   </button>
   <aside id="stickyNotesPanel" class="sticky-panel" aria-label="내 책상 위 포스트잇">
     <div class="sticky-panel-head">
-      <span class="sticky-panel-title">📝 내 책상 위 포스트잇</span>
+      <span class="sticky-panel-title"><span class="guide-title-bar" aria-hidden="true"></span><span>내 책상 위 포스트잇</span></span>
       <div style="display:flex; align-items:center; gap:4px;">
         <button type="button" class="btn btn-primary btn-sm" id="btnAddStickyNote" style="height:28px; padding:0 10px; font-size:12px;">+ 메모</button>
         <button type="button" class="top-gnb-icon-btn" id="btnCloseStickyNotes" style="width:28px; height:28px;" aria-label="닫기">×</button>
@@ -4705,6 +4843,19 @@
         await loadSharedDashboardWorkbook();
         backupModal?.classList.remove('open');
         showToast('GitHub 공용 파일(doublemedia_dashboard_data.xlsx) 동기화를 완료했어요.');
+      });
+      // 상단바 사용 가이드 팝오버 (포인트 컬러 팝오버와 동일 동작)
+      const guideWrap = document.getElementById('guidePickerWrap');
+      const guidePop = document.getElementById('guidePopover');
+      document.getElementById('btnOpenGuidePopover')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        accentPop?.classList.remove('open');
+        guidePop?.classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (guideWrap && !guideWrap.contains(e.target)) {
+          guidePop?.classList.remove('open');
+        }
       });
 
       const tabBtns = Array.from(document.querySelectorAll('.dash-tab-btn'));
