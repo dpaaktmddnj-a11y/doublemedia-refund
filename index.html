@@ -3727,6 +3727,9 @@
     .lnb-brand-toggle:hover {
       background-color: rgba(255, 255, 255, 0.14);
     }
+    .lnb-brand-toggle:focus {
+      outline: none;
+    }
     .lnb-logo { height: 22px; width: auto; display: block; flex-shrink: 0; }
     .lnb-hamburger-icon { display: none; width: 22px; height: 22px; flex-shrink: 0; }
     .lnb-section-title {
@@ -3770,6 +3773,7 @@
       white-space: nowrap;
     }
     .lnb-nav-item:hover { background-color: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .lnb-nav-item:focus { outline: none; }
     .lnb-nav-item.is-active {
       background-color: #ffffff;
       color: var(--accent-strong);
@@ -3844,10 +3848,6 @@
       background-color: var(--accent);
       color: #ffffff;
       border: none;
-    }
-    html[data-theme="dark"].lnb-collapsed .lnb-nav-item[data-lnb-tooltip]::before,
-    html[data-theme="dark"].lnb-collapsed .lnb-brand-toggle[data-lnb-tooltip]::before {
-      border-color: transparent var(--accent) transparent transparent;
     }
 
     html[data-theme="dark"] .lnb-sidebar {
@@ -14012,6 +14012,16 @@
         `).join('');
         stickyBody.querySelectorAll('.sticky-note-textarea').forEach(autoResizeStickyTextarea);
       };
+      renderStickyNotes();
+
+      const stickyPanel = document.getElementById('stickyNotesPanel');
+      document.getElementById('btnToggleStickyNotes')?.addEventListener('click', () => {
+        stickyPanel?.classList.toggle('open');
+        if (stickyPanel?.classList.contains('open')) {
+          stickyBody?.querySelectorAll('.sticky-note-textarea').forEach(autoResizeStickyTextarea);
+        }
+      });
+
       // 좌측 고정 사이드바(LNB) 접기/펼치기 및 클릭 연동
       const LNB_COLLAPSE_KEY = 'doublemedia_lnb_collapsed_v1';
       document.querySelectorAll('#lnbSidebar .lnb-nav-item, #btnToggleLnbCollapse').forEach((el) => {
@@ -14026,13 +14036,15 @@
           document.documentElement.classList.add('lnb-collapsed');
         }
       } catch (err) {}
-      document.getElementById('btnToggleLnbCollapse')?.addEventListener('click', () => {
+      document.getElementById('btnToggleLnbCollapse')?.addEventListener('click', (e) => {
+        e.currentTarget.blur();
         const collapsed = document.documentElement.classList.toggle('lnb-collapsed');
         try { localStorage.setItem(LNB_COLLAPSE_KEY, collapsed ? '1' : '0'); } catch (err) {}
       });
       document.getElementById('lnbSidebar')?.addEventListener('click', (e) => {
         const item = e.target.closest('.lnb-nav-item');
         if (!item) return;
+        item.blur();
         const targetPage = item.dataset.lnbPage;
         const targetTab = item.dataset.lnbTab;
         if (targetPage === 'admin') {

@@ -1479,6 +1479,9 @@
     .lnb-brand-toggle:hover {
       background-color: rgba(255, 255, 255, 0.14);
     }
+    .lnb-brand-toggle:focus {
+      outline: none;
+    }
     .lnb-logo { height: 22px; width: auto; display: block; flex-shrink: 0; }
     .lnb-hamburger-icon { display: none; width: 22px; height: 22px; flex-shrink: 0; }
     .lnb-brand-text { font-size: 13px; font-weight: 800; color: rgba(255, 255, 255, 0.9); white-space: nowrap; }
@@ -1523,6 +1526,7 @@
       white-space: nowrap;
     }
     .lnb-nav-item:hover { background-color: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .lnb-nav-item:focus { outline: none; }
     .lnb-nav-item.is-active {
       background-color: #ffffff;
       color: var(--accent-strong);
@@ -4740,13 +4744,15 @@
           document.documentElement.classList.add('lnb-collapsed');
         }
       } catch (err) {}
-      document.getElementById('btnToggleLnbCollapse')?.addEventListener('click', () => {
+      document.getElementById('btnToggleLnbCollapse')?.addEventListener('click', (e) => {
+        e.currentTarget.blur();
         const collapsed = document.documentElement.classList.toggle('lnb-collapsed');
         try { localStorage.setItem(LNB_COLLAPSE_KEY, collapsed ? '1' : '0'); } catch (err) {}
       });
       document.getElementById('lnbSidebar')?.addEventListener('click', (e) => {
         const item = e.target.closest('.lnb-nav-item');
         if (!item) return;
+        item.blur();
         const targetPage = item.dataset.lnbPage;
         const targetTab = item.dataset.lnbTab;
         if (targetPage === 'dashboard') {
