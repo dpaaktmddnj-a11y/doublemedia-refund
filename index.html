@@ -3697,25 +3697,46 @@
       flex-direction: column;
       z-index: 900;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 18px 12px 24px;
-      transition: background-color 0.2s ease;
+      transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, padding 0.24s ease;
     }
-    .lnb-brand {
+    .lnb-top-row {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 4px 8px 18px;
+      gap: 8px;
+      padding: 6px 4px 16px;
       margin-bottom: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.22);
     }
+    .lnb-brand-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+    .lnb-brand-toggle:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
     .lnb-logo { height: 22px; width: auto; display: block; flex-shrink: 0; }
+    .lnb-hamburger-icon { display: none; width: 22px; height: 22px; flex-shrink: 0; }
     .lnb-section-title {
       font-size: 11px;
       font-weight: 800;
       color: rgba(255, 255, 255, 0.72);
       letter-spacing: 0.02em;
       padding: 10px 10px 6px;
+      white-space: nowrap;
+      overflow: hidden;
     }
     .lnb-nav-group { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
     .lnb-nav-item {
@@ -3723,7 +3744,7 @@
       border: none;
       background: transparent;
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 9px 10px;
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 700;
@@ -3732,8 +3753,21 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
-      transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
+      gap: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease, padding 0.24s ease;
+    }
+    .lnb-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: 0.92;
+    }
+    .lnb-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .lnb-nav-item:hover { background-color: rgba(255, 255, 255, 0.16); color: #ffffff; }
     .lnb-nav-item.is-active {
@@ -3744,12 +3778,90 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
     .lnb-nav-item.is-active:hover { background-color: #ffffff; color: var(--accent-strong); }
+
+    /* 사이드바 접힘(아이콘 모드) 상태 */
+    html.lnb-collapsed .lnb-sidebar {
+      width: 72px;
+      padding: 18px 10px 24px;
+      overflow: visible;
+    }
+    html.lnb-collapsed .lnb-top-row {
+      justify-content: center;
+      padding: 6px 0 16px;
+    }
+    html.lnb-collapsed .lnb-logo,
+    html.lnb-collapsed .lnb-label,
+    html.lnb-collapsed .lnb-section-title {
+      display: none;
+    }
+    html.lnb-collapsed .lnb-hamburger-icon {
+      display: block;
+    }
+    html.lnb-collapsed .lnb-nav-item {
+      justify-content: center;
+      padding: 10px 0;
+      gap: 0;
+      overflow: visible;
+      position: relative;
+    }
+    html.lnb-collapsed .lnb-nav-item.is-active {
+      transform: none;
+    }
+    /* 접힌 상태 전용 커스텀 툴팁 (아이콘 오른쪽 말풍선) */
+    html.lnb-collapsed .lnb-nav-item[data-lnb-tooltip]::after,
+    html.lnb-collapsed .lnb-brand-toggle[data-lnb-tooltip]::after {
+      content: attr(data-lnb-tooltip);
+      position: absolute;
+      left: calc(100% + 14px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-4px);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 8px 12px;
+      border-radius: 9px;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(22, 27, 34, 0.22);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 1200;
+    }
+    html.lnb-collapsed .lnb-brand-toggle {
+      position: relative;
+    }
+    html.lnb-collapsed .lnb-nav-item[data-lnb-tooltip]:hover::after,
+    html.lnb-collapsed .lnb-brand-toggle[data-lnb-tooltip]:hover::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-50%) translateX(0);
+    }
+    html[data-theme="dark"].lnb-collapsed .lnb-nav-item[data-lnb-tooltip]::after,
+    html[data-theme="dark"].lnb-collapsed .lnb-brand-toggle[data-lnb-tooltip]::after {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+    }
+    html[data-theme="dark"].lnb-collapsed .lnb-nav-item[data-lnb-tooltip]::before,
+    html[data-theme="dark"].lnb-collapsed .lnb-brand-toggle[data-lnb-tooltip]::before {
+      border-color: transparent var(--accent) transparent transparent;
+    }
+
     html[data-theme="dark"] .lnb-sidebar {
       background-color: #161b22;
       border-right-color: var(--line);
     }
-    html[data-theme="dark"] .lnb-brand {
+    html[data-theme="dark"] .lnb-top-row {
       border-bottom-color: var(--line);
+    }
+    html[data-theme="dark"] .lnb-brand-toggle {
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .lnb-brand-toggle:hover {
+      background-color: rgba(255, 255, 255, 0.08);
     }
     html[data-theme="dark"] .lnb-section-title {
       color: var(--muted);
@@ -3770,7 +3882,8 @@
 
     @media (min-width: 1024px) {
       html.is-authed .lnb-sidebar { display: flex; }
-      html.is-authed body { padding-left: 200px; }
+      html.is-authed body { padding-left: 200px; transition: padding-left 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+      html.is-authed.lnb-collapsed body { padding-left: 72px; }
       .top-gnb-bar .tab-nav-shell,
       .top-gnb-bar .top-gnb-logo,
       .top-gnb-bar .top-gnb-brand > .top-gnb-divider:first-of-type,
@@ -3785,39 +3898,46 @@
 <body>
   <!-- PC 좌측 고정 사이드바 (LNB · 로그인 후 표시) -->
   <aside class="lnb-sidebar" id="lnbSidebar" aria-label="전체 메뉴 사이드바">
-    <div class="lnb-brand">
-      <img
-        id="lnbLogoImg"
-        src="./logo-white.png"
-        alt="DoubleMedia"
-        class="lnb-logo"
-        onerror="if(!this.dataset.step){this.dataset.step='1';this.src='./logo-white.png';}"
-      >
+    <div class="lnb-top-row">
+      <button type="button" class="lnb-brand-toggle" id="btnToggleLnbCollapse" aria-label="사이드바 접기/펼치기" title="클릭하여 사이드바 접기/펼치기">
+        <img
+          id="lnbLogoImg"
+          src="./logo-white.png"
+          alt="DoubleMedia"
+          class="lnb-logo"
+          onerror="if(!this.dataset.step){this.dataset.step='1';this.src='./logo-white.png';}"
+        >
+        <svg class="lnb-hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
     </div>
 
     <div class="lnb-section-title">고객센터 어드민</div>
     <nav class="lnb-nav-group" aria-label="어드민 메뉴">
-      <button type="button" class="lnb-nav-item" id="lnbBtnCsReply" data-lnb-page="admin" data-lnb-tab="tab-cs-reply" style="display: none;">문의 답변 예시</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-pg-calendar">PG 환불 달력</button>
-      <button type="button" class="lnb-nav-item is-active" data-lnb-page="admin" data-lnb-tab="tab-deposit">무통장 입금 내역</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-entry">무통장 환불 접수</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-calendar">무통장 정산 달력</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-charge-clean">무통장 충전 정리</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-broadcast-stats">방송 통계</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-notice">공지사항</button>
-      <button type="button" class="lnb-nav-item" id="lnbBtnForms" data-lnb-page="admin" data-lnb-tab="tab-forms" style="display: none;">양식 모음</button>
+      <button type="button" class="lnb-nav-item" id="lnbBtnCsReply" data-lnb-page="admin" data-lnb-tab="tab-cs-reply" title="문의 답변 예시" style="display: none;"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span class="lnb-label">문의 답변 예시</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-pg-calendar" title="PG 환불 달력"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span class="lnb-label">PG 환불 달력</span></button>
+      <button type="button" class="lnb-nav-item is-active" data-lnb-page="admin" data-lnb-tab="tab-deposit" title="무통장 입금 내역"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span class="lnb-label">무통장 입금 내역</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-entry" title="무통장 환불 접수"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg><span class="lnb-label">무통장 환불 접수</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-calendar" title="무통장 정산 달력"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path></svg><span class="lnb-label">무통장 정산 달력</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-charge-clean" title="무통장 충전 정리"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg><span class="lnb-label">무통장 충전 정리</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-broadcast-stats" title="방송 통계"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span class="lnb-label">방송 통계</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="admin" data-lnb-tab="tab-notice" title="공지사항"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span class="lnb-label">공지사항</span></button>
+      <button type="button" class="lnb-nav-item" id="lnbBtnForms" data-lnb-page="admin" data-lnb-tab="tab-forms" title="양식 모음" style="display: none;"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="lnb-label">양식 모음</span></button>
     </nav>
 
     <div class="lnb-section-title">고객센터 대시보드</div>
     <nav class="lnb-nav-group" aria-label="대시보드 메뉴">
-      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelDashboard">고객센터 대시보드</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelSanction">제재 코드</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelAppeal">이의 신청</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelSponsorClean">후원 내역 정리</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelPaymentClean">결제 내역 정리</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelExchangeClean">환전 내역 정리</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelCalculator">통합 계산기</button>
-      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelChecklist">체크리스트</button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelDashboard" title="고객센터 대시보드"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg><span class="lnb-label">고객센터 대시보드</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelSanction" title="제재 코드"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span class="lnb-label">제재 코드</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelAppeal" title="이의 신청"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"></path><path d="M8 21H3v-5"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg><span class="lnb-label">이의 신청</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelSponsorClean" title="후원 내역 정리"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg><span class="lnb-label">후원 내역 정리</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelPaymentClean" title="결제 내역 정리"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg><span class="lnb-label">결제 내역 정리</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelExchangeClean" title="환전 내역 정리"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg><span class="lnb-label">환전 내역 정리</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelCalculator" title="통합 계산기"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="16" y1="14" x2="16" y2="14.01"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg><span class="lnb-label">통합 계산기</span></button>
+      <button type="button" class="lnb-nav-item" data-lnb-page="dashboard" data-lnb-tab="panelChecklist" title="체크리스트"><svg class="lnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span class="lnb-label">체크리스트</span></button>
     </nav>
   </aside>
 
@@ -13892,17 +14012,24 @@
         `).join('');
         stickyBody.querySelectorAll('.sticky-note-textarea').forEach(autoResizeStickyTextarea);
       };
-      renderStickyNotes();
-
-      const stickyPanel = document.getElementById('stickyNotesPanel');
-      document.getElementById('btnToggleStickyNotes')?.addEventListener('click', () => {
-        stickyPanel?.classList.toggle('open');
-        if (stickyPanel?.classList.contains('open')) {
-          stickyBody?.querySelectorAll('.sticky-note-textarea').forEach(autoResizeStickyTextarea);
+      // 좌측 고정 사이드바(LNB) 접기/펼치기 및 클릭 연동
+      const LNB_COLLAPSE_KEY = 'doublemedia_lnb_collapsed_v1';
+      document.querySelectorAll('#lnbSidebar .lnb-nav-item, #btnToggleLnbCollapse').forEach((el) => {
+        const tip = el.getAttribute('title');
+        if (tip) {
+          el.setAttribute('data-lnb-tooltip', tip);
+          el.removeAttribute('title');
         }
       });
-
-      // 좌측 고정 사이드바(LNB) 클릭 연동
+      try {
+        if (localStorage.getItem(LNB_COLLAPSE_KEY) === '1') {
+          document.documentElement.classList.add('lnb-collapsed');
+        }
+      } catch (err) {}
+      document.getElementById('btnToggleLnbCollapse')?.addEventListener('click', () => {
+        const collapsed = document.documentElement.classList.toggle('lnb-collapsed');
+        try { localStorage.setItem(LNB_COLLAPSE_KEY, collapsed ? '1' : '0'); } catch (err) {}
+      });
       document.getElementById('lnbSidebar')?.addEventListener('click', (e) => {
         const item = e.target.closest('.lnb-nav-item');
         if (!item) return;
