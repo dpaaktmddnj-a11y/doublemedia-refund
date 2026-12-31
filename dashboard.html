@@ -669,6 +669,62 @@
     .dm-select-option:hover { background-color: var(--canvas); }
     .dm-select-option.selected { background-color: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
 
+    /* 커스텀 듀얼 날짜 선택기 (index.html 무통장 입금 내역과 동일 디자인) */
+    .dm-date-wrap { position: relative; width: 100%; }
+    .dm-date-trigger {
+      width: 100%; height: 40px; background-color: var(--white);
+      border: 1px solid var(--line); border-radius: 10px; padding: 0 12px;
+      font-family: inherit; font-size: 14px; font-weight: 600; color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .dm-date-wrap.open .dm-date-trigger {
+      border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .dm-date-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dm-date-popover {
+      position: fixed; z-index: 1250; background-color: var(--white);
+      border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px 20px 14px; box-shadow: 0 18px 42px rgba(22, 27, 34, 0.18);
+      display: none; width: 620px; max-width: calc(100vw - 24px);
+    }
+    .dm-date-popover.open { display: block; animation: dpFadeIn 0.14s ease-out; }
+    .dp-months-wrap { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    @media (max-width: 640px) {
+      .dp-months-wrap { grid-template-columns: 1fr; }
+      .dp-month-pane.secondary-pane { display: none; }
+    }
+    .dp-month-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .dp-month-title { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .dp-nav-btn {
+      width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px;
+      background: var(--white); color: var(--ink-2);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .dp-nav-btn:hover { background: var(--canvas); color: var(--ink); }
+    .dp-nav-spacer { width: 30px; height: 30px; }
+    .dp-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
+      font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
+    }
+    .dp-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .dp-day-btn {
+      position: relative; height: 36px; border: none; border-radius: 9px;
+      background: transparent; color: var(--ink); font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    }
+    .dp-day-btn:hover:not(.empty) { background-color: var(--canvas); }
+    .dp-day-btn.empty { cursor: default; pointer-events: none; }
+    .dp-day-btn.is-today { background-color: var(--accent-soft); color: var(--accent-text); font-weight: 800; }
+    .dp-day-btn.is-selected { background-color: var(--accent) !important; color: var(--white) !important; font-weight: 800; }
+    html[data-theme="dark"] .dp-day-btn.is-selected { color: #0d1117 !important; }
+    .dp-footer {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted); flex-wrap: wrap;
+    }
+
     /* 꺾은선 그래프 */
     .chart-container { position: relative; width: 100%; overflow-x: auto; padding-top: 8px; }
     .chart-svg { width: 100%; min-width: 680px; height: 270px; display: block; }
@@ -2515,7 +2571,7 @@
         </div>
       </section>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
+      <div class="calc-grid-2x2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;">
         <!-- 1. 하트 / 수수료 환불 계산기 -->
         <section class="card" style="margin-bottom: 0;">
           <div class="card-header">
@@ -2606,6 +2662,106 @@
             </div>
           </div>
         </section>
+
+        <!-- 3. 입금·충전 차액 & 역산 계산기 -->
+        <section class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">입금·충전 차액 &amp; 역산 계산기</h2>
+              <p class="card-subtitle">무통장 오입금/부분 입금 시 10개 단위(1,100원) 기준으로 추가 입금·환불 거절·전액 환불 3가지 안내 멘트를 자동 생성해요.</p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <label for="calcDiffDepositInput" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">실제 입금 금액 (원)</label>
+              <input type="text" inputmode="numeric" id="calcDiffDepositInput" class="sanction-search-input" style="width: 100%;" placeholder="예: 150,000">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div style="background-color: var(--canvas); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;">
+                <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px;">(1) 추가 입금 시</div>
+                <div class="tabular" id="calcDiffUpHearts" style="font-size: 17px; font-weight: 800; color: var(--accent-text);">0개</div>
+                <div class="tabular" id="calcDiffUpSub" style="font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 2px;">+0원 추가 입금</div>
+              </div>
+              <div style="background-color: var(--canvas); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;">
+                <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px;">(2) 차액 거절 시</div>
+                <div class="tabular" id="calcDiffDownHearts" style="font-size: 17px; font-weight: 800; color: var(--ink);">0개</div>
+                <div class="tabular" id="calcDiffDownSub" style="font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 2px;">0원 환불 거절</div>
+              </div>
+            </div>
+
+            <div style="background-color: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 12px; padding: 14px 16px;">
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--accent-text); margin-bottom: 6px;">고객 안내 멘트 미리보기 (3가지 선택지)</div>
+              <div id="calcDiffPreview" style="font-size: 13.5px; color: var(--ink); white-space: pre-wrap; line-height: 1.65;">실제 입금 금액을 입력하면 (1) 추가 입금, (2) 차액 환불 거절, (3) 전액 환불 3가지 안내 멘트가 자동으로 생성됩니다.</div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+              <button type="button" class="btn btn-secondary" id="btnResetDiffCalc">초기화</button>
+              <button type="button" class="btn btn-primary" id="btnCopyDiffCalc">안내 멘트 복사</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 제재 기간 계산기 -->
+        <section class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">제재 기간 계산기</h2>
+              <p class="card-subtitle">제재 시작일과 기간(1/3/7/14/30/60일 또는 수기 입력)을 선택하면 해제 예정일과 안내 멘트를 자동 계산해요.</p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label for="calcSanctionStartDate" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">제재 시작일</label>
+                <input type="date" id="calcSanctionStartDate" class="sanction-search-input" style="width: 100%;">
+              </div>
+
+              <div>
+                <label for="calcSanctionDaysSelect" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">제재 기간</label>
+                <select id="calcSanctionDaysSelect" class="select" style="width: 100%;" aria-label="제재 기간 선택">
+                  <option value="1">1일</option>
+                  <option value="3">3일</option>
+                  <option value="7" selected>7일</option>
+                  <option value="14">14일</option>
+                  <option value="30">30일</option>
+                  <option value="60">60일</option>
+                  <option value="manual">수기 입력 (직접 입력)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="calcSanctionCustomWrap" style="display: none;">
+              <label for="calcSanctionCustomDays" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">수기 입력 일수 (일)</label>
+              <input type="text" inputmode="numeric" id="calcSanctionCustomDays" class="sanction-search-input" style="width: 100%;" placeholder="예: 90">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div style="background-color: var(--canvas); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;">
+                <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px;">해제 예정일</div>
+                <div class="tabular" id="calcSanctionEndDate" style="font-size: 17px; font-weight: 800; color: var(--accent-text);">-</div>
+                <div class="tabular" id="calcSanctionEndDow" style="font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 2px;">제재 기간 7일 기준</div>
+              </div>
+              <div style="background-color: var(--canvas); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;">
+                <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px;">오늘 기준 남은 기간</div>
+                <div class="tabular" id="calcSanctionDday" style="font-size: 17px; font-weight: 800; color: var(--ink);">-</div>
+                <div class="tabular" id="calcSanctionDdaySub" style="font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 2px;">시작일 기준 자동 산출</div>
+              </div>
+            </div>
+
+            <div style="background-color: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 12px; padding: 14px 16px;">
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--accent-text); margin-bottom: 6px;">고객 안내 멘트 미리보기</div>
+              <div id="calcSanctionPreview" style="font-size: 13.5px; color: var(--ink); white-space: pre-wrap; line-height: 1.65;">제재 시작일과 기간을 선택하면 해제 예정일 안내 멘트가 자동으로 생성됩니다.</div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+              <button type="button" class="btn btn-secondary" id="btnResetSanctionCalc">초기화</button>
+              <button type="button" class="btn btn-primary" id="btnCopySanctionCalc">안내 멘트 복사</button>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </main>
@@ -2640,34 +2796,39 @@
     </div>
   </div>
 
-  <!-- 고객센터 어드민 사용 가이드 모달 -->
-  <div id="dmDashGuideModal" class="dm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dmDashGuideTitle">
-    <div class="dm-modal-card" style="max-width: 520px;">
-      <h3 class="dm-modal-title" id="dmDashGuideTitle">[고객센터 어드민 사용 가이드]</h3>
-      <p class="dm-modal-desc">업무에 자주 쓰이는 기능과 참고 사항을 한눈에 정리했어요.</p>
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
-          <strong style="color: var(--accent-text);">[1]</strong> 답변은 고정 가능. 수정도 가능하나 브라우저 종료시 사라짐 : 답변 수정 요청 시 반영 예정
+  <!-- 공용 커스텀 듀얼 날짜 선택기 팝오버 (제재 기간 계산기 등) -->
+  <div id="dmDatePopover" class="dm-date-popover" role="dialog" aria-label="날짜 선택 달력">
+    <div class="dp-months-wrap">
+      <div class="dp-month-pane">
+        <div class="dp-month-header">
+          <button type="button" class="dp-nav-btn" id="dpPrevBtn" aria-label="이전 달">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span class="dp-month-title" id="dpLeftTitle">2026년 11월</span>
+          <span class="dp-nav-spacer"></span>
         </div>
-        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
-          <strong style="color: var(--accent-text);">[2]</strong> "정리" 항목은 정해진 양식만 가능 (인수인계 예정) : 무통장 충전, 후원 내역, 결제 내역, 환전 내역
+        <div class="dp-weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
         </div>
-        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
-          <strong style="color: var(--accent-text);">[3]</strong> 메인 로고를 누르면 사이드바를 접어 화면을 더 넓게 사용 가능함
-        </div>
-        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
-          <strong style="color: var(--accent-text);">[4]</strong> 다크모드 / 테마 포인트 컬러 개별 설정 가능 : 기본색은 "슬레이트"
-        </div>
-        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
-          <strong style="color: var(--accent-text);">[5]</strong> 오른쪽 하단의 메모 기능 / 계산기 / 클립보드 : 메모는 브라우저 종료하여도 남음
-        </div>
-        <div class="backup-section-box" style="margin-bottom: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
-          <strong style="color: var(--accent-text);">[6]</strong> 추후 필요한 사항은 지속적으로 업데이트 예정
-        </div>
+        <div class="dp-days-grid" id="dpLeftGrid"></div>
       </div>
-      <div class="dm-modal-actions">
-        <button type="button" class="btn btn-primary" id="btnCloseDashGuideModal">확인</button>
+      <div class="dp-month-pane secondary-pane">
+        <div class="dp-month-header">
+          <span class="dp-nav-spacer"></span>
+          <span class="dp-month-title" id="dpRightTitle">2026년 12월</span>
+          <button type="button" class="dp-nav-btn" id="dpNextBtn" aria-label="다음 달">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <div class="dp-weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div class="dp-days-grid" id="dpRightGrid"></div>
       </div>
+    </div>
+    <div class="dp-footer">
+      <div id="dpFooterStatus">날짜를 선택해 주세요</div>
+      <div>듀얼 달력에서 날짜를 클릭하세요</div>
     </div>
   </div>
 
@@ -3124,6 +3285,186 @@
           });
           menu.appendChild(btn);
         });
+      }
+    };
+
+    /* 커스텀 듀얼 날짜 선택기 (index.html 무통장 입금 내역과 동일 구조) */
+    const CustomDatePicker = {
+      activeInput: null,
+      activeTrigger: null,
+      rightYear: new Date().getFullYear(),
+      rightMonth: new Date().getMonth() + 1,
+      triggers: new Map(),
+      getTodayStr() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      },
+      initAll() {
+        this.popover = document.getElementById('dmDatePopover');
+        this.leftTitle = document.getElementById('dpLeftTitle');
+        this.rightTitle = document.getElementById('dpRightTitle');
+        this.leftGrid = document.getElementById('dpLeftGrid');
+        this.rightGrid = document.getElementById('dpRightGrid');
+        this.footerStatus = document.getElementById('dpFooterStatus');
+        if (!this.popover) return;
+
+        document.querySelectorAll('input[type="date"]').forEach((inp) => this.enhance(inp));
+
+        document.getElementById('dpPrevBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.rightMonth -= 1;
+          if (this.rightMonth < 1) { this.rightMonth = 12; this.rightYear -= 1; }
+          this.render();
+        });
+        document.getElementById('dpNextBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.rightMonth += 1;
+          if (this.rightMonth > 12) { this.rightMonth = 1; this.rightYear += 1; }
+          this.render();
+        });
+        document.addEventListener('click', (e) => {
+          if (this.popover && !this.popover.contains(e.target) && !e.target.closest('.dm-date-wrap')) {
+            this.close();
+          }
+        });
+        window.addEventListener('resize', () => {
+          if (this.popover?.classList.contains('open')) this.positionPopover();
+        });
+      },
+      enhance(dateInput) {
+        if (!dateInput || this.triggers.has(dateInput)) return;
+        dateInput.classList.add('native-select-hidden');
+        dateInput.tabIndex = -1;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'dm-date-wrap';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'dm-date-trigger';
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'dm-date-label';
+
+        const iconSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        iconSvg.setAttribute('width', '16');
+        iconSvg.setAttribute('height', '16');
+        iconSvg.setAttribute('viewBox', '0 0 24 24');
+        iconSvg.setAttribute('fill', 'none');
+        iconSvg.setAttribute('stroke', 'currentColor');
+        iconSvg.setAttribute('stroke-width', '2.1');
+        iconSvg.setAttribute('stroke-linecap', 'round');
+        iconSvg.setAttribute('stroke-linejoin', 'round');
+        iconSvg.style.color = 'var(--muted)';
+        iconSvg.innerHTML = '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>';
+
+        trigger.append(labelSpan, iconSvg);
+        dateInput.parentNode.insertBefore(wrap, dateInput);
+        wrap.append(dateInput, trigger);
+
+        this.triggers.set(dateInput, { wrap, trigger, labelSpan });
+
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (this.activeInput === dateInput && this.popover.classList.contains('open')) {
+            this.close();
+          } else {
+            this.open(dateInput);
+          }
+        });
+        dateInput.addEventListener('change', () => this.syncLabel(dateInput));
+        this.syncLabel(dateInput);
+      },
+      syncLabel(dateInput) {
+        const entry = this.triggers.get(dateInput);
+        if (!entry) return;
+        const val = dateInput.value;
+        if (!val) { entry.labelSpan.textContent = '날짜 선택'; return; }
+        const [y, m, d] = val.split('-');
+        const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const dow = dowNames[new Date(`${val}T00:00:00`).getDay()] || '';
+        entry.labelSpan.textContent = `${y}. ${m}. ${d} (${dow})`;
+      },
+      open(dateInput) {
+        if (this.activeTrigger) this.activeTrigger.closest('.dm-date-wrap')?.classList.remove('open');
+        this.activeInput = dateInput;
+        const entry = this.triggers.get(dateInput);
+        this.activeTrigger = entry.trigger;
+        entry.wrap.classList.add('open');
+        const baseStr = dateInput.value || this.getTodayStr();
+        const [y, m] = baseStr.split('-').map(Number);
+        this.rightYear = y;
+        this.rightMonth = m;
+        this.render();
+        this.popover.classList.add('open');
+        this.positionPopover();
+      },
+      close() {
+        this.popover?.classList.remove('open');
+        if (this.activeTrigger) this.activeTrigger.closest('.dm-date-wrap')?.classList.remove('open');
+        this.activeInput = null;
+        this.activeTrigger = null;
+      },
+      positionPopover() {
+        if (!this.activeTrigger || !this.popover) return;
+        const rect = this.activeTrigger.getBoundingClientRect();
+        const popW = this.popover.offsetWidth || 620;
+        const popH = this.popover.offsetHeight || 360;
+        let left = rect.left;
+        if (left + popW > window.innerWidth - 16) left = Math.max(12, window.innerWidth - popW - 16);
+        let top = rect.bottom + 8;
+        if (top + popH > window.innerHeight - 16 && rect.top - popH - 8 > 12) top = rect.top - popH - 8;
+        this.popover.style.left = `${left}px`;
+        this.popover.style.top = `${top}px`;
+      },
+      renderPane(year, month, titleEl, gridEl) {
+        titleEl.textContent = `${year}년 ${month}월`;
+        gridEl.innerHTML = '';
+        const firstDay = new Date(year, month - 1, 1).getDay();
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const todayStr = this.getTodayStr();
+        const selectedVal = this.activeInput ? this.activeInput.value : '';
+
+        for (let i = 0; i < firstDay; i++) {
+          const emptyBtn = document.createElement('button');
+          emptyBtn.type = 'button';
+          emptyBtn.className = 'dp-day-btn empty';
+          emptyBtn.tabIndex = -1;
+          gridEl.appendChild(emptyBtn);
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dp-day-btn';
+          if (dateStr === todayStr) btn.classList.add('is-today');
+          if (dateStr === selectedVal) btn.classList.add('is-selected');
+          btn.textContent = String(day);
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (this.activeInput) {
+              this.activeInput.value = dateStr;
+              this.syncLabel(this.activeInput);
+              this.activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            this.close();
+          });
+          gridEl.appendChild(btn);
+        }
+      },
+      render() {
+        let leftYear = this.rightYear;
+        let leftMonth = this.rightMonth - 1;
+        if (leftMonth < 1) { leftMonth = 12; leftYear -= 1; }
+        this.renderPane(leftYear, leftMonth, this.leftTitle, this.leftGrid);
+        this.renderPane(this.rightYear, this.rightMonth, this.rightTitle, this.rightGrid);
+        const selVal = this.activeInput ? this.activeInput.value : '';
+        if (selVal) {
+          const [y, m, d] = selVal.split('-');
+          this.footerStatus.innerHTML = `선택된 날짜: <strong>${y}년 ${Number(m)}월 ${Number(d)}일</strong>`;
+        } else {
+          this.footerStatus.textContent = '날짜를 선택해 주세요';
+        }
       }
     };
 
@@ -5054,9 +5395,11 @@
       const calcMethodSel = document.getElementById('calcMethodSelect');
       const calcExModeSel = document.getElementById('calcExchangeMode');
       const calcExRateSel = document.getElementById('calcExchangeRate');
+      const calcSanctionDaysSel = document.getElementById('calcSanctionDaysSelect');
       if (calcMethodSel) CustomSelectManager.enhance(calcMethodSel);
       if (calcExModeSel) CustomSelectManager.enhance(calcExModeSel);
       if (calcExRateSel) CustomSelectManager.enhance(calcExRateSel);
+      if (calcSanctionDaysSel) CustomSelectManager.enhance(calcSanctionDaysSel);
 
       updateMonthOptions();
       renderDashboard();
@@ -5343,7 +5686,78 @@
         copyTextFallback(text);
         showToast('환전 정산 안내 멘트를 복사했어요.');
       });
+
+      // 입금·충전 차액 & 역산 계산기 이벤트
+      const calcDiffDepositInput = document.getElementById('calcDiffDepositInput');
+      calcDiffDepositInput?.addEventListener('input', () => {
+        const raw = calcDiffDepositInput.value.replace(/[^\d]/g, '');
+        calcDiffDepositInput.value = raw ? parseInt(raw, 10).toLocaleString('ko-KR') : '';
+        updateDiffDepositCalculator();
+      });
+      document.getElementById('btnResetDiffCalc')?.addEventListener('click', () => {
+        if (calcDiffDepositInput) calcDiffDepositInput.value = '';
+        updateDiffDepositCalculator();
+      });
+      document.getElementById('btnCopyDiffCalc')?.addEventListener('click', () => {
+        const text = document.getElementById('calcDiffPreview')?.textContent || '';
+        if (!calcDiffDepositInput?.value.trim()) {
+          showToast('먼저 실제 입금 금액을 입력해 주세요.');
+          return;
+        }
+        copyTextFallback(text);
+        showToast('입금·충전 차액 안내 멘트를 복사했어요.');
+      });
+      updateDiffDepositCalculator();
       updateIntegratedCalculators();
+
+      // 제재 기간 계산기 이벤트
+      const calcSanctionStartDate = document.getElementById('calcSanctionStartDate');
+      const calcSanctionCustomWrap = document.getElementById('calcSanctionCustomWrap');
+      const calcSanctionCustomDays = document.getElementById('calcSanctionCustomDays');
+      const todayIso = (() => {
+        const n = new Date();
+        return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+      })();
+      if (calcSanctionStartDate && !calcSanctionStartDate.value) {
+        calcSanctionStartDate.value = todayIso;
+      }
+      CustomDatePicker.initAll();
+      if (calcSanctionStartDate) CustomDatePicker.syncLabel(calcSanctionStartDate);
+      calcSanctionStartDate?.addEventListener('change', updateSanctionPeriodCalculator);
+      calcSanctionDaysSel?.addEventListener('change', () => {
+        const isManual = calcSanctionDaysSel.value === 'manual';
+        if (calcSanctionCustomWrap) calcSanctionCustomWrap.style.display = isManual ? 'block' : 'none';
+        if (isManual) calcSanctionCustomDays?.focus();
+        updateSanctionPeriodCalculator();
+      });
+      calcSanctionCustomDays?.addEventListener('input', () => {
+        calcSanctionCustomDays.value = calcSanctionCustomDays.value.replace(/[^\d]/g, '');
+        updateSanctionPeriodCalculator();
+      });
+      document.getElementById('btnResetSanctionCalc')?.addEventListener('click', () => {
+        if (calcSanctionStartDate) {
+          calcSanctionStartDate.value = todayIso;
+          CustomDatePicker.syncLabel(calcSanctionStartDate);
+        }
+        if (calcSanctionDaysSel) {
+          calcSanctionDaysSel.value = '7';
+          CustomSelectManager.sync(calcSanctionDaysSel);
+        }
+        if (calcSanctionCustomWrap) calcSanctionCustomWrap.style.display = 'none';
+        if (calcSanctionCustomDays) calcSanctionCustomDays.value = '';
+        updateSanctionPeriodCalculator();
+      });
+      document.getElementById('btnCopySanctionCalc')?.addEventListener('click', () => {
+        const text = document.getElementById('calcSanctionPreview')?.textContent || '';
+        const days = getSelectedSanctionDays();
+        if (!calcSanctionStartDate?.value || days <= 0) {
+          showToast('제재 시작일과 유효한 제재 일수를 입력해 주세요.');
+          return;
+        }
+        copyTextFallback(text);
+        showToast('제재 기간 안내 멘트를 복사했어요.');
+      });
+      updateSanctionPeriodCalculator();
 
       // 제재코드 이벤트
       document.getElementById('btnExportAllDashboard')?.addEventListener('click', exportExcel);
@@ -6464,6 +6878,114 @@
         exPrevEl.textContent = exBase > 0
           ? `[환전 실수령액 안내]\n환전 신청 금액: ${formatNumber(exBase)}원${exMode === 'heart' ? ` (${formatNumber(exVal)}개 × 100원)` : ''}\n환전율 적용 (${exRatePct}%): ${formatNumber(exGross)}원\n원천징수 3.3% 공제: -${formatNumber(tax)}원\n최종 입금 예정액: ${formatNumber(netEx)}원`
           : '금액 또는 하트 수량을 입력하면 환전율 및 원천징수 3.3% 공제 후 실수령액이 표시됩니다.';
+      }
+    }
+
+    function updateDiffDepositCalculator() {
+      const raw = (document.getElementById('calcDiffDepositInput')?.value || '').replace(/[^\d]/g, '');
+      const deposit = raw ? parseInt(raw, 10) : 0;
+      const upHeartsEl = document.getElementById('calcDiffUpHearts');
+      const upSubEl = document.getElementById('calcDiffUpSub');
+      const downHeartsEl = document.getElementById('calcDiffDownHearts');
+      const downSubEl = document.getElementById('calcDiffDownSub');
+      const prevEl = document.getElementById('calcDiffPreview');
+
+      if (deposit <= 0) {
+        if (upHeartsEl) upHeartsEl.textContent = '0개';
+        if (upSubEl) upSubEl.textContent = '+0원 추가 입금';
+        if (downHeartsEl) downHeartsEl.textContent = '0개';
+        if (downSubEl) downSubEl.textContent = '0원 환불 거절';
+        if (prevEl) prevEl.textContent = '실제 입금 금액을 입력하면 (1) 추가 입금, (2) 차액 환불 거절, (3) 전액 환불 3가지 안내 멘트가 자동으로 생성됩니다.';
+        return;
+      }
+
+      // 10개 단위(1,100원) 기준 상향/하향 계산
+      const UNIT_BLOCK_PRICE = 1100; // 10개 * 110원
+      const remainder = deposit % UNIT_BLOCK_PRICE;
+      const downBlocks = Math.floor(deposit / UNIT_BLOCK_PRICE);
+      const downHearts = downBlocks * 10;
+      const downAmount = downBlocks * UNIT_BLOCK_PRICE;
+      const downDiff = deposit - downAmount;
+
+      const upBlocks = remainder === 0 ? downBlocks : downBlocks + 1;
+      const upHearts = upBlocks * 10;
+      const upAmount = upBlocks * UNIT_BLOCK_PRICE;
+      const upDiff = upAmount - deposit;
+
+      if (remainder === 0) {
+        if (upHeartsEl) upHeartsEl.textContent = `${formatNumber(downHearts)}개`;
+        if (upSubEl) upSubEl.textContent = '차액 없음 (딱 떨어짐)';
+        if (downHeartsEl) downHeartsEl.textContent = `${formatNumber(downHearts)}개`;
+        if (downSubEl) downSubEl.textContent = `${formatNumber(downAmount)}원`;
+        if (prevEl) {
+          prevEl.textContent = `입금해 주신 ${formatNumber(deposit)}원은 하트 ${formatNumber(downHearts)}개(${formatNumber(downAmount)}원)로 차액 없이 정상 충전 신청이 가능한 금액입니다.\n\n충전을 원하시면 하트 ${formatNumber(downHearts)}개 신청을, 환불을 원하시면 무통장 환불 접수를 진행해 주세요.`;
+        }
+        return;
+      }
+
+      if (upHeartsEl) upHeartsEl.textContent = `${formatNumber(upHearts)}개`;
+      if (upSubEl) upSubEl.textContent = `+${formatNumber(upDiff)}원 추가 입금 (${formatNumber(upAmount)}원)`;
+      if (downHeartsEl) downHeartsEl.textContent = `${formatNumber(downHearts)}개`;
+      if (downSubEl) downSubEl.textContent = `${formatNumber(downDiff)}원 환불 거절 (${formatNumber(downAmount)}원)`;
+
+      if (prevEl) {
+        prevEl.textContent = `입금해 주신 ${formatNumber(deposit)}원은 하트 개당 110원(10개 단위)으로 구매가 불가해 아래 3가지 방법 중 하나로 선택을 부탁드립니다.\n\n(1) 차액 ${formatNumber(upDiff)}원을 추가로 입금한 이후 하트 ${formatNumber(upHearts)}개 신청 (${formatNumber(upAmount)}원)\n(2) 차액 ${formatNumber(downDiff)}원 환불 거절 의사 표명 이후 하트 ${formatNumber(downHearts)}개 신청 (${formatNumber(downAmount)}원)\n(3) 입금 금액 전액 환불 : 무통장 환불 접수`;
+      }
+    }
+
+    function getSelectedSanctionDays() {
+      const selVal = document.getElementById('calcSanctionDaysSelect')?.value || '7';
+      if (selVal === 'manual') {
+        const raw = (document.getElementById('calcSanctionCustomDays')?.value || '').replace(/[^\d]/g, '');
+        return raw ? parseInt(raw, 10) : 0;
+      }
+      return parseInt(selVal, 10) || 0;
+    }
+
+    function updateSanctionPeriodCalculator() {
+      const startStr = document.getElementById('calcSanctionStartDate')?.value || '';
+      const days = getSelectedSanctionDays();
+      const endDateEl = document.getElementById('calcSanctionEndDate');
+      const endDowEl = document.getElementById('calcSanctionEndDow');
+      const ddayEl = document.getElementById('calcSanctionDday');
+      const ddaySubEl = document.getElementById('calcSanctionDdaySub');
+      const prevEl = document.getElementById('calcSanctionPreview');
+
+      if (!startStr || days <= 0) {
+        if (endDateEl) endDateEl.textContent = '-';
+        if (endDowEl) endDowEl.textContent = '시작일과 제재 일수를 입력해 주세요';
+        if (ddayEl) ddayEl.textContent = '-';
+        if (ddaySubEl) ddaySubEl.textContent = '-';
+        if (prevEl) prevEl.textContent = '제재 시작일과 기간을 선택하면 해제 예정일 안내 멘트가 자동으로 생성됩니다.';
+        return;
+      }
+
+      const dows = ['일', '월', '화', '수', '목', '금', '토'];
+      const startDate = new Date(`${startStr}T00:00:00`);
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + days);
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const endStr = `${endDate.getFullYear()}-${pad(endDate.getMonth() + 1)}-${pad(endDate.getDate())}`;
+      const startDow = dows[startDate.getDay()];
+      const endDow = dows[endDate.getDay()];
+
+      const now = new Date();
+      const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((endDate - todayZero) / 86400000);
+
+      if (endDateEl) endDateEl.textContent = `${endStr} (${endDow})`;
+      if (endDowEl) endDowEl.textContent = `제재 기간 ${formatNumber(days)}일 적용`;
+      if (ddayEl) {
+        if (diffDays > 0) ddayEl.textContent = `D-${formatNumber(diffDays)}`;
+        else if (diffDays === 0) ddayEl.textContent = 'D-Day (오늘 해제)';
+        else ddayEl.textContent = `해제 경과 (+${formatNumber(Math.abs(diffDays))}일)`;
+      }
+      if (ddaySubEl) {
+        ddaySubEl.textContent = diffDays > 0 ? `오늘 기준 ${formatNumber(diffDays)}일 남음` : '이용 제한 기간 종료';
+      }
+      if (prevEl) {
+        prevEl.textContent = `회원님의 이용 제한 기간은 ${formatNumber(days)}일이며, 제재 해지 예정일은 ${endStr} (${endDow})이오니 참고 부탁드립니다.`;
       }
     }
 
