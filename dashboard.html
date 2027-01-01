@@ -5470,6 +5470,31 @@
       });
 
       // 이의 신청 이벤트
+      document.getElementById('appealMonthSelect')?.addEventListener('change', () => {
+        appealPage = 1;
+        renderAppealDashboard();
+      });
+      document.getElementById('appealSearchInput')?.addEventListener('input', () => {
+        appealPage = 1;
+        renderAppealDashboard();
+      });
+      document.getElementById('appealPageButtons')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-appeal-page]');
+        if (!btn || btn.disabled) return;
+        appealPage = Number(btn.dataset.appealPage) || 1;
+        renderAppealDashboard();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('btnExportAllFromAppeal')?.addEventListener('click', exportExcel);
+      const aFileInput = document.getElementById('appealExcelFileInput');
+      document.getElementById('btnUploadAppealExcel')?.addEventListener('click', () => aFileInput?.click());
+      aFileInput?.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleUploadAppealExcel(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
       // 후원 내역 정리 이벤트
       const spDropzone = document.getElementById('sponsorDropzone');
       const spInput = document.getElementById('sponsorExcelInput');
