@@ -5377,48 +5377,48 @@
         }
       });
 
-      // 좌측 하단 빠른 메뉴 이동 사이드바 (17개 항목 통합)
-      const quickNavBtn = document.getElementById('btnToggleQuickNav');
-      const quickNavPanel = document.getElementById('quickNavPanel');
-      const syncQuickNavActive = () => {
-        if (!quickNavPanel) return;
-        const activeId = document.querySelector('.tab-panel.is-active')?.id || '';
-        quickNavPanel.querySelectorAll('.quick-nav-item').forEach(btn => {
-          btn.classList.toggle('is-current', btn.dataset.qnPage === 'dashboard' && btn.dataset.qnTab === activeId);
-        });
-      };
-      quickNavBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        syncQuickNavActive();
-        const willOpen = !quickNavPanel?.classList.contains('open');
-        quickNavPanel?.classList.toggle('open', willOpen);
-        quickNavBtn.classList.toggle('is-open', willOpen);
-      });
-      document.getElementById('btnCloseQuickNav')?.addEventListener('click', () => {
-        quickNavPanel?.classList.remove('open');
-        quickNavBtn?.classList.remove('is-open');
-      });
-      quickNavPanel?.addEventListener('click', (e) => {
-        const item = e.target.closest('.quick-nav-item');
-        if (!item) return;
-        const targetPage = item.dataset.qnPage;
-        const targetTab = item.dataset.qnTab;
-        if (targetPage === 'dashboard') {
-          switchDashboardTab(targetTab);
-          syncQuickNavActive();
-          quickNavPanel.classList.remove('open');
-          quickNavBtn?.classList.remove('is-open');
+      // 터치 좌우 스와이프(밀기) 탭 빠른 이동 (노트북 터치스크린 · 태블릿 대응)
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeIgnored = false;
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) {
+          swipeIgnored = true;
+          return;
+        }
+        const target = e.target;
+        const isExcluded = target && (
+          target.closest('input, textarea, select, .table-wrap, .chart-container, .dash-tabs, .dm-date-popover, .dm-modal-card, .sticky-panel, .mini-tool-panel, .quick-nav-panel, .guide-popover, .accent-popover')
+        );
+        if (isExcluded) {
+          swipeIgnored = true;
+          return;
+        }
+        swipeIgnored = false;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (swipeIgnored || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        const minDistance = 80;
+        if (Math.abs(dx) < minDistance || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+
+        const lnbDashBtns = Array.from(document.querySelectorAll('.lnb-nav-item[data-lnb-page="dashboard"]'));
+        const tabIds = lnbDashBtns.length > 0 ? lnbDashBtns.map(b => b.dataset.lnbTab) : tabBtns.map(b => b.dataset.tab);
+        const curIdx = tabIds.findIndex(id => document.getElementById(id)?.classList.contains('is-active'));
+        if (curIdx === -1 || tabIds.length === 0) return;
+
+        if (dx < 0) {
+          // 왼쪽으로 밀기 -> 다음 항목
+          switchDashboardTab(tabIds[(curIdx + 1) % tabIds.length]);
         } else {
-          try { sessionStorage.setItem('doublemedia_active_tab_v1', targetTab); } catch (err) {}
-          window.location.href = 'https://dpaaktmddnj-a11y.github.io/doublemedia-refund/';
+          // 오른쪽으로 밀기 -> 이전 항목
+          switchDashboardTab(tabIds[(curIdx - 1 + tabIds.length) % tabIds.length]);
         }
-      });
-      document.addEventListener('click', (e) => {
-        if (quickNavPanel?.classList.contains('open') && !quickNavPanel.contains(e.target) && !quickNavBtn?.contains(e.target)) {
-          quickNavPanel.classList.remove('open');
-          quickNavBtn?.classList.remove('is-open');
-        }
-      });
+      }, { passive: true });
 
       records = loadRecords();
       try {

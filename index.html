@@ -14053,6 +14053,48 @@
         }
       });
 
+      // 터치 좌우 스와이프(밀기) 탭 빠른 이동 (노트북 터치스크린 · 태블릿 대응)
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeIgnored = false;
+      document.addEventListener('touchstart', (e) => {
+        const mainShell = document.getElementById('appMainShell');
+        if (!mainShell || mainShell.style.display === 'none' || !e.touches || e.touches.length !== 1) {
+          swipeIgnored = true;
+          return;
+        }
+        const target = e.target;
+        const isExcluded = target && (
+          target.closest('input, textarea, select, .table-wrap, .chart-container, .tab-bar, .tab-nav-shell, .lnb-sidebar, .dm-date-popover, .dm-modal-card, .sticky-panel, .mini-tool-panel, .quick-nav-panel, .guide-popover, .accent-popover, .cs-search-popover')
+        );
+        if (isExcluded) {
+          swipeIgnored = true;
+          return;
+        }
+        swipeIgnored = false;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (swipeIgnored || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        const minDistance = 80;
+        if (Math.abs(dx) < minDistance || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+
+        const visibleTabs = Array.from(els.tabBtns).filter(b => b.style.display !== 'none');
+        const tabIds = visibleTabs.map(b => b.dataset.tab);
+        const curIdx = tabIds.findIndex(id => document.getElementById(id)?.classList.contains('active'));
+        if (curIdx === -1 || tabIds.length === 0) return;
+
+        if (dx < 0) {
+          switchTab(tabIds[(curIdx + 1) % tabIds.length]);
+        } else {
+          switchTab(tabIds[(curIdx - 1 + tabIds.length) % tabIds.length]);
+        }
+      }, { passive: true });
+
       // 확인 모달 버튼 이벤트
       document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmModal);
       document.getElementById('btnConfirmOk').addEventListener('click', () => {
