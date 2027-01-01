@@ -3828,9 +3828,17 @@
             series.push(ymBucket.get(ym) || { date: ym, label: `${m}월`, total: 0, replied: 0 });
           }
         } else {
-          Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date)).forEach(d => {
-            series.push({ ...d, label: `${Number(d.date.slice(8, 10))}일` });
-          });
+          const [yNum, mNum] = targetYm.split('-').map(Number);
+          const daysInMonth = (yNum && mNum) ? new Date(yNum, mNum, 0).getDate() : 31;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = `${targetYm}-${String(d).padStart(2, '0')}`;
+            const found = dayMap.get(dateStr);
+            if (found) {
+              series.push({ ...found, label: `${d}일`, isPending: false });
+            } else {
+              series.push({ date: dateStr, label: `${d}일`, total: null, replied: 0, isPending: true });
+            }
+          }
         }
         const W = Math.max(880, Math.round(container.clientWidth || 880));
         const H = 270;
@@ -3846,7 +3854,8 @@
         } else {
           const padL = 52, padR = 32, padT = 26, padB = 38;
           const plotW = W - padL - padR, plotH = H - padT - padB;
-          const rawMax = Math.max(10, ...series.map(s => s.total));
+          const recordedSeries = series.filter(s => !s.isPending && s.total !== null && s.total !== undefined);
+          const rawMax = Math.max(10, ...recordedSeries.map(s => s.total));
           const stepUnit = rawMax <= 20 ? 5 : rawMax <= 50 ? 10 : Math.ceil(rawMax / 50) * 10;
           const stepCount = Math.max(2, Math.ceil(rawMax / stepUnit));
           const maxVal = stepCount * stepUnit;
@@ -3857,18 +3866,24 @@
               `<text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#7a8492" font-weight="600">${formatNumber(i * stepUnit)}건</text>`;
           }
           const n = series.length;
-          const pts = series.map((s, idx) => ({
-            ...s,
-            x: n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW,
-            y: padT + plotH - (s.total / maxVal) * plotH
-          }));
-          const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-          const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+          const pts = series.map((s, idx) => {
+            const isEmpty = s.isPending || s.total === null || s.total === undefined;
+            return {
+              ...s,
+              x: n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW,
+              y: isEmpty ? null : padT + plotH - (s.total / maxVal) * plotH
+            };
+          });
+          const activePts = pts.filter(p => p.y !== null);
+          const linePath = activePts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          const areaPath = activePts.length > 0
+            ? `${linePath} L ${activePts[activePts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${activePts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+            : '';
           const xLabels = pts.map((p, idx) => {
             if (!isYearMode && pts.length > 16 && idx % 2 !== 0 && idx !== pts.length - 1) return '';
-            return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${escapeHtml(p.label)}</text>`;
+            return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${p.y === null ? '#aeb6c2' : '#4c5563'}" font-weight="700">${escapeHtml(p.label)}</text>`;
           }).join('');
-          const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--white)" stroke="var(--accent)" stroke-width="2" />`).join('');
+          const dots = activePts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--white)" stroke="var(--accent)" stroke-width="2" />`).join('');
           svg.innerHTML = `
             <defs>
               <linearGradient id="dashAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -3877,8 +3892,8 @@
               </linearGradient>
             </defs>
             ${yGrid}
-            <path d="${areaPath}" fill="url(#dashAreaGrad)" />
-            <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            ${areaPath ? `<path d="${areaPath}" fill="url(#dashAreaGrad)" />` : ''}
+            ${linePath ? `<path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
             ${xLabels}
             <line id="dashGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
             ${dots}
@@ -3903,16 +3918,22 @@
             guideLine.setAttribute('x1', closest.x.toFixed(1));
             guideLine.setAttribute('x2', closest.x.toFixed(1));
             guideLine.setAttribute('opacity', '1');
-            activeHalo.setAttribute('cx', closest.x.toFixed(1));
-            activeHalo.setAttribute('cy', closest.y.toFixed(1));
-            activeRing.setAttribute('cx', closest.x.toFixed(1));
-            activeRing.setAttribute('cy', closest.y.toFixed(1));
-            activeMarker.setAttribute('opacity', '1');
-            const rPct = closest.total > 0 ? ((closest.replied / closest.total) * 100).toFixed(1) : '0.0';
-            tooltip.innerHTML = `<div class="chart-tooltip-date">${escapeHtml(closest.date)}</div><div style="font-weight:800;font-size:14px;">문의 ${formatNumber(closest.total)}건 <span style="color:#bfe3ff;font-size:12.5px;font-weight:700;">(응답율 ${rPct}%)</span></div><div style="font-size:12px;color:#cbd5e1;">답변 ${formatNumber(closest.replied)}건 · 미답변 ${formatNumber(closest.total - closest.replied)}건</div>`;
+            if (closest.y === null) {
+              activeMarker.setAttribute('opacity', '0');
+              tooltip.innerHTML = `<div class="chart-tooltip-date">${escapeHtml(closest.date)}</div><div style="font-size:13px;color:#cbd5e1;font-weight:700;">집계 전 (데이터 없음)</div>`;
+            } else {
+              activeHalo.setAttribute('cx', closest.x.toFixed(1));
+              activeHalo.setAttribute('cy', closest.y.toFixed(1));
+              activeRing.setAttribute('cx', closest.x.toFixed(1));
+              activeRing.setAttribute('cy', closest.y.toFixed(1));
+              activeMarker.setAttribute('opacity', '1');
+              const rPct = closest.total > 0 ? ((closest.replied / closest.total) * 100).toFixed(1) : '0.0';
+              tooltip.innerHTML = `<div class="chart-tooltip-date">${escapeHtml(closest.date)}</div><div style="font-weight:800;font-size:14px;">문의 ${formatNumber(closest.total)}건 <span style="color:#bfe3ff;font-size:12.5px;font-weight:700;">(응답율 ${rPct}%)</span></div><div style="font-size:12px;color:#cbd5e1;">답변 ${formatNumber(closest.replied)}건 · 미답변 ${formatNumber(closest.total - closest.replied)}건</div>`;
+            }
             tooltip.classList.add('show');
             const pxX = (closest.x / W) * rect.width + container.scrollLeft;
-            const pxY = (closest.y / H) * rect.height;
+            const targetY = closest.y !== null ? closest.y : (padT + plotH * 0.5);
+            const pxY = (targetY / H) * rect.height;
             const tipW = tooltip.offsetWidth || 200;
             const tipH = tooltip.offsetHeight || 68;
             const minLeft = tipW / 2 + 12;
