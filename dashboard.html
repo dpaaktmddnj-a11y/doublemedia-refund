@@ -169,6 +169,36 @@
       display: block;
     }
 
+    @keyframes tabSlideInRight {
+      from {
+        opacity: 0.65;
+        transform: translateX(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes tabSlideInLeft {
+      from {
+        opacity: 0.65;
+        transform: translateX(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .tab-panel.slide-in-right {
+      animation: tabSlideInRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tab-panel.slide-in-left {
+      animation: tabSlideInLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* 제재코드 카드 & 검색 UI */
     .sanction-toolbar {
       display: flex;
@@ -5300,8 +5330,10 @@
       });
 
       const tabBtns = Array.from(document.querySelectorAll('.dash-tab-btn'));
-      function switchDashboardTab(targetId, persist = true) {
+      function switchDashboardTab(targetId, persist = true, slideDir = null) {
         const validTarget = document.getElementById(targetId) ? targetId : 'panelDashboard';
+        const prevPanel = document.querySelector('.tab-panel.is-active');
+        const prevId = prevPanel ? prevPanel.id : '';
         tabBtns.forEach(btn => {
           const isActive = btn.dataset.tab === validTarget;
           btn.classList.toggle('is-active', isActive);
@@ -5311,7 +5343,21 @@
           btn.classList.toggle('is-active', btn.dataset.lnbTab === validTarget);
         });
         document.querySelectorAll('.tab-panel').forEach(p => {
-          p.classList.toggle('is-active', p.id === validTarget);
+          const isTarget = p.id === validTarget;
+          p.classList.remove('slide-in-right', 'slide-in-left');
+          p.classList.toggle('is-active', isTarget);
+          if (isTarget && prevId && prevId !== validTarget) {
+            let dir = slideDir;
+            if (!dir) {
+              const lnbDashBtns = Array.from(document.querySelectorAll('.lnb-nav-item[data-lnb-page="dashboard"]'));
+              const orderedIds = lnbDashBtns.length > 0 ? lnbDashBtns.map(b => b.dataset.lnbTab) : tabBtns.map(b => b.dataset.tab);
+              const prevIdx = orderedIds.indexOf(prevId);
+              const nextIdx = orderedIds.indexOf(validTarget);
+              dir = (prevIdx !== -1 && nextIdx !== -1 && nextIdx < prevIdx) ? 'left' : 'right';
+            }
+            void p.offsetWidth;
+            p.classList.add(dir === 'left' ? 'slide-in-left' : 'slide-in-right');
+          }
         });
         const gnbTitleEl = document.getElementById('gnbActiveTitle');
         const activeTabBtn = tabBtns.find(b => b.dataset.tab === validTarget);
@@ -5413,10 +5459,10 @@
 
         if (dx < 0) {
           // 왼쪽으로 밀기 -> 다음 항목
-          switchDashboardTab(tabIds[(curIdx + 1) % tabIds.length]);
+          switchDashboardTab(tabIds[(curIdx + 1) % tabIds.length], true, 'right');
         } else {
           // 오른쪽으로 밀기 -> 이전 항목
-          switchDashboardTab(tabIds[(curIdx - 1 + tabIds.length) % tabIds.length]);
+          switchDashboardTab(tabIds[(curIdx - 1 + tabIds.length) % tabIds.length], true, 'left');
         }
       }, { passive: true });
 
