@@ -11040,6 +11040,32 @@
           : `${selectedVal} 일자별 방송 통계 추이 (일 최댓값 기준)`;
       }
 
+      // 무통장 입금 내역과 동일하게 X축 전체 기간(연간: 1~12월 / 월간: 1일~말일) 미리 표기
+      const chartSeries = [];
+      if (isYearMode) {
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${targetYear}-${String(m).padStart(2, '0')}`;
+          const found = aggregated.find(a => a.key === ym);
+          if (found) {
+            chartSeries.push({ ...found, isPending: false });
+          } else {
+            chartSeries.push({ key: ym, label: `${m}월`, vMax: null, bMax: 0, gMax: 0, rMax: 0, isPending: true });
+          }
+        }
+      } else {
+        const [yNum, mNum] = selectedVal.split('-').map(Number);
+        const daysInMonth = new Date(yNum, mNum, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${selectedVal}-${String(d).padStart(2, '0')}`;
+          const found = aggregated.find(a => a.key === dateStr);
+          if (found) {
+            chartSeries.push({ ...found, isPending: false });
+          } else {
+            chartSeries.push({ key: dateStr, label: `${d}일`, vMax: null, bMax: 0, gMax: 0, rMax: 0, isPending: true });
+          }
+        }
+      }
+
       const displayRows = [...aggregated].reverse().slice(0, 100);
       if (els.bsTableCount) {
         els.bsTableCount.textContent = `${formatNumber(displayRows.length)}${aggregated.length > 100 ? ` / 전체 ${formatNumber(aggregated.length)}` : ''}`;
@@ -11081,16 +11107,15 @@
               <div style="font-size: 12px; color: var(--muted);">평균 ${row.rAvg}%</div>
             </td>
             <td style="text-align: center;">
-              ${row.ids.length === 1
+              ${row.ids && row.ids.length === 1
                 ? `<button type="button" class="btn-danger-ghost btn-dep-manage" data-del-bs-id="${escapeHtml(row.ids[0])}">삭제</button>`
-                : `<span class="field-help">${row.recordCount}건</span>`}
+                : `<span style="font-size: 12px; color: var(--muted);">${row.recordCount}건</span>`}
             </td>
-          </tr>
-        `;
+          </tr>`;
         }).join('');
       }
 
-      renderBroadcastStatsLineChart(aggregated);
+      renderBroadcastStatsLineChart(chartSeries);
     }
 
     function renderBroadcastStatsLineChart(series) {
@@ -11119,7 +11144,8 @@
         return;
       }
 
-      const rawMax = Math.max(1000, ...series.map(s => s.vMax));
+      const recordedSeries = series.filter(s => !s.isPending && s.vMax !== null && s.vMax !== undefined);
+      const rawMax = Math.max(1000, ...recordedSeries.map(s => s.vMax));
       const stepUnit = rawMax <= 10000 ? 2000 : rawMax <= 50000 ? 10000 : Math.ceil(rawMax / 50000) * 10000;
       const stepCount = Math.max(2, Math.ceil(rawMax / stepUnit));
       const maxVal = stepCount * stepUnit;
@@ -11134,21 +11160,26 @@
       }
 
       const n = Math.max(1, series.length);
-      const points = series.map((s, idx) => {
+      const allPoints = series.map((s, idx) => {
         const x = n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW;
-        const y = padT + plotH - (s.vMax / maxVal) * plotH;
+        const isEmpty = s.isPending || s.vMax === null || s.vMax === undefined;
+        const y = isEmpty ? null : padT + plotH - (s.vMax / maxVal) * plotH;
         return { ...s, x, y };
       });
 
-      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-      const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+      const activePoints = allPoints.filter(p => p.y !== null);
 
-      const xLabelsHtml = points.map((p, idx) => {
-        if (points.length > 16 && idx % 2 !== 0 && idx !== points.length - 1) return '';
-        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#4c5563" font-weight="700">${p.label}</text>`;
+      const linePath = activePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = activePoints.length > 0
+        ? `${linePath} L ${activePoints[activePoints.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${activePoints[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+        : '';
+
+      const xLabelsHtml = allPoints.map((p, idx) => {
+        if (allPoints.length > 16 && idx % 2 !== 0 && idx !== allPoints.length - 1) return '';
+        return `<text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${p.y === null ? '#aeb6c2' : '#4c5563'}" font-weight="700">${p.label}</text>`;
       }).join('');
 
-      const dotsHtml = points.map(p => `
+      const dotsHtml = activePoints.map(p => `
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--white)" stroke="var(--accent)" stroke-width="2" />
       `).join('');
 
@@ -11160,8 +11191,8 @@
           </linearGradient>
         </defs>
         ${yGridHtml.join('')}
-        <path d="${areaPath}" fill="url(#bsAreaGrad)" />
-        <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        ${areaPath ? `<path d="${areaPath}" fill="url(#bsAreaGrad)" />` : ''}
+        ${linePath ? `<path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
         ${xLabelsHtml}
         <line id="bsGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3" opacity="0" />
         ${dotsHtml}
@@ -11179,35 +11210,45 @@
       svg.onmousemove = (e) => {
         const rect = svg.getBoundingClientRect();
         const relX = ((e.clientX - rect.left) / rect.width) * W;
-        let closest = points[0];
+        let closest = allPoints[0];
         let minDist = Math.abs(relX - closest.x);
-        for (let i = 1; i < points.length; i++) {
-          const dist = Math.abs(relX - points[i].x);
+        for (let i = 1; i < allPoints.length; i++) {
+          const dist = Math.abs(relX - allPoints[i].x);
           if (dist < minDist) {
             minDist = dist;
-            closest = points[i];
+            closest = allPoints[i];
           }
         }
 
         guideLine.setAttribute('x1', closest.x.toFixed(1));
         guideLine.setAttribute('x2', closest.x.toFixed(1));
         guideLine.setAttribute('opacity', '1');
-        activeHalo.setAttribute('cx', closest.x.toFixed(1));
-        activeHalo.setAttribute('cy', closest.y.toFixed(1));
-        activeRing.setAttribute('cx', closest.x.toFixed(1));
-        activeRing.setAttribute('cy', closest.y.toFixed(1));
-        activeMarker.setAttribute('opacity', '1');
 
-        tooltip.innerHTML = `
-          <div class="chart-tooltip-date">${escapeHtml(closest.key)} (최댓값 기준)</div>
-          <div style="font-size: 13.5px; font-weight: 800; color: #bfe3ff;">시청자 수: ${formatNumber(closest.vMax)}명</div>
-          <div style="font-size: 12.5px; font-weight: 600; color: #e2e8f0;">방송 수: ${formatNumber(closest.bMax)}건</div>
-          <div style="font-size: 12.5px; font-weight: 600; color: #cbd5e1;">게스트: ${formatNumber(closest.gMax)}명 (${closest.rMax}%)</div>
-        `;
+        if (closest.y === null) {
+          activeMarker.setAttribute('opacity', '0');
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${escapeHtml(closest.key)}</div>
+            <div class="chart-tooltip-amount" style="font-size: 13px; color: #cbd5e1;">집계 전 (데이터 없음)</div>
+          `;
+        } else {
+          activeHalo.setAttribute('cx', closest.x.toFixed(1));
+          activeHalo.setAttribute('cy', closest.y.toFixed(1));
+          activeRing.setAttribute('cx', closest.x.toFixed(1));
+          activeRing.setAttribute('cy', closest.y.toFixed(1));
+          activeMarker.setAttribute('opacity', '1');
+
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${escapeHtml(closest.key)} (최댓값 기준)</div>
+            <div style="font-size: 13.5px; font-weight: 800; color: #bfe3ff;">시청자 수: ${formatNumber(closest.vMax)}명</div>
+            <div style="font-size: 12.5px; font-weight: 600; color: #e2e8f0;">방송 수: ${formatNumber(closest.bMax)}건</div>
+            <div style="font-size: 12.5px; font-weight: 600; color: #cbd5e1;">게스트: ${formatNumber(closest.gMax)}명 (${closest.rMax}%)</div>
+          `;
+        }
         tooltip.classList.add('show');
 
         const pxX = (closest.x / W) * rect.width + container.scrollLeft;
-        const pxY = (closest.y / H) * rect.height;
+        const targetY = closest.y !== null ? closest.y : (padT + plotH * 0.5);
+        const pxY = (targetY / H) * rect.height;
         const tipW = tooltip.offsetWidth || 185;
         const tipH = tooltip.offsetHeight || 82;
         let leftPos = pxX;
