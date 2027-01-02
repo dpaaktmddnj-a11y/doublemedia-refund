@@ -249,11 +249,11 @@
     }
     .sanction-card.is-pinned {
       border-color: var(--accent-line);
-      background-color: #f8fcff;
-      box-shadow: 0 2px 8px rgba(0, 150, 255, 0.06);
+      background-color: var(--accent-soft);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
     html[data-theme="dark"] .sanction-card.is-pinned {
-      background-color: rgba(56, 168, 255, 0.08);
+      background-color: var(--accent-soft);
     }
     .sanction-card-head {
       display: flex;
@@ -4154,6 +4154,10 @@
     function savePinnedSanctionIds(ids) {
       try { localStorage.setItem(SANCTION_PINNED_KEY, JSON.stringify(ids)); } catch (e) {}
     }
+    function getSanctionPinKey(item) {
+      if (!item) return '';
+      return `${String(item.code || '').trim()}||${String(item.title || '').trim()}`;
+    }
     function getSanctionCodeHighlightClass(code) {
       const palette = [
         'hl-badge-blue', 'hl-badge-green', 'hl-badge-orange', 'hl-badge-purple',
@@ -4271,10 +4275,12 @@
         if (isChosung) return toChosung(hay).includes(query.replace(/\s+/g, ''));
         return false;
       }).sort((a, b) => {
-        const aPin = pinnedSet.has(a.id) ? 0 : 1;
-        const bPin = pinnedSet.has(b.id) ? 0 : 1;
+        const aKey = getSanctionPinKey(a);
+        const bKey = getSanctionPinKey(b);
+        const aPin = pinnedSet.has(aKey) || pinnedSet.has(a.id) ? 0 : 1;
+        const bPin = pinnedSet.has(bKey) || pinnedSet.has(b.id) ? 0 : 1;
         if (aPin !== bPin) return aPin - bPin;
-        if (aPin === 0) return pinnedIds.indexOf(a.id) - pinnedIds.indexOf(b.id);
+        if (aPin === 0) return (pinnedSet.has(aKey) ? pinnedIds.indexOf(aKey) : pinnedIds.indexOf(a.id)) - (pinnedSet.has(bKey) ? pinnedIds.indexOf(bKey) : pinnedIds.indexOf(b.id));
         return 0;
       });
 
@@ -4298,16 +4304,17 @@
       const startIdx = (sanctionPage - 1) * SANCTION_PAGE_SIZE;
       const endIdx = Math.min(startIdx + SANCTION_PAGE_SIZE, filtered.length);
       const pageItems = filtered.slice(startIdx, endIdx);
-
+      const validKeySet = new Set(sanctionItems.map(item => getSanctionPinKey(item)));
       const validIdSet = new Set(sanctionItems.map(item => item.id));
-      const activePinnedCount = pinnedIds.filter(id => validIdSet.has(id)).length;
+      const activePinnedCount = pinnedIds.filter(id => validKeySet.has(id) || validIdSet.has(id)).length;
       const filteredBadge = document.getElementById('sanctionFilteredBadge');
       const pinnedBadge = document.getElementById('sanctionPinnedBadge');
       if (filteredBadge) filteredBadge.textContent = `검색 결과 ${formatNumber(filtered.length)}건`;
       if (pinnedBadge) pinnedBadge.textContent = `📌 고정 ${formatNumber(activePinnedCount)}건`;
 
       container.innerHTML = pageItems.map(item => {
-        const isPinned = pinnedSet.has(item.id);
+        const pinKey = getSanctionPinKey(item);
+        const isPinned = pinnedSet.has(pinKey) || pinnedSet.has(item.id);
         const hlCls = getSanctionCodeHighlightClass(item.code);
         return `
           <article class="sanction-card ${isPinned ? 'is-pinned' : ''}" data-sanction-id="${escapeHtml(item.id)}">
@@ -5008,6 +5015,366 @@
         return updated;
       } catch (err) {
         return false;
+      }
+    }
+
+    /* 후원 내역 정리 · 결제 내역 정리 · 환전 내역 정리 · 통합 계산기 복구 */
+    function initSampleSponsorCleanData() {
+      sponsorHeaders = ['번호(A)', 'F열', '아이디(받는이)(H)', '후원한 하트 개수', '후원시간(R)'];
+      sponsorRawRows = [];
+      sponsorPivotRows = [];
+      sponsorFileName = '';
+      sponsorPage = 1;
+    }
+
+    function renderSponsorClean() {
+      const thead = document.getElementById('sponsorTableHead');
+      const tbody = document.getElementById('sponsorTableBody');
+      const dlBtn = document.getElementById('btnDownloadSponsorExcel');
+      const pagBar = document.getElementById('spPaginationBar');
+      const totalHeartsEl = document.getElementById('spStatTotalHearts');
+      const countEl = document.getElementById('spStatCount');
+      const uniqueEl = document.getElementById('spStatUniqueReceivers');
+      const topEl = document.getElementById('spStatTopReceiver');
+      const fileEl = document.getElementById('spStatFileName');
+
+      const totalHearts = sponsorRawRows.reduce((s, r) => s + (Number(r[3]) || 0), 0);
+      if (totalHeartsEl) totalHeartsEl.textContent = `${formatNumber(totalHearts)}개`;
+      if (countEl) countEl.textContent = `${formatNumber(sponsorRawRows.length)}건`;
+      if (uniqueEl) uniqueEl.textContent = `${formatNumber(sponsorPivotRows.length)}명`;
+      if (topEl) topEl.textContent = sponsorPivotRows.length > 0 ? `최다 수령 아이디 ${sponsorPivotRows[0].receiver}` : '최다 수령 아이디 -';
+      if (fileEl) fileEl.textContent = sponsorFileName ? `업로드 파일: ${sponsorFileName}` : '파일을 업로드하면 자동 합산돼요';
+      if (dlBtn) dlBtn.disabled = sponsorRawRows.length === 0;
+      if (!thead || !tbody) return;
+
+      if (sponsorViewMode === 'pivot') {
+        thead.innerHTML = '<tr><th>순위</th><th>아이디(받는이)</th><th>후원 건수</th><th>후원 하트 합계</th></tr>';
+        if (sponsorPivotRows.length === 0) {
+          if (pagBar) pagBar.style.display = 'none';
+          tbody.innerHTML = '<tr><td colspan="4" style="padding:36px;color:var(--muted);">위 영역에 후원 내역 원본 엑셀 파일을 업로드하면 피벗 집계가 표시돼요.</td></tr>';
+          return;
+        }
+        if (pagBar) pagBar.style.display = 'none';
+        tbody.innerHTML = sponsorPivotRows.slice(0, SPONSOR_PAGE_SIZE).map((p, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td style="font-weight:700;">${escapeHtml(p.receiver)}</td>
+            <td class="tabular">${formatNumber(p.count)}건</td>
+            <td class="tabular" style="font-weight:700;color:var(--accent-text);">${formatNumber(p.hearts)}개</td>
+          </tr>
+        `).join('');
+      } else {
+        thead.innerHTML = `<tr>${sponsorHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+        if (sponsorRawRows.length === 0) {
+          if (pagBar) pagBar.style.display = 'none';
+          tbody.innerHTML = '<tr><td colspan="5" style="padding:36px;color:var(--muted);">위 영역에 후원 내역 원본 엑셀 파일을 업로드하면 2개 시트 결과물이 여기에 표시돼요.</td></tr>';
+          return;
+        }
+        const query = (document.getElementById('spSearchInput')?.value || '').trim().toLowerCase();
+        const filtered = query ? sponsorRawRows.filter(r => r.some(c => String(c || '').toLowerCase().includes(query))) : sponsorRawRows;
+        const pageRows = filtered.slice((sponsorPage - 1) * SPONSOR_PAGE_SIZE, sponsorPage * SPONSOR_PAGE_SIZE);
+        if (pagBar) pagBar.style.display = filtered.length > SPONSOR_PAGE_SIZE ? 'flex' : 'none';
+        tbody.innerHTML = pageRows.map(r => `<tr>${r.map((c, idx) => `<td class="${idx === 3 ? 'tabular' : ''}">${escapeHtml(idx === 3 ? `${formatNumber(c)}개` : c)}</td>`).join('')}</tr>`).join('');
+      }
+    }
+
+    function handleSponsorExcelFile(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          const parsed = [];
+          const pivotMap = new Map();
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
+            const receiver = String(r[7] ?? '').trim() || '-';
+            const hearts = Number(String(r[9] ?? '0').replace(/[^\d.-]/g, '')) || 0;
+            const time = String(r[17] ?? '').trim();
+            parsed.push([String(r[0] ?? i), String(r[5] ?? ''), receiver, hearts, time]);
+            const p = pivotMap.get(receiver) || { receiver, count: 0, hearts: 0 };
+            p.count += 1;
+            p.hearts += hearts;
+            pivotMap.set(receiver, p);
+          }
+          sponsorRawRows = parsed;
+          sponsorPivotRows = Array.from(pivotMap.values()).sort((a, b) => b.hearts - a.hearts);
+          sponsorFileName = file.name;
+          sponsorPage = 1;
+          const titleEl = document.getElementById('sponsorDropzoneTitle');
+          if (titleEl) titleEl.textContent = `업로드 완료: ${file.name}`;
+          renderSponsorClean();
+          showToast(`후원 내역 ${formatNumber(parsed.length)}건을 정리했어요.`);
+        } catch (err) {
+          showToast('후원 내역 엑셀 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadSponsorCleanExcel() {
+      if (!sponsorRawRows.length || typeof XLSX === 'undefined') return;
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([sponsorHeaders, ...sponsorRawRows]), '시간순 후원 내역');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['순위', '아이디(받는이)', '후원 건수', '후원 하트 합계'], ...sponsorPivotRows.map((p, i) => [i + 1, p.receiver, p.count, p.hearts])]), '아이디 피벗');
+      XLSX.writeFile(wb, `후원_내역_정리_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('후원 내역 정리 엑셀을 다운로드했어요.');
+    }
+
+    function initSamplePaymentCleanData() {
+      paymentRawRows = [];
+      paymentPivotRows = [];
+      paymentFileName = '';
+      paymentPage = 1;
+    }
+
+    function renderPaymentClean() {
+      const thead = document.getElementById('paymentTableHead');
+      const tbody = document.getElementById('paymentTableBody');
+      const dlBtn = document.getElementById('btnDownloadPaymentExcel');
+      const pagBar = document.getElementById('payPaginationBar');
+      if (dlBtn) dlBtn.disabled = paymentRawRows.length === 0;
+      if (!thead || !tbody) return;
+      thead.innerHTML = `<tr>${paymentHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+      if (paymentRawRows.length === 0) {
+        if (pagBar) pagBar.style.display = 'none';
+        tbody.innerHTML = '<tr><td colspan="7" style="padding:36px;color:var(--muted);">위 영역에 결제 내역 원본 엑셀 파일을 업로드하면 A, J, L, M, N, O, S열 결과물이 여기에 표시돼요.</td></tr>';
+        return;
+      }
+      const query = (document.getElementById('paySearchInput')?.value || '').trim().toLowerCase();
+      const filtered = query ? paymentRawRows.filter(r => r.some(c => String(c || '').toLowerCase().includes(query))) : paymentRawRows;
+      const pageRows = filtered.slice((paymentPage - 1) * PAYMENT_PAGE_SIZE, paymentPage * PAYMENT_PAGE_SIZE);
+      if (pagBar) pagBar.style.display = filtered.length > PAYMENT_PAGE_SIZE ? 'flex' : 'none';
+      tbody.innerHTML = pageRows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+    }
+
+    function handlePaymentExcelFile(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          const out = [];
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
+            out.push(PAYMENT_TARGET_COLS.map(idx => String(r[idx] ?? '').trim()));
+          }
+          paymentRawRows = out;
+          paymentFileName = file.name;
+          paymentPage = 1;
+          const titleEl = document.getElementById('paymentDropzoneTitle');
+          if (titleEl) titleEl.textContent = `업로드 완료: ${file.name}`;
+          renderPaymentClean();
+          showToast(`결제 내역 ${formatNumber(out.length)}건을 정리했어요.`);
+        } catch (err) {
+          showToast('결제 내역 엑셀 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadPaymentCleanExcel() {
+      if (!paymentRawRows.length || typeof XLSX === 'undefined') return;
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([paymentHeaders, ...paymentRawRows]), '결제 내역');
+      XLSX.writeFile(wb, `결제_내역_정리_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('결제 내역 정리 엑셀을 다운로드했어요.');
+    }
+
+    function initSampleExchangeCleanData() {
+      exchangeCleanRows = [];
+      exchangeFileName = '';
+      exchangePage = 1;
+    }
+
+    function renderExchangeClean() {
+      const thead = document.getElementById('exchangeTableHead');
+      const tbody = document.getElementById('exchangeTableBody');
+      const dlBtn = document.getElementById('btnDownloadExchangeExcel');
+      const pagBar = document.getElementById('exPaginationBar');
+      if (dlBtn) dlBtn.disabled = exchangeCleanRows.length === 0;
+      if (!thead || !tbody) return;
+      thead.innerHTML = `<tr>${exchangeCleanHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+      if (exchangeCleanRows.length === 0) {
+        if (pagBar) pagBar.style.display = 'none';
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:36px;color:var(--muted);">위 영역에 환전 내역 원본 엑셀 파일을 업로드하면 정리된 결과물이 여기에 표시돼요.</td></tr>';
+        return;
+      }
+      const pageRows = exchangeCleanRows.slice((exchangePage - 1) * EXCHANGE_PAGE_SIZE, exchangePage * EXCHANGE_PAGE_SIZE);
+      if (pagBar) pagBar.style.display = exchangeCleanRows.length > EXCHANGE_PAGE_SIZE ? 'flex' : 'none';
+      tbody.innerHTML = pageRows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+    }
+
+    function handleExchangeExcelFile(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          const out = [];
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
+            const cText = String(r[2] ?? '');
+            const hm = cText.match(/([\d,]+)\s*개/);
+            const hearts = hm ? Number(hm[1].replace(/,/g, '')) : (Number(String(cText).replace(/[^\d]/g, '')) || 0);
+            const settleAmt = Math.round(hearts * 100 * 0.6);
+            out.push([out.length + 1, String(r[0] ?? ''), String(r[1] ?? ''), `${formatNumber(hearts)}개`, '60%', `${formatNumber(settleAmt)}원`]);
+          }
+          exchangeCleanRows = out;
+          exchangeFileName = file.name;
+          exchangePage = 1;
+          const titleEl = document.getElementById('exchangeDropzoneTitle');
+          if (titleEl) titleEl.textContent = `업로드 완료: ${file.name}`;
+          renderExchangeClean();
+          showToast(`환전 내역 ${formatNumber(out.length)}건을 정리했어요.`);
+        } catch (err) {
+          showToast('환전 내역 엑셀 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadExchangeCleanExcel() {
+      if (!exchangeCleanRows.length || typeof XLSX === 'undefined') return;
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([exchangeCleanHeaders, ...exchangeCleanRows]), '환전 내역');
+      XLSX.writeFile(wb, `환전_내역_정리_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('환전 내역 정리 엑셀을 다운로드했어요.');
+    }
+
+    function updateIntegratedCalculators() {
+      // 1. 하트 / 수수료 환불 계산기
+      const methodSel = document.getElementById('calcMethodSelect');
+      const heartInput = document.getElementById('calcHeartInput');
+      const refundPreview = document.getElementById('calcRefundPreview');
+      const [mode, rateStr, label] = (methodSel?.value || 'none|0|무통장 (차감 없음)').split('|');
+      const rate = parseFloat(rateStr) || 0;
+      const hearts = Number(String(heartInput?.value || '').replace(/[^\d]/g, '')) || 0;
+      const gross = hearts * 110;
+      const deduct = Math.round(gross * rate);
+      const net = Math.max(0, gross - deduct);
+
+      const sumRefundEl = document.getElementById('calcSummaryRefund');
+      const sumDeductEl = document.getElementById('calcSummaryDeduct');
+      const sumDeductSub = document.getElementById('calcSummaryDeductSub');
+      if (sumRefundEl) sumRefundEl.textContent = `${formatNumber(net)}원`;
+      if (sumDeductEl) sumDeductEl.textContent = `${formatNumber(deduct)}원`;
+      if (sumDeductSub) sumDeductSub.textContent = `차감율 ${(rate * 100).toFixed(2).replace(/\.00$/, '')}%`;
+
+      if (refundPreview) {
+        if (hearts > 0) {
+          refundPreview.textContent = `잔여 하트 ${formatNumber(hearts)}개 × 110원 = ${formatNumber(gross)}원\n차감 기준: ${label} (-${formatNumber(deduct)}원)\n최종 환불 예상액: ${formatNumber(net)}원`;
+        } else {
+          refundPreview.textContent = '하트 수량을 입력하면 계산식과 안내 멘트가 자동으로 생성됩니다.';
+        }
+      }
+
+      // 2. 수익 하트 환전 계산기 (원천징수 2.2% 공제)
+      const exMode = document.getElementById('calcExchangeMode')?.value || 'heart';
+      const exRate = parseFloat(document.getElementById('calcExchangeRate')?.value || '0.60') || 0.60;
+      const exRaw = Number(String(document.getElementById('calcExchangeInput')?.value || '').replace(/[^\d]/g, '')) || 0;
+      const baseAmount = exMode === 'heart' ? exRaw * 100 * exRate : exRaw;
+      const tax = Math.floor(baseAmount * 0.022);
+      const payout = Math.max(0, Math.round(baseAmount) - tax);
+
+      const sumExEl = document.getElementById('calcSummaryExchange');
+      const sumExSub = document.getElementById('calcSummaryExchangeSub');
+      if (sumExEl) sumExEl.textContent = `${formatNumber(payout)}원`;
+      if (sumExSub) sumExSub.textContent = `원천징수 세액 ${formatNumber(tax)}원 공제 후`;
+
+      const exPreview = document.getElementById('calcExchangePreview');
+      if (exPreview) {
+        if (exRaw > 0) {
+          const line1 = exMode === 'heart'
+            ? `수익 하트 ${formatNumber(exRaw)}개 × 100원 × 환전율 ${Math.round(exRate * 100)}% = ${formatNumber(Math.round(baseAmount))}원`
+            : `환전 신청 금액: ${formatNumber(Math.round(baseAmount))}원`;
+          exPreview.textContent = `${line1}\n원천징수 2.2% 공제: -${formatNumber(tax)}원\n실수령 예정액: ${formatNumber(payout)}원`;
+        } else {
+          exPreview.textContent = '금액 또는 하트 수량을 입력하면 환전율 및 원천징수 2.2% 공제 후 실수령액이 표시됩니다.';
+        }
+      }
+    }
+
+    function updateDiffDepositCalculator() {
+      const inp = document.getElementById('calcDiffDepositInput');
+      const upHeartsEl = document.getElementById('calcDiffUpHearts');
+      const upSubEl = document.getElementById('calcDiffUpSub');
+      const downHeartsEl = document.getElementById('calcDiffDownHearts');
+      const downSubEl = document.getElementById('calcDiffDownSub');
+      const previewEl = document.getElementById('calcDiffPreview');
+      const amt = Number(String(inp?.value || '').replace(/[^\d]/g, '')) || 0;
+      const unit = 1100; // 10개 단위 (110원 × 10)
+      if (amt <= 0) {
+        if (upHeartsEl) upHeartsEl.textContent = '0개';
+        if (upSubEl) upSubEl.textContent = '+0원 추가 입금';
+        if (downHeartsEl) downHeartsEl.textContent = '0개';
+        if (downSubEl) downSubEl.textContent = '0원 환불 거절';
+        if (previewEl) previewEl.textContent = '실제 입금 금액을 입력하면 (1) 추가 입금, (2) 차액 환불 거절, (3) 전액 환불 3가지 안내 멘트가 자동으로 생성됩니다.';
+        return;
+      }
+      const downUnits = Math.floor(amt / unit);
+      const upUnits = Math.ceil(amt / unit);
+      const downHearts = downUnits * 10;
+      const upHearts = upUnits * 10;
+      const diffDown = amt - downUnits * unit;
+      const diffUp = upUnits * unit - amt;
+
+      if (upHeartsEl) upHeartsEl.textContent = `${formatNumber(upHearts)}개`;
+      if (upSubEl) upSubEl.textContent = `+${formatNumber(diffUp)}원 추가 입금`;
+      if (downHeartsEl) downHeartsEl.textContent = `${formatNumber(downHearts)}개`;
+      if (downSubEl) downSubEl.textContent = `${formatNumber(diffDown)}원 환불 거절`;
+      if (previewEl) {
+        previewEl.textContent = `입금 금액 ${formatNumber(amt)}원 기준 안내:\n(1) 추가 입금: ${formatNumber(diffUp)}원 추가 입금 시 하트 ${formatNumber(upHearts)}개 충전\n(2) 차액 거절: 하트 ${formatNumber(downHearts)}개 충전 (차액 ${formatNumber(diffDown)}원 환불 거절)\n(3) 전액 환불: ${formatNumber(amt)}원 전액 환불 접수`;
+      }
+    }
+
+    function getSelectedSanctionDays() {
+      const sel = document.getElementById('calcSanctionDaysSelect');
+      if (!sel) return 0;
+      if (sel.value === 'manual') {
+        return Number(String(document.getElementById('calcSanctionCustomDays')?.value || '').replace(/[^\d]/g, '')) || 0;
+      }
+      return Number(sel.value) || 0;
+    }
+
+    function updateSanctionPeriodCalculator() {
+      const startStr = document.getElementById('calcSanctionStartDate')?.value || '';
+      const days = getSelectedSanctionDays();
+      const endEl = document.getElementById('calcSanctionEndDate');
+      const endDowEl = document.getElementById('calcSanctionEndDow');
+      const ddayEl = document.getElementById('calcSanctionDday');
+      const ddaySubEl = document.getElementById('calcSanctionDdaySub');
+      const previewEl = document.getElementById('calcSanctionPreview');
+      if (!startStr || days <= 0) {
+        if (endEl) endEl.textContent = '-';
+        if (ddayEl) ddayEl.textContent = '-';
+        return;
+      }
+      const startDt = new Date(`${startStr}T00:00:00`);
+      const endDt = new Date(startDt);
+      endDt.setDate(startDt.getDate() + days);
+      const endStr = `${endDt.getFullYear()}-${String(endDt.getMonth() + 1).padStart(2, '0')}-${String(endDt.getDate()).padStart(2, '0')}`;
+      const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const endDow = dowNames[endDt.getDay()] || '';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil((endDt - today) / 86400000);
+
+      if (endEl) endEl.textContent = `${endStr} (${endDow})`;
+      if (endDowEl) endDowEl.textContent = `제재 기간 ${days}일 기준`;
+      if (ddayEl) ddayEl.textContent = diffDays > 0 ? `D-${diffDays}` : (diffDays === 0 ? '오늘 해제' : `D+${Math.abs(diffDays)}`);
+      if (ddaySubEl) ddaySubEl.textContent = `시작일 ${startStr} 기준`;
+      if (previewEl) {
+        previewEl.textContent = `안녕하세요. 고객센터입니다.\n회원님의 이용 제한 기간은 ${startStr}부터 ${days}일간 적용되어,\n해제 예정일은 ${endStr} (${endDow})입니다.`;
       }
     }
 
@@ -5998,9 +6365,10 @@
 
         const action = btn.dataset.action;
         if (action === 'pin') {
+          const pinKey = getSanctionPinKey(item);
           const pinned = loadPinnedSanctionIds();
-          const exists = pinned.includes(id);
-          const next = exists ? pinned.filter(pid => pid !== id) : [id, ...pinned];
+          const exists = pinned.includes(pinKey) || pinned.includes(id);
+          const next = exists ? pinned.filter(pid => pid !== pinKey && pid !== id) : [pinKey, ...pinned];
           savePinnedSanctionIds(next);
           renderSanctionList();
           showToast(exists ? `[${item.code}] 상단 고정을 해제했습니다.` : `[${item.code}] 항목을 상단에 고정했습니다.`);
@@ -6016,8 +6384,9 @@
           formBox.classList.add('is-open');
           codeInput.focus();
         } else if (action === 'delete') {
+          const pinKey = getSanctionPinKey(item);
           sanctionItems = sanctionItems.filter(x => x.id !== id);
-          savePinnedSanctionIds(loadPinnedSanctionIds().filter(pid => pid !== id));
+          savePinnedSanctionIds(loadPinnedSanctionIds().filter(pid => pid !== pinKey && pid !== id));
           saveSanctionItems(sanctionItems);
           updateSanctionCategoryOptions();
           renderSanctionList();
@@ -6028,29 +6397,36 @@
       const sFileInput = document.getElementById('sanctionExcelFileInput');
       document.getElementById('btnUploadSanctionExcel')?.addEventListener('click', () => sFileInput?.click());
       sFileInput?.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) { handleUploadSanctionExcel(e.target.files[0]); e.target.value = ''; }
+        if (e.target.files && e.target.files[0]) {
+          handleUploadSanctionExcel(e.target.files[0]);
+          e.target.value = '';
+        }
       });
 
-      els.monthSelect.addEventListener('change', () => {
+      els.monthSelect?.addEventListener('change', () => {
         selectedDetailDate = null;
-        showAllResponders = false;
         renderDashboard();
       });
-      els.btnToggleWorkWindow.addEventListener('click', () => {
+      els.btnExportExcel?.addEventListener('click', exportExcel);
+      els.btnUploadExcel?.addEventListener('click', () => els.excelFileInput?.click());
+      els.excelFileInput?.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleUploadExcel(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+      els.btnToggleWorkWindow?.addEventListener('click', () => {
         useWorkWindow = !useWorkWindow;
         els.btnToggleWorkWindow.classList.toggle('is-active', useWorkWindow);
         els.btnToggleWorkWindow.setAttribute('aria-pressed', String(useWorkWindow));
         els.btnToggleWorkWindow.title = useWorkWindow
           ? '전일 18:00 ~ 당일 17:59 기준 집계 (ON)'
-          : '전일 18:00 ~ 당일 17:59 기준 집계 (OFF · 작성일 기준)';
+          : '당일 00:00 ~ 23:59 기준 집계 (OFF)';
         selectedDetailDate = null;
         updateMonthOptions();
         renderDashboard();
-        showToast(useWorkWindow
-          ? '전일 18:00 ~ 당일 17:59 기준 집계로 전환했어요.'
-          : '작성일(00:00 ~ 23:59) 기준 집계로 전환했어요.');
       });
-      els.detailTableBody.addEventListener('click', (e) => {
+      els.detailTableBody?.addEventListener('click', (e) => {
         const monthRow = e.target.closest('[data-select-month]');
         if (monthRow) {
           const ym = monthRow.dataset.selectMonth;
@@ -6058,1096 +6434,30 @@
             els.monthSelect.value = ym;
             CustomSelectManager.sync(els.monthSelect);
             selectedDetailDate = null;
-            showAllResponders = false;
             renderDashboard();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
           }
           return;
         }
-        const row = e.target.closest('[data-select-date]');
-        if (!row) return;
-        const d = row.dataset.selectDate;
-        selectedDetailDate = (selectedDetailDate === d) ? null : d;
-        showAllResponders = false;
-        renderDashboard();
-        if (selectedDetailDate) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
-      els.btnUploadExcel.addEventListener('click', () => els.excelFileInput.click());
-      els.excelFileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) { handleUploadExcel(e.target.files[0]); e.target.value = ''; }
-      });
-      els.btnExportExcel.addEventListener('click', exportExcel);
-
-      let resizeTimer = null;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(renderDashboard, 120);
-      });
-
-      // GitHub 저장소에 doublemedia_dashboard_data.xlsx가 있으면 자동 로드하여 전 기기 동기화
-      loadSharedDashboardWorkbook();
-
-      // IndexedDB 대용량 저장소에서 최신 데이터 비동기 복원 (localStorage 5MB 한도 초과 대비)
-      (async () => {
-        const [idbRecords, idbSanctions, idbAppeals, idbAppealHeaders] = await Promise.all([
-          LargeDashDB.get(STORAGE_KEY),
-          LargeDashDB.get(SANCTION_STORAGE_KEY),
-          LargeDashDB.get(APPEAL_STORAGE_KEY),
-          LargeDashDB.get(APPEAL_HEADERS_KEY)
-        ]);
-        let needRender = false;
-        if (Array.isArray(idbRecords) && idbRecords.length > 0 && records.length === 0) {
-          records = idbRecords;
-          needRender = true;
-        }
-        if (Array.isArray(idbSanctions) && idbSanctions.length > 0 && sanctionItems.length === 0) {
-          sanctionItems = idbSanctions;
-          needRender = true;
-        }
-        if (Array.isArray(idbAppeals) && idbAppeals.length > 0 && appealRecords.length === 0) {
-          appealRecords = idbAppeals;
-          needRender = true;
-        }
-        if (Array.isArray(idbAppealHeaders) && idbAppealHeaders.length === 6) {
-          appealHeaders = idbAppealHeaders;
-        }
-        if (needRender) {
-          updateMonthOptions();
-          renderDashboard();
-          updateSanctionCategoryOptions();
-          renderSanctionList();
-          updateAppealMonthOptions();
-          renderAppealDashboard();
-        }
-      })();
-
-      // 어드민에서 돌아오거나 뒤로 가기(bfcache)로 복귀 시 최신 localStorage 데이터 재렌더링
-      window.addEventListener('pageshow', (e) => {
-        if (e.persisted) {
-          records = loadRecords();
-          updateMonthOptions();
+        const dateRow = e.target.closest('[data-select-date]');
+        if (dateRow) {
+          const dStr = dateRow.dataset.selectDate;
+          selectedDetailDate = selectedDetailDate === dStr ? null : dStr;
           renderDashboard();
         }
       });
 
-      // 우측 하단 '맨 위로 이동(Top)' 플로팅 버튼 동작
       const scrollTopBtn = document.getElementById('btnScrollTop');
       if (scrollTopBtn) {
-        const updateScrollTopVisibility = () => {
-          const curY = window.scrollY || document.documentElement.scrollTop || 0;
-          if (curY > 40) {
-            scrollTopBtn.classList.add('show');
-          } else {
-            scrollTopBtn.classList.remove('show');
-          }
+        const updateScrollTop = () => {
+          const y = window.scrollY || document.documentElement.scrollTop || 0;
+          scrollTopBtn.classList.toggle('show', y > 40);
         };
-
-        let scrollAnimFrame = null;
-        const smoothScrollToTop = () => {
-          if (scrollAnimFrame) cancelAnimationFrame(scrollAnimFrame);
-          const startY = window.scrollY || document.documentElement.scrollTop || 0;
-          if (startY <= 0) return;
-
-          const duration = Math.min(720, Math.max(380, startY * 0.35));
-          const startTime = performance.now();
-
-          const step = (now) => {
-            const elapsed = now - startTime;
-            const progress = Math.min(1, elapsed / duration);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            window.scrollTo(0, Math.round(startY * (1 - eased)));
-
-            if (progress < 1) {
-              scrollAnimFrame = requestAnimationFrame(step);
-            } else {
-              window.scrollTo(0, 0);
-              scrollAnimFrame = null;
-            }
-          };
-
-          scrollAnimFrame = requestAnimationFrame(step);
-        };
-
-        window.addEventListener('scroll', updateScrollTopVisibility, { passive: true });
-        scrollTopBtn.addEventListener('click', smoothScrollToTop);
-        updateScrollTopVisibility();
-      }
-    }
-
-    /* ==========================================================================
-       후원 내역 정리 (원본 A, F, H, J, R열 추출 · 시간순 정렬 · 피벗 집계 시트)
-       ========================================================================== */
-    function normalizeSponsorDateCell(val) {
-      if (val instanceof Date && !isNaN(val.getTime())) {
-        const y = val.getFullYear();
-        const m = String(val.getMonth() + 1).padStart(2, '0');
-        const d = String(val.getDate()).padStart(2, '0');
-        const hh = String(val.getHours()).padStart(2, '0');
-        const mm = String(val.getMinutes()).padStart(2, '0');
-        const ss = String(val.getSeconds()).padStart(2, '0');
-        return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
-      }
-      return String(val ?? '').trim();
-    }
-
-    function maskSponsorId(val) {
-      const s = String(val ?? '').trim();
-      if (!s) return '';
-      return s.replace(/\(([^)]+)\)/g, (_, inner) => {
-        const id = inner.trim();
-        const prefix = id.slice(0, 3);
-        return `(${prefix}*****)`;
-      });
-    }
-
-    function parseSponsorHeartCount(val) {
-      if (typeof val === 'number') return isNaN(val) ? 0 : Math.floor(val);
-      const cleaned = String(val ?? '').replace(/\([^)]*\)/g, '').replace(/[^\d]/g, '');
-      return cleaned ? parseInt(cleaned, 10) : 0;
-    }
-
-    function parseSponsorTimestamp(val) {
-      if (val instanceof Date && !isNaN(val.getTime())) return val.getTime();
-      if (typeof val === 'number') return val;
-      const ms = Date.parse(String(val ?? '').trim().replace(' ', 'T'));
-      return isNaN(ms) ? Number.MAX_SAFE_INTEGER : ms;
-    }
-
-    function initSampleSponsorCleanData() {
-      const sampleSenders = [
-        'IRL❥fෆr◡yෆu*(kkumme1234)', 'S컴퍼니(pandacp)', '하늘별(skystar99)',
-        '달빛요정(moonlight01)', '판다러버(pandalove77)', '바다소년(oceanboy22)'
-      ];
-      const sampleReceivers = [
-        'S컴퍼니(pandacp)', '민지TV(minjitv01)', '별빛BJ(starbj88)',
-        '루나라이브(lunalive55)', '제이 방송(jayshow12)'
-      ];
-      const sampleHearts = [100, 300, 500, 1010, 1500, 2000, 3000, 5000, 10000];
-      const rows = [];
-      for (let i = 1; i <= 120; i++) {
-        const hh = String(10 + (i % 12)).padStart(2, '0');
-        const mm = String((i * 7) % 60).padStart(2, '0');
-        const ss = String((i * 13) % 60).padStart(2, '0');
-        rows.push({
-          ts: i,
-          origIdx: i,
-          colA: String(i),
-          colF: maskSponsorId(sampleSenders[i % sampleSenders.length]),
-          colH: maskSponsorId(sampleReceivers[i % sampleReceivers.length]),
-          colJ: sampleHearts[i % sampleHearts.length],
-          colR: `2026-12-18 ${hh}:${mm}:${ss}`
-        });
-      }
-      sponsorHeaders = ['번호', '아이디(보내는이)', '아이디(받는이)', '후원한 하트 개수', '후원시간'];
-      sponsorRawRows = rows;
-      sponsorFileName = '후원내역_예시.xlsx';
-
-      const pivotMap = new Map();
-      rows.forEach(row => {
-        const key = row.colH || '(미기재)';
-        const cur = pivotMap.get(key) || { receiver: key, count: 0, hearts: 0 };
-        cur.count += 1;
-        cur.hearts += row.colJ;
-        pivotMap.set(key, cur);
-      });
-      sponsorPivotRows = Array.from(pivotMap.values()).sort((a, b) => b.hearts - a.hearts);
-      const titleEl = document.getElementById('sponsorDropzoneTitle');
-      if (titleEl) titleEl.textContent = `예시 데이터 로드 완료: ${sponsorFileName} (${formatNumber(rows.length)}건)`;
-    }
-
-    function handleSponsorExcelFile(file) {
-      if (!file || typeof XLSX === 'undefined') return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-          if (!rows || rows.length < 2) {
-            showToast('파일에서 정리할 후원 내역 행을 찾지 못했어요.');
-            return;
-          }
-
-          // 핵심 열 5개 (0-based): A=0, F=5, H=7, J=9, R=17
-          const targetCols = [0, 5, 7, 9, 17];
-          const headerRow = rows[0] || [];
-          sponsorHeaders = targetCols.map((idx, pos) => {
-            if (pos === 3) return '후원한 하트 개수';
-            const h = String(headerRow[idx] ?? '').trim();
-            if (h) return h.replace(/코인\s*\(환전율\)/g, '후원한 하트 개수');
-            return ['A열', 'F열', '아이디(받는이)', '후원한 하트 개수', '후원시간'][pos];
-          });
-
-          const extracted = [];
-          for (let i = 1; i < rows.length; i++) {
-            const r = rows[i];
-            if (!Array.isArray(r)) continue;
-            if (targetCols.every(idx => String(r[idx] ?? '').trim() === '')) continue;
-
-            const colA = normalizeSponsorDateCell(r[0]);
-            const colF = maskSponsorId(r[5]);
-            const colH = maskSponsorId(r[7]);
-            const colJ = parseSponsorHeartCount(r[9]);
-            const colR = normalizeSponsorDateCell(r[17]);
-
-            extracted.push({
-              ts: parseSponsorTimestamp(r[17]),
-              origIdx: i,
-              colA, colF, colH, colJ, colR
-            });
-          }
-
-          // R열(후원시간) 오름차순 정렬
-          extracted.sort((a, b) => {
-            if (a.ts !== b.ts) return a.ts - b.ts;
-            return a.origIdx - b.origIdx;
-          });
-
-          sponsorRawRows = extracted;
-
-          // 아이디(받는이)(H열) 피벗 집계 생성 (합계 내림차순)
-          const pivotMap = new Map();
-          extracted.forEach(row => {
-            const key = row.colH || '(미기재)';
-            const cur = pivotMap.get(key) || { receiver: key, count: 0, hearts: 0 };
-            cur.count += 1;
-            cur.hearts += row.colJ;
-            pivotMap.set(key, cur);
-          });
-          sponsorPivotRows = Array.from(pivotMap.values()).sort((a, b) => b.hearts - a.hearts);
-          sponsorFileName = file.name;
-          sponsorPage = 1;
-
-          const titleEl = document.getElementById('sponsorDropzoneTitle');
-          if (titleEl) titleEl.textContent = `업로드 완료: ${file.name} (${formatNumber(extracted.length)}건)`;
-
-          renderSponsorClean();
-          showToast(`총 ${formatNumber(extracted.length)}건을 시간순으로 정리하고 피벗 집계를 완료했어요.`);
-        } catch (err) {
-          console.error('후원 내역 파싱 오류:', err);
-          showToast('엑셀 파일을 읽는 중 오류가 발생했어요.');
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function renderSponsorClean() {
-      const thead = document.getElementById('sponsorTableHead');
-      const tbody = document.getElementById('sponsorTableBody');
-      const pagBar = document.getElementById('spPaginationBar');
-      const pageInfo = document.getElementById('spPageRangeInfo');
-      const pageBtns = document.getElementById('spPageButtons');
-      const dlBtn = document.getElementById('btnDownloadSponsorExcel');
-      const searchEl = document.getElementById('spSearchInput');
-      if (!thead || !tbody) return;
-
-      const totalHearts = sponsorRawRows.reduce((s, r) => s + r.colJ, 0);
-      const topRec = sponsorPivotRows[0];
-
-      document.getElementById('spStatTotalHearts').textContent = `${formatNumber(totalHearts)}개`;
-      document.getElementById('spStatFileName').textContent = sponsorFileName ? `원본 파일: ${sponsorFileName}` : '파일을 업로드하면 자동 합산돼요';
-      document.getElementById('spStatCount').textContent = `${formatNumber(sponsorRawRows.length)}건`;
-      document.getElementById('spStatUniqueReceivers').textContent = `${formatNumber(sponsorPivotRows.length)}명`;
-      document.getElementById('spStatTopReceiver').textContent = topRec ? `최다: ${topRec.receiver} (${formatNumber(topRec.hearts)}개)` : '최다 수령 아이디 -';
-      if (dlBtn) dlBtn.disabled = sponsorRawRows.length === 0;
-
-      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
-
-      if (sponsorViewMode === 'pivot') {
-        thead.innerHTML = '<tr><th>순위</th><th>아이디(받는이)</th><th>후원 건수</th><th>총 후원한 하트 개수</th><th>비율</th></tr>';
-        const filtered = sponsorPivotRows.filter(p => !query || p.receiver.toLowerCase().includes(query));
-        if (pagBar) pagBar.style.display = 'none';
-        if (filtered.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" style="padding: 36px; color: var(--muted);">표시할 피벗 집계 데이터가 없습니다.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = filtered.map((p, idx) => {
-          const ratio = totalHearts > 0 ? ((p.hearts / totalHearts) * 100).toFixed(1) : '0.0';
-          return `
-            <tr>
-              <td style="font-weight: 700; color: var(--muted);">${idx + 1}</td>
-              <td style="font-weight: 700;">${escapeHtml(p.receiver)}</td>
-              <td class="tabular" style="font-weight: 700;">${formatNumber(p.count)}건</td>
-              <td class="tabular" style="font-weight: 800; color: var(--accent-text);">${formatNumber(p.hearts)}개</td>
-              <td><span class="rate-pill">${ratio}%</span></td>
-            </tr>
-          `;
-        }).join('');
-        return;
+        window.addEventListener('scroll', updateScrollTop, { passive: true });
+        scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        updateScrollTop();
       }
 
-      // 시트 1: 시간순 후원 내역
-      thead.innerHTML = `<tr>${sponsorHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
-      const filtered = sponsorRawRows.filter(r => {
-        if (!query) return true;
-        return [r.colA, r.colF, r.colH, String(r.colJ), r.colR].some(v => String(v || '').toLowerCase().includes(query));
-      });
-      if (filtered.length === 0) {
-        if (pagBar) pagBar.style.display = 'none';
-        tbody.innerHTML = '<tr><td colspan="5" style="padding: 36px; color: var(--muted);">위 영역에 후원 내역 원본 엑셀 파일을 업로드하면 2개 시트 결과물이 여기에 표시돼요.</td></tr>';
-        return;
-      }
-
-      const totalPages = Math.max(1, Math.ceil(filtered.length / SPONSOR_PAGE_SIZE));
-      if (sponsorPage > totalPages) sponsorPage = totalPages;
-      if (sponsorPage < 1) sponsorPage = 1;
-      const startIdx = (sponsorPage - 1) * SPONSOR_PAGE_SIZE;
-      const endIdx = Math.min(startIdx + SPONSOR_PAGE_SIZE, filtered.length);
-      const pageItems = filtered.slice(startIdx, endIdx);
-
-      tbody.innerHTML = pageItems.map(r => `
-        <tr>
-          <td style="font-weight: 700;">${escapeHtml(r.colA)}</td>
-          <td style="font-weight: 700;">${escapeHtml(r.colF)}</td>
-          <td style="font-weight: 700;">${escapeHtml(r.colH)}</td>
-          <td class="tabular" style="font-weight: 800; color: var(--accent-text);">${formatNumber(r.colJ)}개</td>
-          <td style="font-weight: 600; color: var(--ink-2);">${escapeHtml(r.colR)}</td>
-        </tr>
-      `).join('');
-
-      if (pagBar && pageInfo && pageBtns) {
-        if (filtered.length > SPONSOR_PAGE_SIZE) {
-          pagBar.style.display = 'flex';
-          pageInfo.textContent = `전체 ${formatNumber(filtered.length)}건 중 ${formatNumber(startIdx + 1)} ~ ${formatNumber(endIdx)}건 표시 (${sponsorPage} / ${totalPages}페이지)`;
-          const maxVisiblePages = 10;
-          const groupStart = Math.floor((sponsorPage - 1) / maxVisiblePages) * maxVisiblePages + 1;
-          const groupEnd = Math.min(totalPages, groupStart + maxVisiblePages - 1);
-          let html = `<button type="button" class="cc-page-btn" data-sp-page="${sponsorPage - 1}" ${sponsorPage <= 1 ? 'disabled' : ''}>이전</button>`;
-          for (let p = groupStart; p <= groupEnd; p++) {
-            html += `<button type="button" class="cc-page-btn ${p === sponsorPage ? 'active' : ''}" data-sp-page="${p}">${p}</button>`;
-          }
-          html += `<button type="button" class="cc-page-btn" data-sp-page="${sponsorPage + 1}" ${sponsorPage >= totalPages ? 'disabled' : ''}>다음</button>`;
-          pageBtns.innerHTML = html;
-        } else {
-          pagBar.style.display = 'none';
-        }
-      }
-    }
-
-    function downloadSponsorCleanExcel() {
-      if (sponsorRawRows.length === 0 || typeof XLSX === 'undefined') {
-        showToast('다운로드할 후원 내역이 없어요.');
-        return;
-      }
-      const wb = XLSX.utils.book_new();
-      const totalHearts = sponsorRawRows.reduce((s, r) => s + r.colJ, 0);
-
-      // 시트 1: 시간순 후원 내역 (A, F, H, J, R) + 최하단 총합계
-      const sheet1Data = [
-        sponsorHeaders,
-        ...sponsorRawRows.map(r => [r.colA, r.colF, r.colH, `${formatNumber(r.colJ)}개`, r.colR]),
-        ['총합계', '', `${formatNumber(sponsorRawRows.length)}건`, `${formatNumber(totalHearts)}개`, '']
-      ];
-      const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
-      ws1['!cols'] = [{ wch: 14 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 22 }];
-      XLSX.utils.book_append_sheet(wb, ws1, '후원 내역');
-
-      // 시트 2: 아이디(받는이) 피벗 집계 + 최하단 총합계
-      const sheet2Data = [
-        ['아이디(받는이)', '후원 건수', '총 후원한 하트 개수'],
-        ...sponsorPivotRows.map(p => [p.receiver, `${formatNumber(p.count)}건`, `${formatNumber(p.hearts)}개`]),
-        ['총합계', `${formatNumber(sponsorRawRows.length)}건`, `${formatNumber(totalHearts)}개`]
-      ];
-      const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
-      ws2['!cols'] = [{ wch: 24 }, { wch: 14 }, { wch: 20 }];
-      XLSX.utils.book_append_sheet(wb, ws2, '아이디(받는이) 피벗');
-
-      const baseName = sponsorFileName ? sponsorFileName.replace(/\.(xlsx|xls|csv)$/i, '') : '후원내역';
-      const outName = `${baseName}_최종.xlsx`;
-      XLSX.writeFile(wb, outName);
-      showToast(`2개 시트가 담긴 최종 파일(${outName}) 다운로드를 시작했어요.`);
-    }
-
-    /* ==========================================================================
-       결제 내역 정리 (원본 A, J, L, M, N, O, S열 추출 · 피벗 집계 · 샘플 데이터)
-       ========================================================================== */
-    function getDashPaymentBadgeClass(method) {
-      const m = String(method || '').replace(/\s+/g, '').toLowerCase();
-      if (!m) return 'hl-badge-stone';
-      if (m.includes('내통장')) return 'hl-badge-teal';
-      if (m.includes('토스')) return 'hl-badge-navy';
-      if (m.includes('무통장') || m.includes('가상계좌')) return 'hl-badge-blue';
-      if (m.includes('카카오')) return 'hl-badge-yellow';
-      if (m.includes('네이버')) return 'hl-badge-green';
-      if (m.includes('휴대폰') || m.includes('소액결제')) return 'hl-badge-orange';
-      if (m.includes('신용카드') || m.includes('체크카드') || m.includes('카드')) return 'hl-badge-purple';
-      if (m.includes('삼성페이')) return 'hl-badge-indigo';
-      if (m.includes('컬쳐랜드') || m.includes('문화상품권')) return 'hl-badge-pink';
-      if (m.includes('도서')) return 'hl-badge-cyan';
-      return 'hl-badge-stone';
-    }
-
-    function parsePaymentNumber(val) {
-      if (typeof val === 'number') return isNaN(val) ? 0 : Math.round(val);
-      const cleaned = String(val ?? '').replace(/[^\d.-]/g, '');
-      return cleaned ? Math.round(Number(cleaned)) || 0 : 0;
-    }
-
-    function stripGiftTag(val) {
-      return String(val ?? '').replace(/\(\s*선물\s*[NYny]\s*\)/g, '').replace(/\s{2,}/g, ' ').trim();
-    }
-
-    function buildPaymentPivotRows(rawRows) {
-      const map = new Map();
-      rawRows.forEach(cells => {
-        const method = String(cells[1] || '미기재').trim() || '미기재';
-        const amt = parsePaymentNumber(cells[3]);
-        const charge = parsePaymentNumber(cells[4]);
-        const use = parsePaymentNumber(cells[5]);
-        const cur = map.get(method) || { method, count: 0, amount: 0, charge: 0, use: 0 };
-        cur.count += 1;
-        cur.amount += amt;
-        cur.charge += charge;
-        cur.use += use;
-        map.set(method, cur);
-      });
-      return Array.from(map.values()).sort((a, b) => b.amount - a.amount);
-    }
-
-    function initSamplePaymentCleanData() {
-      const methods = ['무통장', '토스페이', '내통장', '네이버페이', '신용카드', '휴대폰'];
-      const products = ['하트 100개(선물N)', '하트 500개(선물Y)', '하트 1,000개(선물N)', '하트 3,000개', '스페셜하트 1,000개(선물Y)'];
-      const amounts = [11000, 55000, 110000, 330000, 110000];
-      const hearts = [100, 500, 1000, 3000, 1000];
-
-      paymentHeaders = ['번호', '결제 수단', '상품명', '결제 금액', '하트 충전', '하트 사용', '결제 일시'];
-      paymentMethodColPos = 1;
-      paymentTopColPos = 2;
-      paymentAmountColPos = 3;
-
-      const rows = [];
-      for (let i = 1; i <= 120; i++) {
-        const idx = i % amounts.length;
-        const dd = String(1 + (i % 28)).padStart(2, '0');
-        const hh = String(9 + (i % 12)).padStart(2, '0');
-        const mm = String((i * 7) % 60).padStart(2, '0');
-        const charge = i % 4 === 0 ? 0 : hearts[idx];
-        const use = i % 4 === 0 ? hearts[idx] : 0;
-        rows.push([
-          i,
-          methods[i % methods.length],
-          stripGiftTag(products[idx]),
-          charge > 0 ? amounts[idx] : 0,
-          charge,
-          use,
-          `2026-12-${dd} ${hh}:${mm}:00`
-        ]);
-      }
-
-      paymentRawRows = rows;
-      paymentPivotRows = buildPaymentPivotRows(rows);
-      paymentFileName = '결제내역_예시.xlsx';
-      paymentPage = 1;
-
-      const titleEl = document.getElementById('paymentDropzoneTitle');
-      if (titleEl) titleEl.textContent = `예시 데이터 로드 완료: ${paymentFileName} (${formatNumber(rows.length)}건)`;
-    }
-
-    function handlePaymentExcelFile(file) {
-      if (!file || typeof XLSX === 'undefined') return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-          if (!rows || rows.length < 2) {
-            showToast('파일에서 정리할 결제 내역 행을 찾지 못했어요.');
-            return;
-          }
-
-          paymentHeaders = ['번호', '결제 수단', '상품명', '결제 금액', '하트 충전', '하트 사용', '결제 일시'];
-          paymentMethodColPos = 1;
-          paymentTopColPos = 2;
-          paymentAmountColPos = 3;
-
-          const extracted = [];
-          for (let i = 1; i < rows.length; i++) {
-            const r = rows[i];
-            if (!Array.isArray(r)) continue;
-            if (PAYMENT_TARGET_COLS.every(idx => String(r[idx] ?? '').trim() === '')) continue;
-
-            const rawDate = r[18];
-            const dateStr = normalizeSponsorDateCell(rawDate);
-            const ts = parseSponsorTimestamp(rawDate);
-            const cells = [
-              r[0],
-              String(r[9] ?? '').trim(),
-              stripGiftTag(r[11]),
-              parsePaymentNumber(r[12]),
-              parsePaymentNumber(r[13]),
-              parsePaymentNumber(r[14]),
-              dateStr
-            ];
-            extracted.push({ ts, origIdx: i, cells });
-          }
-
-          extracted.sort((a, b) => (a.ts !== b.ts ? a.ts - b.ts : a.origIdx - b.origIdx));
-          paymentRawRows = extracted.map((item, idx) => {
-            item.cells[0] = idx + 1;
-            return item.cells;
-          });
-          paymentPivotRows = buildPaymentPivotRows(paymentRawRows);
-          paymentFileName = file.name;
-          paymentPage = 1;
-
-          const titleEl = document.getElementById('paymentDropzoneTitle');
-          if (titleEl) titleEl.textContent = `업로드 완료: ${file.name} (${formatNumber(paymentRawRows.length)}건)`;
-
-          renderPaymentClean();
-          showToast(`총 ${formatNumber(paymentRawRows.length)}건의 결제 내역을 정리했어요.`);
-        } catch (err) {
-          console.error('결제 내역 파싱 오류:', err);
-          showToast('결제 내역 엑셀 파일을 읽는 중 오류가 발생했어요.');
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function renderPaymentClean() {
-      const thead = document.getElementById('paymentTableHead');
-      const tbody = document.getElementById('paymentTableBody');
-      const pagBar = document.getElementById('payPaginationBar');
-      const pageInfo = document.getElementById('payPageRangeInfo');
-      const pageBtns = document.getElementById('payPageButtons');
-      const dlBtn = document.getElementById('btnDownloadPaymentExcel');
-      const searchEl = document.getElementById('paySearchInput');
-      if (!thead || !tbody) return;
-
-      const totalAmount = paymentRawRows.reduce((s, r) => s + (parsePaymentNumber(r[3]) || 0), 0);
-      const topMethod = paymentPivotRows[0];
-
-      document.getElementById('payStatTotalAmount').textContent = `${formatNumber(totalAmount)}원`;
-      document.getElementById('payStatFileName').textContent = paymentFileName ? `원본 파일: ${paymentFileName}` : '파일을 업로드하면 자동 합산돼요';
-      document.getElementById('payStatCount').textContent = `${formatNumber(paymentRawRows.length)}건`;
-      document.getElementById('payStatTopItem').textContent = topMethod ? topMethod.method : '-';
-      document.getElementById('payStatTopItemSub').textContent = topMethod ? `${formatNumber(topMethod.count)}건 · ${formatNumber(topMethod.amount)}원` : '엑셀 업로드 시 자동 집계됩니다';
-      if (dlBtn) dlBtn.disabled = paymentRawRows.length === 0;
-
-      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
-
-      if (paymentViewMode === 'pivot') {
-        if (pagBar) pagBar.style.display = 'none';
-        thead.innerHTML = '<tr><th>순위</th><th>결제 수단</th><th>결제 건수</th><th>결제 금액 합계</th><th>하트 충전 합계</th><th>하트 사용 합계</th></tr>';
-        const filtered = paymentPivotRows.filter(p => !query || p.method.toLowerCase().includes(query));
-        if (filtered.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="padding:36px;color:var(--muted);">표시할 결제 수단 피벗 데이터가 없습니다.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = filtered.map((p, idx) => `
-          <tr>
-            <td style="font-weight:700;color:var(--muted);">${idx + 1}</td>
-            <td style="font-weight:700;"><span class="hl-badge ${getDashPaymentBadgeClass(p.method)}">${escapeHtml(p.method)}</span></td>
-            <td class="tabular" style="font-weight:700;">${formatNumber(p.count)}건</td>
-            <td class="tabular" style="font-weight:700;color:var(--ink);">${formatNumber(p.amount)}원</td>
-            <td class="tabular" style="font-weight:700;color:var(--accent-text);">${formatNumber(p.charge)}개</td>
-            <td class="tabular" style="font-weight:700;color:var(--coral);">${formatNumber(p.use)}개</td>
-          </tr>
-        `).join('');
-        return;
-      }
-
-      thead.innerHTML = `<tr>${paymentHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
-      const filtered = paymentRawRows.filter(cells => {
-        if (!query) return true;
-        return cells.some(c => String(c ?? '').toLowerCase().includes(query));
-      });
-
-      if (filtered.length === 0) {
-        if (pagBar) pagBar.style.display = 'none';
-        tbody.innerHTML = '<tr><td colspan="7" style="padding:36px;color:var(--muted);">위 영역에 결제 내역 원본 엑셀 파일을 업로드하면 A, J, L, M, N, O, S열 결과물이 여기에 표시돼요.</td></tr>';
-        return;
-      }
-
-      const totalPages = Math.max(1, Math.ceil(filtered.length / PAYMENT_PAGE_SIZE));
-      if (paymentPage > totalPages) paymentPage = totalPages;
-      if (paymentPage < 1) paymentPage = 1;
-      const startIdx = (paymentPage - 1) * PAYMENT_PAGE_SIZE;
-      const endIdx = Math.min(startIdx + PAYMENT_PAGE_SIZE, filtered.length);
-      const pageItems = filtered.slice(startIdx, endIdx);
-
-      tbody.innerHTML = pageItems.map(cells => `
-        <tr>
-          <td style="font-weight:700;">${escapeHtml(cells[0])}</td>
-          <td style="font-weight:700;"><span class="hl-badge ${getDashPaymentBadgeClass(cells[1])}">${escapeHtml(cells[1])}</span></td>
-          <td style="font-weight:700;">${escapeHtml(cells[2])}</td>
-          <td class="tabular" style="font-weight:700;color:var(--ink);">${formatNumber(cells[3])}원</td>
-          <td class="tabular" style="font-weight:700;color:var(--accent-text);">${formatNumber(cells[4])}개</td>
-          <td class="tabular" style="font-weight:700;color:var(--coral);">${formatNumber(cells[5])}개</td>
-          <td style="font-weight:700;">${escapeHtml(cells[6])}</td>
-        </tr>
-      `).join('');
-
-      if (pagBar && pageInfo && pageBtns) {
-        if (filtered.length > PAYMENT_PAGE_SIZE) {
-          pagBar.style.display = 'flex';
-          pageInfo.textContent = `전체 ${formatNumber(filtered.length)}건 중 ${formatNumber(startIdx + 1)} ~ ${formatNumber(endIdx)}건 표시 (${paymentPage} / ${totalPages}페이지)`;
-          const maxVisiblePages = 10;
-          const groupStart = Math.floor((paymentPage - 1) / maxVisiblePages) * maxVisiblePages + 1;
-          const groupEnd = Math.min(totalPages, groupStart + maxVisiblePages - 1);
-          let html = `<button type="button" class="cc-page-btn" data-pay-page="${paymentPage - 1}" ${paymentPage <= 1 ? 'disabled' : ''}>이전</button>`;
-          for (let p = groupStart; p <= groupEnd; p++) {
-            html += `<button type="button" class="cc-page-btn ${p === paymentPage ? 'active' : ''}" data-pay-page="${p}">${p}</button>`;
-          }
-          html += `<button type="button" class="cc-page-btn" data-pay-page="${paymentPage + 1}" ${paymentPage >= totalPages ? 'disabled' : ''}>다음</button>`;
-          pageBtns.innerHTML = html;
-        } else {
-          pagBar.style.display = 'none';
-        }
-      }
-    }
-
-    function downloadPaymentCleanExcel() {
-      if (paymentRawRows.length === 0 || typeof XLSX === 'undefined') {
-        showToast('다운로드할 결제 내역이 없어요.');
-        return;
-      }
-      const wb = XLSX.utils.book_new();
-      const totalAmount = paymentRawRows.reduce((s, r) => s + (parsePaymentNumber(r[3]) || 0), 0);
-      const totalCharge = paymentRawRows.reduce((s, r) => s + (parsePaymentNumber(r[4]) || 0), 0);
-      const totalUse = paymentRawRows.reduce((s, r) => s + (parsePaymentNumber(r[5]) || 0), 0);
-
-      const sheet1Data = [
-        paymentHeaders,
-        ...paymentRawRows.map(r => [r[0], r[1], r[2], `${formatNumber(r[3])}원`, `${formatNumber(r[4])}개`, `${formatNumber(r[5])}개`, r[6]]),
-        ['총 결제 금액 합계', '', '', `${formatNumber(totalAmount)}원`, `${formatNumber(totalCharge)}개`, `${formatNumber(totalUse)}개`, '']
-      ];
-      const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
-      ws1['!cols'] = [{ wch: 10 }, { wch: 14 }, { wch: 24 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 22 }];
-      XLSX.utils.book_append_sheet(wb, ws1, '결제 내역 정리');
-
-      const sheet2Data = [
-        ['결제 수단', '결제 건수', '결제 금액 합계', '하트 충전 합계', '하트 사용 합계'],
-        ...paymentPivotRows.map(p => [p.method, `${formatNumber(p.count)}건`, `${formatNumber(p.amount)}원`, `${formatNumber(p.charge)}개`, `${formatNumber(p.use)}개`]),
-        ['총 결제 금액 합계', `${formatNumber(paymentRawRows.length)}건`, `${formatNumber(totalAmount)}원`, `${formatNumber(totalCharge)}개`, `${formatNumber(totalUse)}개`]
-      ];
-      const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
-      ws2['!cols'] = [{ wch: 18 }, { wch: 14 }, { wch: 18 }, { wch: 16 }, { wch: 16 }];
-      XLSX.utils.book_append_sheet(wb, ws2, '결제 수단 피벗');
-
-      const baseName = paymentFileName ? paymentFileName.replace(/\.(xlsx|xls|csv)$/i, '') : '결제내역';
-      const outName = `${baseName}_최종.xlsx`;
-      XLSX.writeFile(wb, outName);
-      showToast(`2개 시트가 담긴 최종 파일(${outName}) 다운로드를 시작했어요.`);
-    }
-
-    /* ==========================================================================
-       환전 내역 정리 (번호 열 생성 · C열 '개' 앞 하트 추출 · 기본 환전율 60% · 정산 금액)
-       ========================================================================== */
-    function parseExchangeHeartBeforeGae(val) {
-      if (typeof val === 'number') return isNaN(val) ? 0 : Math.floor(val);
-      const s = String(val ?? '').trim();
-      const match = s.match(/([\d,]+)\s*개/);
-      if (match) {
-        return parseInt(match[1].replace(/,/g, ''), 10) || 0;
-      }
-      const digits = s.replace(/[^\d]/g, '');
-      return digits ? parseInt(digits, 10) : 0;
-    }
-
-    function initSampleExchangeCleanData() {
-      const periods = ['2026-12-01 ~ 2026-12-15', '2026-12-16 ~ 2026-12-31', '2026-11-16 ~ 2026-11-30'];
-      const statuses = ['완료', '완료', '완료', '대기', '반려'];
-      const hearts = [500, 1000, 2500, 3000, 5000, 10000, 15000];
-
-      exchangeCleanHeaders = ['번호', '신청일시', '신청기간', '하트 개수', '기본 환전율', '정산 금액', '상태'];
-      exchangeHeartColPos = 3;
-      exchangeRateColPos = 4;
-      exchangeAmountColPos = 5;
-
-      const rows = [];
-      for (let i = 1; i <= 120; i++) {
-        const dd = String(1 + (i % 27)).padStart(2, '0');
-        const hh = String(9 + (i % 12)).padStart(2, '0');
-        const mm = String((i * 7) % 60).padStart(2, '0');
-        const h = hearts[i % hearts.length];
-        const amt = Math.round(h * 100 * 0.6);
-        rows.push([
-          i,
-          `2026-12-${dd} ${hh}:${mm}:00`,
-          periods[i % periods.length],
-          h,
-          '60%',
-          amt,
-          statuses[i % statuses.length]
-        ]);
-      }
-
-      exchangeCleanRows = rows;
-      exchangeFileName = '환전내역_예시.xlsx';
-      exchangePage = 1;
-
-      const titleEl = document.getElementById('exchangeDropzoneTitle');
-      if (titleEl) titleEl.textContent = `예시 데이터 로드 완료: ${exchangeFileName} (${formatNumber(rows.length)}건)`;
-    }
-
-    function handleExchangeExcelFile(file) {
-      if (!file || typeof XLSX === 'undefined') return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-          if (!rows || rows.length < 2) {
-            showToast('파일에서 정리할 환전 내역 행을 찾지 못했어요.');
-            return;
-          }
-
-          const origHeader = (rows[0] || []).map((h, idx) => String(h ?? '').trim() || `열 ${idx + 1}`);
-          const colCount = Math.max(3, origHeader.length);
-
-          // 제외할 열: 신청상세, 메시지, 메모 / 맨 뒤로 보낼 열: 상태
-          const excludedCols = new Set(['신청상세', '메시지', '메모']);
-          const keptCols = [];
-          const statusCols = [];
-          for (let c = 0; c < colCount; c++) {
-            const rawTitle = origHeader[c] || `열 ${c + 1}`;
-            const norm = rawTitle.replace(/\s+/g, '');
-            if (excludedCols.has(norm)) continue;
-            const colInfo = {
-              origIdx: c,
-              label: c === 2 ? '하트 개수' : rawTitle,
-              isHeart: c === 2
-            };
-            if (norm === '상태') {
-              statusCols.push(colInfo);
-            } else {
-              keptCols.push(colInfo);
-            }
-          }
-
-          // 최종 헤더 순서: [번호] + 일반 열 + [기본 환전율] + [정산 금액] + [상태]
-          exchangeCleanHeaders = [
-            '번호',
-            ...keptCols.map(k => k.label),
-            '기본 환전율',
-            '정산 금액',
-            ...statusCols.map(s => s.label)
-          ];
-          const heartOffset = keptCols.findIndex(k => k.isHeart);
-          exchangeHeartColPos = heartOffset >= 0 ? 1 + heartOffset : -1;
-          exchangeRateColPos = 1 + keptCols.length;
-          exchangeAmountColPos = 1 + keptCols.length + 1;
-
-          const extracted = [];
-          let seq = 1;
-          for (let i = 1; i < rows.length; i++) {
-            const r = rows[i];
-            if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
-
-            const heartCount = parseExchangeHeartBeforeGae(r[2]); // C열 '개' 앞 숫자 추출
-            const settleAmount = Math.round(heartCount * 100 * 0.6);
-
-            const rowCells = [seq++];
-            keptCols.forEach(k => {
-              rowCells.push(k.isHeart ? heartCount : normalizeSponsorDateCell(r[k.origIdx]));
-            });
-            rowCells.push('60%', settleAmount);
-            statusCols.forEach(s => {
-              rowCells.push(normalizeSponsorDateCell(r[s.origIdx]));
-            });
-            extracted.push(rowCells);
-          }
-
-          exchangeCleanRows = extracted;
-          exchangeFileName = file.name;
-          exchangePage = 1;
-
-          const titleEl = document.getElementById('exchangeDropzoneTitle');
-          if (titleEl) titleEl.textContent = `업로드 완료: ${file.name} (${formatNumber(extracted.length)}건)`;
-
-          renderExchangeClean();
-          showToast(`총 ${formatNumber(extracted.length)}건의 환전 내역을 정리했어요.`);
-        } catch (err) {
-          console.error('환전 내역 파싱 오류:', err);
-          showToast('환전 내역 엑셀 파일을 읽는 중 오류가 발생했어요.');
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function renderExchangeClean() {
-      const thead = document.getElementById('exchangeTableHead');
-      const tbody = document.getElementById('exchangeTableBody');
-      const pagBar = document.getElementById('exPaginationBar');
-      const pageInfo = document.getElementById('exPageRangeInfo');
-      const pageBtns = document.getElementById('exPageButtons');
-      const dlBtn = document.getElementById('btnDownloadExchangeExcel');
-      const searchEl = document.getElementById('exSearchInput');
-      if (!thead || !tbody) return;
-
-      const totalHearts = exchangeHeartColPos >= 0
-        ? exchangeCleanRows.reduce((s, r) => s + (Number(r[exchangeHeartColPos]) || 0), 0)
-        : 0;
-      const totalAmount = exchangeCleanRows.reduce((s, r) => s + (Number(r[exchangeAmountColPos]) || 0), 0);
-
-      document.getElementById('exStatTotalAmount').textContent = `${formatNumber(totalAmount)}원`;
-      document.getElementById('exStatFileName').textContent = exchangeFileName ? `원본 파일: ${exchangeFileName}` : '파일을 업로드하면 자동 합산돼요';
-      document.getElementById('exStatCount').textContent = `${formatNumber(exchangeCleanRows.length)}건`;
-      document.getElementById('exStatTotalHearts').textContent = `${formatNumber(totalHearts)}개`;
-      if (dlBtn) dlBtn.disabled = exchangeCleanRows.length === 0;
-
-      thead.innerHTML = `<tr>${exchangeCleanHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
-
-      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
-      const filtered = exchangeCleanRows.filter(cells => {
-        if (!query) return true;
-        return cells.some(c => String(c ?? '').toLowerCase().includes(query));
-      });
-
-      if (filtered.length === 0) {
-        if (pagBar) pagBar.style.display = 'none';
-        tbody.innerHTML = `<tr><td colspan="${exchangeCleanHeaders.length}" style="padding: 36px; color: var(--muted);">위 영역에 환전 내역 원본 엑셀 파일을 업로드하면 정리된 결과물이 여기에 표시돼요.</td></tr>`;
-        return;
-      }
-
-      const totalPages = Math.max(1, Math.ceil(filtered.length / EXCHANGE_PAGE_SIZE));
-      if (exchangePage > totalPages) exchangePage = totalPages;
-      if (exchangePage < 1) exchangePage = 1;
-      const startIdx = (exchangePage - 1) * EXCHANGE_PAGE_SIZE;
-      const endIdx = Math.min(startIdx + EXCHANGE_PAGE_SIZE, filtered.length);
-      const pageItems = filtered.slice(startIdx, endIdx);
-
-      tbody.innerHTML = pageItems.map(cells => `
-        <tr>${cells.map((val, pos) => {
-          if (pos === exchangeHeartColPos) {
-            return `<td class="tabular" style="font-weight: 800; color: var(--ink);">${formatNumber(val)}개</td>`;
-          }
-          if (pos === exchangeRateColPos) {
-            return `<td style="font-weight: 700;"><span class="hl-badge hl-badge-blue">${escapeHtml(val)}</span></td>`;
-          }
-          if (pos === exchangeAmountColPos) {
-            return `<td class="tabular" style="font-weight: 800; color: var(--accent-text);">${formatNumber(val)}원</td>`;
-          }
-          return `<td style="font-weight: 700;">${escapeHtml(val)}</td>`;
-        }).join('')}</tr>
-      `).join('');
-
-      if (pagBar && pageInfo && pageBtns) {
-        if (filtered.length > EXCHANGE_PAGE_SIZE) {
-          pagBar.style.display = 'flex';
-          pageInfo.textContent = `전체 ${formatNumber(filtered.length)}건 중 ${formatNumber(startIdx + 1)} ~ ${formatNumber(endIdx)}건 표시 (${exchangePage} / ${totalPages}페이지)`;
-          const maxVisiblePages = 10;
-          const groupStart = Math.floor((exchangePage - 1) / maxVisiblePages) * maxVisiblePages + 1;
-          const groupEnd = Math.min(totalPages, groupStart + maxVisiblePages - 1);
-          let html = `<button type="button" class="cc-page-btn" data-ex-page="${exchangePage - 1}" ${exchangePage <= 1 ? 'disabled' : ''}>이전</button>`;
-          for (let p = groupStart; p <= groupEnd; p++) {
-            html += `<button type="button" class="cc-page-btn ${p === exchangePage ? 'active' : ''}" data-ex-page="${p}">${p}</button>`;
-          }
-          html += `<button type="button" class="cc-page-btn" data-ex-page="${exchangePage + 1}" ${exchangePage >= totalPages ? 'disabled' : ''}>다음</button>`;
-          pageBtns.innerHTML = html;
-        } else {
-          pagBar.style.display = 'none';
-        }
-      }
-    }
-
-    function downloadExchangeCleanExcel() {
-      if (exchangeCleanRows.length === 0 || typeof XLSX === 'undefined') {
-        showToast('다운로드할 환전 내역이 없어요.');
-        return;
-      }
-      const wb = XLSX.utils.book_new();
-      const totalHearts = exchangeCleanRows.reduce((s, r) => s + (Number(r[exchangeHeartColPos]) || 0), 0);
-      const totalAmount = exchangeCleanRows.reduce((s, r) => s + (Number(r[exchangeAmountColPos]) || 0), 0);
-
-      const formattedRows = exchangeCleanRows.map(cells => cells.map((val, pos) => {
-        if (pos === exchangeHeartColPos) return `${formatNumber(val)}개`;
-        if (pos === exchangeAmountColPos) return `${formatNumber(val)}원`;
-        return val;
-      }));
-
-      const totalRow = new Array(exchangeCleanHeaders.length).fill('');
-      totalRow[0] = '총 정산 금액 합계';
-      totalRow[exchangeHeartColPos] = `${formatNumber(totalHearts)}개`;
-      totalRow[exchangeRateColPos] = '60%';
-      totalRow[exchangeAmountColPos] = `${formatNumber(totalAmount)}원`;
-
-      const ws = XLSX.utils.aoa_to_sheet([exchangeCleanHeaders, ...formattedRows, totalRow]);
-      ws['!cols'] = exchangeCleanHeaders.map(() => ({ wch: 18 }));
-      XLSX.utils.book_append_sheet(wb, ws, '환전 내역 정리');
-
-      const baseName = exchangeFileName ? exchangeFileName.replace(/\.(xlsx|xls|csv)$/i, '') : '환전내역';
-      const outName = `${baseName}_최종.xlsx`;
-      XLSX.writeFile(wb, outName);
-      showToast(`최종 파일(${outName}) 다운로드를 시작했어요.`);
-    }
-
-    function updateIntegratedCalculators() {
-      const methodRaw = document.getElementById('calcMethodSelect')?.value || 'none|0|무통장 (차감 없음)';
-      const [modeType, rateStr, methodLabel] = methodRaw.split('|');
-      const rate = parseFloat(rateStr) || 0;
-      const heartsRaw = (document.getElementById('calcHeartInput')?.value || '').replace(/[^\d]/g, '');
-      const hearts = heartsRaw ? parseInt(heartsRaw, 10) : 0;
-      const gross = hearts * 110;
-      let deductAmt = 0;
-      let finalRefund = 0;
-      let previewMsg = '하트 수량을 입력하면 계산식과 안내 멘트가 자동으로 생성됩니다.';
-
-      if (hearts > 0) {
-        if (modeType === 'bonus' && rate > 0) {
-          // 무통장 보너스 하트 차감: 하트 개수 기준으로 반올림 차감 후 110원 곱셈
-          const deductHearts = Math.round(hearts * rate);
-          const netHearts = Math.max(0, hearts - deductHearts);
-          finalRefund = netHearts * 110;
-          deductAmt = deductHearts * 110;
-          previewMsg = `무통장 결제 일부 사용 후 잔여 하트 ${formatNumber(hearts)}개 환불\n잔여 하트 ${formatNumber(hearts)}개 - ${formatNumber(deductHearts)}개 = ${formatNumber(netHearts)}개 [${methodLabel}]\n${formatNumber(netHearts)}개 * 110원 = ${formatNumber(finalRefund)}원`;
-        } else if (modeType === 'fee' && rate > 0) {
-          // 결제수단 수수료 차감: 원금에서 반올림된 수수료 금액 차감
-          deductAmt = Math.round(gross * rate);
-          finalRefund = Math.max(0, gross - deductAmt);
-          const methodPrefix = methodLabel.split(' ')[0] || 'PG';
-          const firstLinePrefix = methodPrefix === '휴대폰' ? '휴대폰 소액결제 후' : `${methodPrefix} 결제건`;
-          const feePctText = Number((rate * 100).toFixed(4)).toString();
-          previewMsg = `${firstLinePrefix} 미사용 하트 ${formatNumber(hearts)}개 환불\n잔여 하트 ${formatNumber(hearts)}개 = ${formatNumber(gross)}원 [수수료 ${feePctText}% 차감]\n${formatNumber(gross)}원 - ${formatNumber(deductAmt)}원 = ${formatNumber(finalRefund)}원`;
-        } else {
-          finalRefund = gross;
-          previewMsg = `무통장 결제 후 미사용 하트 ${formatNumber(hearts)}개 환불`;
-        }
-      }
-
-      const sumRefEl = document.getElementById('calcSummaryRefund');
-      const sumRefSub = document.getElementById('calcSummaryRefundSub');
-      const sumDedEl = document.getElementById('calcSummaryDeduct');
-      const sumDedSub = document.getElementById('calcSummaryDeductSub');
-      const refPrevEl = document.getElementById('calcRefundPreview');
-      if (sumRefEl) sumRefEl.textContent = `${formatNumber(finalRefund)}원`;
-      if (sumRefSub) sumRefSub.textContent = hearts > 0 ? `원금 ${formatNumber(gross)}원 기준 (${hearts.toLocaleString('ko-KR')}개)` : '단가 110원 기준 · 수수료/보너스 반영';
-      if (sumDedEl) sumDedEl.textContent = `${formatNumber(deductAmt)}원`;
-      if (sumDedSub) sumDedSub.textContent = `차감율 ${Number((rate * 100).toFixed(2))}%`;
-      if (refPrevEl) refPrevEl.textContent = previewMsg;
-
-      const exMode = document.getElementById('calcExchangeMode')?.value || 'amount';
-      const exRate = parseFloat(document.getElementById('calcExchangeRate')?.value) || 0.6;
-      const exRatePct = Math.round(exRate * 100);
-      const exRaw = (document.getElementById('calcExchangeInput')?.value || '').replace(/[^\d]/g, '');
-      const exVal = exRaw ? parseInt(exRaw, 10) : 0;
-      const exBase = exMode === 'heart' ? exVal * 100 : exVal;
-      const exGross = Math.floor(exBase * exRate);
-      const tax = Math.floor(exGross * 0.022);
-      const netEx = Math.max(0, exGross - tax);
-
-      const sumExEl = document.getElementById('calcSummaryExchange');
-      const sumExSub = document.getElementById('calcSummaryExchangeSub');
-      const exPrevEl = document.getElementById('calcExchangePreview');
-      if (sumExEl) sumExEl.textContent = `${formatNumber(netEx)}원`;
-      if (sumExSub) sumExSub.textContent = `환전율 ${exRatePct}% · 원천징수 ${formatNumber(tax)}원 공제 후`;
-      if (exPrevEl) {
-        exPrevEl.textContent = exBase > 0
-          ? `[환전 실수령액 안내]\n환전 신청 금액: ${formatNumber(exBase)}원${exMode === 'heart' ? ` (${formatNumber(exVal)}개 × 100원)` : ''}\n환전율 적용 (${exRatePct}%): ${formatNumber(exGross)}원\n원천징수 2.2% 공제: -${formatNumber(tax)}원\n최종 입금 예정액: ${formatNumber(netEx)}원`
-          : '금액 또는 하트 수량을 입력하면 환전율 및 원천징수 2.2% 공제 후 실수령액이 표시됩니다.';
-      }
-    }
-
-    function updateDiffDepositCalculator() {
-      const raw = (document.getElementById('calcDiffDepositInput')?.value || '').replace(/[^\d]/g, '');
-      const deposit = raw ? parseInt(raw, 10) : 0;
-      const upHeartsEl = document.getElementById('calcDiffUpHearts');
-      const upSubEl = document.getElementById('calcDiffUpSub');
-      const downHeartsEl = document.getElementById('calcDiffDownHearts');
-      const downSubEl = document.getElementById('calcDiffDownSub');
-      const prevEl = document.getElementById('calcDiffPreview');
-
-      if (deposit <= 0) {
-        if (upHeartsEl) upHeartsEl.textContent = '0개';
-        if (upSubEl) upSubEl.textContent = '+0원 추가 입금';
-        if (downHeartsEl) downHeartsEl.textContent = '0개';
-        if (downSubEl) downSubEl.textContent = '0원 환불 거절';
-        if (prevEl) prevEl.textContent = '실제 입금 금액을 입력하면 (1) 추가 입금, (2) 차액 환불 거절, (3) 전액 환불 3가지 안내 멘트가 자동으로 생성됩니다.';
-        return;
-      }
-
-      // 10개 단위(1,100원) 기준 상향/하향 계산
-      const UNIT_BLOCK_PRICE = 1100; // 10개 * 110원
-      const remainder = deposit % UNIT_BLOCK_PRICE;
-      const downBlocks = Math.floor(deposit / UNIT_BLOCK_PRICE);
-      const downHearts = downBlocks * 10;
-      const downAmount = downBlocks * UNIT_BLOCK_PRICE;
-      const downDiff = deposit - downAmount;
-
-      const upBlocks = remainder === 0 ? downBlocks : downBlocks + 1;
-      const upHearts = upBlocks * 10;
-      const upAmount = upBlocks * UNIT_BLOCK_PRICE;
-      const upDiff = upAmount - deposit;
-
-      if (remainder === 0) {
-        if (upHeartsEl) upHeartsEl.textContent = `${formatNumber(downHearts)}개`;
-        if (upSubEl) upSubEl.textContent = '차액 없음 (딱 떨어짐)';
-        if (downHeartsEl) downHeartsEl.textContent = `${formatNumber(downHearts)}개`;
-        if (downSubEl) downSubEl.textContent = `${formatNumber(downAmount)}원`;
-        if (prevEl) {
-          prevEl.textContent = `입금해 주신 ${formatNumber(deposit)}원은 하트 ${formatNumber(downHearts)}개(${formatNumber(downAmount)}원)로 차액 없이 정상 충전 신청이 가능한 금액입니다.\n\n충전을 원하시면 하트 ${formatNumber(downHearts)}개 신청을, 환불을 원하시면 무통장 환불 접수를 진행해 주세요.`;
-        }
-        return;
-      }
-
-      if (upHeartsEl) upHeartsEl.textContent = `${formatNumber(upHearts)}개`;
-      if (upSubEl) upSubEl.textContent = `+${formatNumber(upDiff)}원 추가 입금 (${formatNumber(upAmount)}원)`;
-      if (downHeartsEl) downHeartsEl.textContent = `${formatNumber(downHearts)}개`;
-      if (downSubEl) downSubEl.textContent = `${formatNumber(downDiff)}원 환불 거절 (${formatNumber(downAmount)}원)`;
-
-      if (prevEl) {
-        prevEl.textContent = `입금해 주신 ${formatNumber(deposit)}원은 하트 개당 110원(10개 단위)으로 구매가 불가해 아래 3가지 방법 중 하나로 선택을 부탁드립니다.\n\n(1) 차액 ${formatNumber(upDiff)}원을 추가로 입금한 이후 하트 ${formatNumber(upHearts)}개 신청 (${formatNumber(upAmount)}원)\n(2) 차액 ${formatNumber(downDiff)}원 환불 거절 의사 표명 이후 하트 ${formatNumber(downHearts)}개 신청 (${formatNumber(downAmount)}원)\n(3) 입금 금액 전액 환불 : 무통장 환불 접수`;
-      }
-    }
-
-    function getSelectedSanctionDays() {
-      const selVal = document.getElementById('calcSanctionDaysSelect')?.value || '7';
-      if (selVal === 'manual') {
-        const raw = (document.getElementById('calcSanctionCustomDays')?.value || '').replace(/[^\d]/g, '');
-        return raw ? parseInt(raw, 10) : 0;
-      }
-      return parseInt(selVal, 10) || 0;
-    }
-
-    function updateSanctionPeriodCalculator() {
-      const startStr = document.getElementById('calcSanctionStartDate')?.value || '';
-      const days = getSelectedSanctionDays();
-      const endDateEl = document.getElementById('calcSanctionEndDate');
-      const endDowEl = document.getElementById('calcSanctionEndDow');
-      const ddayEl = document.getElementById('calcSanctionDday');
-      const ddaySubEl = document.getElementById('calcSanctionDdaySub');
-      const prevEl = document.getElementById('calcSanctionPreview');
-
-      if (!startStr || days <= 0) {
-        if (endDateEl) endDateEl.textContent = '-';
-        if (endDowEl) endDowEl.textContent = '시작일과 제재 일수를 입력해 주세요';
-        if (ddayEl) ddayEl.textContent = '-';
-        if (ddaySubEl) ddaySubEl.textContent = '-';
-        if (prevEl) prevEl.textContent = '제재 시작일과 기간을 선택하면 해제 예정일 안내 멘트가 자동으로 생성됩니다.';
-        return;
-      }
-
-      const dows = ['일', '월', '화', '수', '목', '금', '토'];
-      const startDate = new Date(`${startStr}T00:00:00`);
-      const endDate = new Date(startDate);
-      endDate.setDate(startDate.getDate() + days);
-
-      const pad = (n) => String(n).padStart(2, '0');
-      const endStr = `${endDate.getFullYear()}-${pad(endDate.getMonth() + 1)}-${pad(endDate.getDate())}`;
-      const startDow = dows[startDate.getDay()];
-      const endDow = dows[endDate.getDay()];
-
-      const now = new Date();
-      const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffDays = Math.round((endDate - todayZero) / 86400000);
-
-      if (endDateEl) endDateEl.textContent = `${endStr} (${endDow})`;
-      if (endDowEl) endDowEl.textContent = `제재 기간 ${formatNumber(days)}일 적용`;
-      if (ddayEl) {
-        if (diffDays > 0) ddayEl.textContent = `D-${formatNumber(diffDays)}`;
-        else if (diffDays === 0) ddayEl.textContent = 'D-Day (오늘 해제)';
-        else ddayEl.textContent = `해제 경과 (+${formatNumber(Math.abs(diffDays))}일)`;
-      }
-      if (ddaySubEl) {
-        ddaySubEl.textContent = diffDays > 0 ? `오늘 기준 ${formatNumber(diffDays)}일 남음` : '이용 제한 기간 종료';
-      }
-      if (prevEl) {
-        prevEl.textContent = `회원님의 이용 제한 기간은 ${formatNumber(days)}일이며, 제재 해지 예정일은 ${endStr} (${endDow})이오니 참고 부탁드립니다.`;
-      }
+      loadSharedDashboardWorkbook();
     }
 
     window.addEventListener('DOMContentLoaded', init);
