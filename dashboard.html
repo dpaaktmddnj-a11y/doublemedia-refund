@@ -249,11 +249,11 @@
     }
     .sanction-card.is-pinned {
       border-color: var(--accent-line);
-      background-color: #f8fcff;
-      box-shadow: 0 2px 8px rgba(0, 150, 255, 0.06);
+      background-color: var(--accent-soft);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
     html[data-theme="dark"] .sanction-card.is-pinned {
-      background-color: rgba(56, 168, 255, 0.08);
+      background-color: var(--accent-soft);
     }
     .sanction-card-head {
       display: flex;
@@ -4154,6 +4154,10 @@
     function savePinnedSanctionIds(ids) {
       try { localStorage.setItem(SANCTION_PINNED_KEY, JSON.stringify(ids)); } catch (e) {}
     }
+    function getSanctionPinKey(item) {
+      if (!item) return '';
+      return `${String(item.code || '').trim()}||${String(item.title || '').trim()}`;
+    }
     function getSanctionCodeHighlightClass(code) {
       const palette = [
         'hl-badge-blue', 'hl-badge-green', 'hl-badge-orange', 'hl-badge-purple',
@@ -4271,10 +4275,16 @@
         if (isChosung) return toChosung(hay).includes(query.replace(/\s+/g, ''));
         return false;
       }).sort((a, b) => {
-        const aPin = pinnedSet.has(a.id) ? 0 : 1;
-        const bPin = pinnedSet.has(b.id) ? 0 : 1;
+        const aKey = getSanctionPinKey(a);
+        const bKey = getSanctionPinKey(b);
+        const aPin = pinnedSet.has(aKey) || pinnedSet.has(a.id) ? 0 : 1;
+        const bPin = pinnedSet.has(bKey) || pinnedSet.has(b.id) ? 0 : 1;
         if (aPin !== bPin) return aPin - bPin;
-        if (aPin === 0) return pinnedIds.indexOf(a.id) - pinnedIds.indexOf(b.id);
+        if (aPin === 0) {
+          const aIdx = pinnedIds.indexOf(aKey) !== -1 ? pinnedIds.indexOf(aKey) : pinnedIds.indexOf(a.id);
+          const bIdx = pinnedIds.indexOf(bKey) !== -1 ? pinnedIds.indexOf(bKey) : pinnedIds.indexOf(b.id);
+          return aIdx - bIdx;
+        }
         return 0;
       });
 
@@ -4299,15 +4309,17 @@
       const endIdx = Math.min(startIdx + SANCTION_PAGE_SIZE, filtered.length);
       const pageItems = filtered.slice(startIdx, endIdx);
 
+      const validKeySet = new Set(sanctionItems.map(item => getSanctionPinKey(item)));
       const validIdSet = new Set(sanctionItems.map(item => item.id));
-      const activePinnedCount = pinnedIds.filter(id => validIdSet.has(id)).length;
+      const activePinnedCount = pinnedIds.filter(k => validKeySet.has(k) || validIdSet.has(k)).length;
       const filteredBadge = document.getElementById('sanctionFilteredBadge');
       const pinnedBadge = document.getElementById('sanctionPinnedBadge');
       if (filteredBadge) filteredBadge.textContent = `검색 결과 ${formatNumber(filtered.length)}건`;
       if (pinnedBadge) pinnedBadge.textContent = `📌 고정 ${formatNumber(activePinnedCount)}건`;
 
       container.innerHTML = pageItems.map(item => {
-        const isPinned = pinnedSet.has(item.id);
+        const pinKey = getSanctionPinKey(item);
+        const isPinned = pinnedSet.has(pinKey) || pinnedSet.has(item.id);
         const hlCls = getSanctionCodeHighlightClass(item.code);
         return `
           <article class="sanction-card ${isPinned ? 'is-pinned' : ''}" data-sanction-id="${escapeHtml(item.id)}">
@@ -5998,9 +6010,12 @@
 
         const action = btn.dataset.action;
         if (action === 'pin') {
+          const pinKey = getSanctionPinKey(item);
           const pinned = loadPinnedSanctionIds();
-          const exists = pinned.includes(id);
-          const next = exists ? pinned.filter(pid => pid !== id) : [id, ...pinned];
+          const exists = pinned.includes(pinKey) || pinned.includes(id);
+          const next = exists
+            ? pinned.filter(pid => pid !== pinKey && pid !== id)
+            : [pinKey, ...pinned.filter(pid => pid !== pinKey && pid !== id)];
           savePinnedSanctionIds(next);
           renderSanctionList();
           showToast(exists ? `[${item.code}] 상단 고정을 해제했습니다.` : `[${item.code}] 항목을 상단에 고정했습니다.`);
@@ -6016,8 +6031,9 @@
           formBox.classList.add('is-open');
           codeInput.focus();
         } else if (action === 'delete') {
+          const pinKey = getSanctionPinKey(item);
           sanctionItems = sanctionItems.filter(x => x.id !== id);
-          savePinnedSanctionIds(loadPinnedSanctionIds().filter(pid => pid !== id));
+          savePinnedSanctionIds(loadPinnedSanctionIds().filter(pid => pid !== pinKey && pid !== id));
           saveSanctionItems(sanctionItems);
           updateSanctionCategoryOptions();
           renderSanctionList();
