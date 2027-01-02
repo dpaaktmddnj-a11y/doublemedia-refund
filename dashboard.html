@@ -1834,8 +1834,18 @@
       html.lnb-collapsed body { padding-left: 72px; }
       .top-gnb-bar,
       .container {
-        padding-left: 84px;
-        padding-right: 84px;
+        max-width: 1440px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 32px;
+        padding-right: 32px;
+        transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding-left 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding-right 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      html.lnb-collapsed .top-gnb-bar,
+      html.lnb-collapsed .container {
+        max-width: none;
+        padding-left: 24px;
+        padding-right: 24px;
       }
       .top-gnb-bar .dash-tabs,
       .top-gnb-bar .top-gnb-logo,
