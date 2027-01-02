@@ -14301,6 +14301,17 @@
         e.currentTarget.blur();
         const collapsed = document.documentElement.classList.toggle('lnb-collapsed');
         try { localStorage.setItem(LNB_COLLAPSE_KEY, collapsed ? '1' : '0'); } catch (err) {}
+        setTimeout(() => {
+          if (document.getElementById('tab-deposit')?.classList.contains('active')) {
+            renderDepositLedger();
+          } else if (document.getElementById('tab-calendar')?.classList.contains('active') && isCalendarAllMonths) {
+            renderCalendar();
+          } else if (document.getElementById('tab-pg-calendar')?.classList.contains('active') && isPgCalendarAllMonths) {
+            renderPgCalendar();
+          } else if (document.getElementById('tab-broadcast-stats')?.classList.contains('active')) {
+            renderBroadcastStats();
+          }
+        }, 280);
       });
       document.getElementById('lnbSidebar')?.addEventListener('click', (e) => {
         const item = e.target.closest('.lnb-nav-item');

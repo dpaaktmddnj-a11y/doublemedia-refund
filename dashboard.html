@@ -5416,6 +5416,13 @@
         e.currentTarget.blur();
         const collapsed = document.documentElement.classList.toggle('lnb-collapsed');
         try { localStorage.setItem(LNB_COLLAPSE_KEY, collapsed ? '1' : '0'); } catch (err) {}
+        setTimeout(() => {
+          if (document.getElementById('panelDashboard')?.classList.contains('is-active')) {
+            renderDashboard();
+          } else if (document.getElementById('panelAppeal')?.classList.contains('is-active')) {
+            renderAppealDashboard();
+          }
+        }, 280);
       });
       document.getElementById('lnbSidebar')?.addEventListener('click', (e) => {
         const item = e.target.closest('.lnb-nav-item');
