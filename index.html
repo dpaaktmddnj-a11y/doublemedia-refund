@@ -75,9 +75,17 @@
     }
 
     html[data-theme="dark"] .reply-card-body {
-      background-color: #0d1117;
-      border-color: #30363d;
+      background-color: transparent;
+      border-color: transparent;
       color: var(--ink);
+    }
+
+    html[data-theme="dark"] .reply-template-card.is-pinned {
+      background-color: var(--accent-soft);
+    }
+
+    html[data-theme="dark"] .reply-template-card.is-pinned .reply-card-body {
+      background-color: transparent;
     }
 
     html[data-theme="dark"] .reply-template-card.is-pinned {
@@ -2342,8 +2350,8 @@
     }
 
     .reply-template-card.is-pinned .reply-card-body {
-      background-color: var(--white);
-      border-color: var(--accent-line);
+      background-color: transparent;
+      border-color: transparent;
     }
 
     .btn-pin-reply {
@@ -2402,10 +2410,10 @@
     }
 
     .reply-card-body {
-      background-color: var(--white);
-      border: 1px solid #d5dae2;
+      background-color: transparent;
+      border: none;
       border-radius: 10px;
-      padding: 13px 15px;
+      padding: 10px 6px 4px;
       font-size: 15px;
       font-weight: 500;
       line-height: 1.68;
@@ -2414,7 +2422,11 @@
       word-break: break-word;
       overflow-wrap: anywhere;
       cursor: pointer;
-      transition: background-color 0.15s, border-color 0.15s;
+      transition: background-color 0.15s;
+    }
+
+    .reply-card-body:hover {
+      background-color: var(--accent-soft);
     }
 
     .reply-card-body:hover {
