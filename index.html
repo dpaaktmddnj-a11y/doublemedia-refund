@@ -169,9 +169,9 @@
       font-feature-settings: "tnum" 1;
     }
 
-    /* 페이지 레이아웃: 최대 너비 1920px(기존 960px의 2배), 좌우 여백 24px (모바일 16px) */
+    /* 페이지 레이아웃: 큰 모니터에서도 시원하게 확장 */
     .container {
-      max-width: 1920px;
+      max-width: none;
       margin: 0 auto;
       padding: 0 24px 64px;
     }
@@ -188,7 +188,7 @@
     .top-gnb-bar {
       position: relative;
       z-index: 40;
-      max-width: 1920px;
+      max-width: none;
       margin: 0 auto;
       padding: 16px 24px 14px;
     }
