@@ -2674,7 +2674,7 @@
                 <label for="calcExchangeMode" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">입력 기준</label>
                 <select id="calcExchangeMode" class="select" style="width: 100%;" aria-label="환전 입력 기준 선택">
                   <option value="amount">환전 신청 금액(원) 직접 입력</option>
-                  <option value="heart">수익 하트 수량(개) × 100원 기준</option>
+                  <option value="heart" selected>수익 하트 수량(개) × 100원 기준</option>
                 </select>
               </div>
 
@@ -2691,8 +2691,8 @@
             </div>
 
             <div>
-              <label for="calcExchangeInput" id="calcExchangeInputLabel" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">환전 신청 금액 (원)</label>
-              <input type="text" inputmode="numeric" id="calcExchangeInput" class="sanction-search-input" style="width: 100%;" placeholder="예: 1,000,000">
+              <label for="calcExchangeInput" id="calcExchangeInputLabel" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">수익 하트 수량 (개)</label>
+              <input type="text" inputmode="numeric" id="calcExchangeInput" class="sanction-search-input" style="width: 100%;" placeholder="예: 10,000">
             </div>
 
             <div style="background-color: var(--canvas); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;">
@@ -5796,7 +5796,7 @@
       document.getElementById('btnResetExchangeCalc')?.addEventListener('click', () => {
         if (calcExchangeInput) calcExchangeInput.value = '';
         if (calcExchangeMode) {
-          calcExchangeMode.value = 'amount';
+          calcExchangeMode.value = 'heart';
           CustomSelectManager.sync(calcExchangeMode);
         }
         const rateSel = document.getElementById('calcExchangeRate');
@@ -5804,7 +5804,8 @@
           rateSel.value = '0.60';
           CustomSelectManager.sync(rateSel);
         }
-        if (calcExchangeLabel) calcExchangeLabel.textContent = '환전 신청 금액 (원)';
+        if (calcExchangeLabel) calcExchangeLabel.textContent = '수익 하트 수량 (개)';
+        if (calcExchangeInput) calcExchangeInput.placeholder = '예: 10,000';
         updateIntegratedCalculators();
       });
       document.getElementById('btnCopyExchangeCalc')?.addEventListener('click', () => {
